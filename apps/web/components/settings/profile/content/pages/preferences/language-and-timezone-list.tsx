@@ -35,14 +35,14 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
       try {
         await updateCurrentUser({ user_timezone: value });
         setToast({
-          title: "Thành công!",
-          message: "Đã cập nhật múi giờ",
+          title: t("toast.success"),
+          message: t("account_settings.preferences.timezone_updated"),
           type: "success",
         });
       } catch (_error) {
         setToast({
-          title: "Lỗi!",
-          message: "Không thể cập nhật múi giờ",
+          title: t("toast.error"),
+          message: t("account_settings.preferences.timezone_update_failed"),
           type: "error",
         });
       }
@@ -52,14 +52,14 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
       try {
         await updateUserProfile({ language: value });
         setToast({
-          title: "Thành công!",
-          message: "Đã cập nhật ngôn ngữ",
+          title: t("toast.success"),
+          message: t("account_settings.preferences.language_updated"),
           type: "success",
         });
       } catch (_error) {
         setToast({
-          title: "Lỗi!",
-          message: "Không thể cập nhật ngôn ngữ",
+          title: t("toast.error"),
+          message: t("account_settings.preferences.language_update_failed"),
           type: "error",
         });
       }
@@ -94,14 +94,16 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
               onChange={(value) => void handleLanguageChange(value)}
               getOptionValue={(option) => option.value}
               getOptionLabel={(option) => option.label}
-              placeholder="Chọn ngôn ngữ"
+              placeholder={t("account_settings.preferences.select_language")}
               showSearch={false}
               pinSelected={false}
               contentSizing="anchor"
             >
               <Select.Trigger<LanguageOption> variant="select-md" className="w-42 max-w-full">
                 <span className="min-w-0 grow truncate text-left">
-                  {profile?.language ? getLanguageLabel(profile.language) : "Select a language"}
+                  {profile?.language
+                    ? getLanguageLabel(profile.language)
+                    : t("account_settings.preferences.select_language")}
                 </span>
               </Select.Trigger>
             </Select>
@@ -109,8 +111,8 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
         />
         <StartOfWeekPreference
           option={{
-            title: "Ngày đầu tuần",
-            description: "Thay đổi này sẽ áp dụng cho tất cả lịch trong ứng dụng.",
+            title: t("account_settings.preferences.first_day_of_week"),
+            description: t("account_settings.preferences.first_day_of_week_description"),
           }}
         />
       </div>

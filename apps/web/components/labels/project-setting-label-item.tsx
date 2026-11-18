@@ -8,6 +8,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { CloseOutline, EditOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 // types
 import type { IIssueLabel } from "@plane/types";
 // hooks
@@ -54,6 +55,7 @@ export function ProjectSettingLabelItem(props: Props) {
   const { workspaceSlug, projectId } = useParams();
   // store hooks
   const { updateLabel } = useLabel();
+  const { t } = useTranslation();
 
   const removeFromGroup = (label: IIssueLabel) => {
     if (!workspaceSlug || !projectId) return;
@@ -68,7 +70,7 @@ export function ProjectSettingLabelItem(props: Props) {
       CustomIcon: CloseOutline,
       onClick: removeFromGroup,
       isVisible: !!label.parent,
-      text: "Remove from group",
+      text: t("label.remove_from_group"),
       key: "remove_from_group",
     },
     {
@@ -78,7 +80,7 @@ export function ProjectSettingLabelItem(props: Props) {
         setIsUpdating(true);
       },
       isVisible: true,
-      text: "Edit label",
+      text: t("label.edit"),
       key: "edit_label",
     },
   ];

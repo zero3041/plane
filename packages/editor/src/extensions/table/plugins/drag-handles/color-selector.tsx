@@ -44,7 +44,7 @@ export function TableDragHandleDropdownColorSelector(props: Props) {
   const { editor, onSelect } = props;
 
   return (
-    <Collapsible defaultOpen icon={<Icon icon={PaletteOutline} />} trigger="Color">
+    <Collapsible defaultOpen icon={<Icon icon={PaletteOutline} />} trigger="Màu sắc">
       <div className="mb-1.5 space-y-2 p-1">
         {/* <div className="space-y-1.5">
           <p className="text-11 text-tertiary font-semibold">Màu chữ</p>

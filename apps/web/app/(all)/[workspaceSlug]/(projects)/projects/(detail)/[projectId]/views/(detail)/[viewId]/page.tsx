@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import useSWR from "swr";
+import { useTranslation } from "@plane/i18n";
 // assets
 import emptyView from "@/app/assets/empty-state/view.svg?url";
 // components
@@ -21,6 +22,8 @@ import type { Route } from "./+types/page";
 function ProjectViewIssuesPage({ params }: Route.ComponentProps) {
   // router
   const router = useAppRouter();
+  // i18n
+  const { t } = useTranslation();
   const { workspaceSlug, projectId, viewId } = params;
   // store hooks
   const { fetchViewDetails, getViewById } = useProjectView();
@@ -39,7 +42,7 @@ function ProjectViewIssuesPage({ params }: Route.ComponentProps) {
         title="Chế độ xem không tồn tại"
         description="Chế độ xem bạn tìm không tồn tại hoặc bạn không có quyền xem."
         primaryButton={{
-          text: "View other views",
+          text: t("view.view_other_views"),
           onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/views`),
         }}
       />

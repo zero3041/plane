@@ -100,7 +100,10 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
 
   return (
     <FormContainer>
-      <AuthFormHeader title="Đặt lại mật khẩu" description="Tạo mật khẩu mới." />
+      <AuthFormHeader
+        title={t("auth.forgot_password.title")}
+        description={t("auth.reset_password.create_new_password")}
+      />
 
       {errorInfo && errorInfo?.type === EErrorAlertType.BANNER_ALERT && (
         <Banner

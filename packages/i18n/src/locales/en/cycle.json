@@ -20,7 +20,10 @@
   },
   "cycle": {
     "label": "{count, plural, one {Cycle} other {Cycles}}",
-    "no_cycle": "No cycle"
+    "no_cycle": "No cycle",
+    "view_other_cycles": "View other cycles",
+    "work_items_count_tooltip": "There are {count} {count, plural, one {work item} other {work items}} in this cycle",
+    "search_cycles": "Search cycles..."
   },
   "active_cycle_analytics": {
     "empty_state": {

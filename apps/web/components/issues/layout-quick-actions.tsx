@@ -33,8 +33,8 @@ export const LayoutQuickActions = observer(function LayoutQuickActions(props: Pr
     await copyUrlToClipboard(layoutLink);
     setToast({
       type: "success",
-      title: "Đã sao chép liên kết",
-      message: `${storeType === "EPIC" ? "Epics" : "Work items"} link copied to clipboard.`,
+      title: t("link_copied"),
+      message: storeType === "EPIC" ? t("issue.layouts.link_copied.epics") : t("issue.layouts.link_copied.work_items"),
     });
   };
 

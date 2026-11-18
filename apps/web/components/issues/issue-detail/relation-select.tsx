@@ -11,6 +11,7 @@ import Link from "next/link";
 import { CloseOutline, EditOutline } from "@makeplane/propel/icons";
 // Plane
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { ISearchIssueResponse } from "@plane/types";
 import { cn, generateWorkItemLink } from "@plane/utils";
@@ -38,6 +39,7 @@ type TIssueRelationSelect = {
 export const IssueRelationSelect = observer(function IssueRelationSelect(props: TIssueRelationSelect) {
   const { className = "", workspaceSlug, projectId, issueId, relationKey, disabled = false } = props;
   // hooks
+  const { t } = useTranslation();
   const { getProjectById } = useProject();
   const {
     createRelation,
@@ -55,8 +57,8 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
     if (data.length === 0) {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: "Vui lòng chọn ít nhất một mục công việc.",
+        title: t("toast.error"),
+        message: t("issue.select.error"),
       });
       return;
     }
@@ -137,7 +139,7 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
                       </Link>
                     </Tooltip>
                     {!disabled && (
-                      <Tooltip label="Xóa" side="bottom" disabled={isMobile}>
+                      <Tooltip label={t("common.remove")} side="bottom" disabled={isMobile}>
                         {/* eslint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
                         <span
                           onClick={(e) => {
@@ -155,7 +157,9 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
               })}
             </div>
           ) : (
-            <span className="text-body-xs-regular text-placeholder">{currRelationOption?.placeholder}</span>
+            <span className="text-body-xs-regular text-placeholder">
+              {currRelationOption ? t(currRelationOption.i18n_placeholder) : null}
+            </span>
           )}
           {!disabled && (
             <span

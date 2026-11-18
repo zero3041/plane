@@ -31,6 +31,16 @@
     "epics": "Epics",
     "upgrade_plan": "Upgrade plan",
     "plane_pro": "Plane Pro",
-    "business": "Business"
+    "business": "Business",
+    "app_rail": {
+      "icon_only": "Icon only",
+      "icon_with_label": "Icon with label",
+      "dock": "Dock App Rail",
+      "undock": "Undock App Rail"
+    },
+    "tab_navigation": {
+      "clear_default": "Clear default",
+      "set_as_default": "Set as default"
+    }
   }
 }

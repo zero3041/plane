@@ -6,7 +6,8 @@
 
 import React from "react";
 import { observer } from "mobx-react";
-// types
+// plane imports
+import { useTranslation } from "@plane/i18n";
 import type { TIssue } from "@plane/types";
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
@@ -24,6 +25,7 @@ export const SpreadsheetLabelColumn = observer(function SpreadsheetLabelColumn(p
   const { issue, onChange, disabled, onClose } = props;
   // hooks
   const { labelMap } = useLabel();
+  const { t } = useTranslation();
 
   const defaultLabelOptions =
     issue?.label_ids?.flatMap((id) => {
@@ -43,7 +45,7 @@ export const SpreadsheetLabelColumn = observer(function SpreadsheetLabelColumn(p
         hideDropdownArrow
         maxRender={1}
         disabled={disabled}
-        placeholderText="Select labels"
+        placeholderText={t("issue.select_labels_placeholder")}
         onClose={onClose}
         noLabelBorder
         fullWidth

@@ -82,7 +82,11 @@ export const StateDelete = observer(function StateDelete(props: TStateDelete) {
 
       <Tooltip
         label={
-          state.default ? "Cannot delete the default state." : totalStates === 1 ? `Cannot have an empty group.` : ``
+          state.default
+            ? t("project_settings.states.cannot_delete_default")
+            : totalStates === 1
+              ? t("project_settings.states.cannot_have_empty_group")
+              : ""
         }
         layout="stacked"
         disabled={!isDeleteDisabled || isMobile}

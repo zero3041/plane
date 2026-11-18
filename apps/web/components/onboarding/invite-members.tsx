@@ -21,7 +21,7 @@ import { AddOutline, CloseCircleOutline } from "@makeplane/propel/icons";
 import { Field } from "@makeplane/propel/components/field";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import type { EUserPermissions } from "@plane/constants";
-import { ROLE, ROLE_DETAILS } from "@plane/constants";
+import { ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
 import { Button } from "@makeplane/propel/components/button";
@@ -145,7 +145,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
             rules={{
               pattern: {
                 value: emailRegex,
-                message: "Địa chỉ email không hợp lệ",
+                message: t("auth.common.email.errors.invalid"),
               },
             }}
             render={({ field: { value, onChange, ref } }) => (
@@ -197,7 +197,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
                         getValues(`emails.${index}.role_active`) ? "text-primary" : "text-placeholder"
                       )}
                     >
-                      {ROLE[value]}
+                      {t(ROLE_DETAILS[value].i18n_title)}
                     </span>
                   </Select.Trigger>
                 </Select>
@@ -218,7 +218,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
       {email && !emailRegex.test(email) && (
         <div className="mx-8 my-1">
           <span className="text-13">🤥</span>{" "}
-          <span className="mt-1 text-11 text-danger-primary">That doesn{"'"}t look like an email address.</span>
+          <span className="mt-1 text-11 text-danger-primary">{t("common.onboarding.invalid_email_hint")}</span>
         </div>
       )}
     </div>
@@ -227,6 +227,8 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
 
 export function InviteMembers(props: Props) {
   const { finishOnboarding, workspace } = props;
+  // plane hooks
+  const { t } = useTranslation();
 
   const [isInvitationDisabled, setIsInvitationDisabled] = useState(true);
 
@@ -264,15 +266,15 @@ export function InviteMembers(props: Props) {
       .then(async () => {
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã gửi lời mời.",
+          title: t("toast.success"),
+          message: t("workspace_settings.settings.members.invitations_sent_successfully"),
         });
         await nextStep();
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Lỗi!",
+          title: t("toast.error"),
           message: err?.error,
         });
       });
@@ -302,10 +304,8 @@ export function InviteMembers(props: Props) {
       <div className="h-full w-full overflow-auto px-6 py-10 sm:px-7 sm:py-14 md:px-14 lg:px-28">
         <div className="mx-auto mt-6 flex w-full flex-col items-center justify-center p-8 md:w-4/5">
           <div className="mx-auto w-4/5 space-y-1 py-4 text-center">
-            <h3 className="text-24 font-bold text-primary">Mời đồng đội</h3>
-            <p className="font-medium text-placeholder">
-              Plane phát huy hiệu quả khi cả nhóm cùng sử dụng. Hãy mời đồng đội tham gia.
-            </p>
+            <h3 className="text-24 font-bold text-primary">{t("common.onboarding.invite_teammates_title")}</h3>
+            <p className="font-medium text-placeholder">{t("common.onboarding.invite_teammates_description")}</p>
           </div>
           <form
             className="mx-auto mt-2 w-full space-y-4"
@@ -316,8 +316,8 @@ export function InviteMembers(props: Props) {
           >
             <div className="w-full py-4 text-13">
               <div className="group relative mx-8 grid grid-cols-10 gap-4 py-2">
-                <div className="col-span-6 px-1 text-13 font-medium text-secondary">Email</div>
-                <div className="col-span-4 px-1 text-13 font-medium text-secondary">Vai trò</div>
+                <div className="col-span-6 px-1 text-13 font-medium text-secondary">{t("email")}</div>
+                <div className="col-span-4 px-1 text-13 font-medium text-secondary">{t("role")}</div>
               </div>
               <div className="mb-3 space-y-3 sm:space-y-4">
                 {fields.map((field, index) => (
@@ -343,7 +343,7 @@ export function InviteMembers(props: Props) {
                 onClick={appendField}
               >
                 <AddOutline className="h-4 w-4" />
-                Thêm mục khác
+                {t("common.onboarding.add_another")}
               </button>
             </div>
             <div className="mx-auto flex w-full max-w-96 flex-col items-center justify-center gap-4 px-8 sm:px-2">
@@ -354,9 +354,15 @@ export function InviteMembers(props: Props) {
                 stretch="full"
                 disabled={isInvitationDisabled || !isValid || isSubmitting}
               >
-                {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continue"}
+                {isSubmitting ? <Spinner height="20px" width="20px" /> : t("common.continue")}
               </ButtonElement>
-              <Button variant="ghost" size="lg" stretch="full" onClick={nextStep} label="Tôi sẽ làm sau" />
+              <Button
+                variant="ghost"
+                size="lg"
+                stretch="full"
+                onClick={nextStep}
+                label={t("sso.domain_management.verified_domains.verify_domain.secondary_button_text")}
+              />
             </div>
           </form>
         </div>

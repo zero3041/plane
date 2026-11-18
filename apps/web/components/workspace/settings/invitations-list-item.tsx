@@ -84,7 +84,7 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
       setToast({
         type: "error",
         title: "Lỗi!",
-        message: error?.error || "Something went wrong. Please try again.",
+        message: error?.error || t("something_went_wrong_please_try_again"),
       });
     }
   };
@@ -163,7 +163,7 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
                   setToast({
                     type: "error",
                     title: "Lỗi!",
-                    message: error?.error || "An error occurred while updating member role. Please try again.",
+                    message: error?.error || t("workspace_settings.settings.members.errors.update_role_failed"),
                   });
                 });
               }}

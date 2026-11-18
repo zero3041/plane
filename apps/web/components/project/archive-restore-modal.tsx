@@ -5,6 +5,8 @@
  */
 
 import { useState } from "react";
+// plane imports
+import { useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
@@ -37,6 +39,8 @@ export function ArchiveRestoreProjectModal(props: Props) {
   const router = useAppRouter();
   // states
   const [isLoading, setIsLoading] = useState(false);
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { getProjectById, archiveProject, restoreProject } = useProject();
 
@@ -55,7 +59,7 @@ export function ArchiveRestoreProjectModal(props: Props) {
         setToast({
           type: "success",
           title: "Đã lưu trữ",
-          message: `${projectDetails.name} has been archived successfully`,
+          message: t("project.archive_restore_modal.archive_success_message", { projectName: projectDetails.name }),
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/`);
@@ -78,7 +82,7 @@ export function ArchiveRestoreProjectModal(props: Props) {
         setToast({
           type: "success",
           title: "Đã khôi phục",
-          message: `You can find ${projectDetails.name} in your projects.`,
+          message: t("project.archive_restore_modal.restore_success_message", { projectName: projectDetails.name }),
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/`);
@@ -106,15 +110,17 @@ export function ArchiveRestoreProjectModal(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>
-                {archive ? "Archive" : "Restore"} {projectDetails.name}
+                {archive
+                  ? t("project.archive_restore_modal.archive_title", { projectName: projectDetails.name })
+                  : t("project.archive_restore_modal.restore_title", { projectName: projectDetails.name })}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             <p className="text-13 text-secondary">
               {archive
-                ? "This project and its work items, cycles, modules, and pages will be archived. Its work items won't appear in search. Only project admins can restore the project."
-                : "Restoring a project will activate it and make it visible to all members of the project. Are you sure you want to continue?"}
+                ? t("project.archive_restore_modal.archive_description")
+                : t("project.archive_restore_modal.restore_description")}
             </p>
           </DialogBody>
         </DialogMain>
@@ -124,7 +130,15 @@ export function ArchiveRestoreProjectModal(props: Props) {
             variant="primary"
             size="md"
             stretch="auto"
-            label={archive ? (isLoading ? "Archiving" : "Archive") : isLoading ? "Restoring" : "Restore"}
+            label={
+              archive
+                ? isLoading
+                  ? t("common.archiving")
+                  : t("common.actions.archive")
+                : isLoading
+                  ? t("common.restoring")
+                  : t("common.actions.restore")
+            }
             onClick={archive ? handleArchiveProject : handleRestoreProject}
             loading={isLoading}
           />

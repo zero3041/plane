@@ -23,6 +23,7 @@ import {
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { CycleGroupIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
+import { useTranslation } from "@plane/i18n";
 import type {
   ICycle,
   IState,
@@ -98,6 +99,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
   const { getModuleById } = useModule();
   const { getStateById } = useProjectState();
   const { getUserDetails } = useMember();
+  const { t } = useTranslation();
   // derived values
   const operatorConfigs = useFiltersOperatorConfigs({ workspaceSlug });
   const filtersToShow = useMemo(() => new Set(allowedFilters), [allowedFilters]);
@@ -215,8 +217,8 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
 
   // assignee filter config
   const assigneeFilterConfig = useMemo(
-    () =>
-      getAssigneeFilterConfig<TWorkItemFilterProperty>("assignee_id")({
+    () => ({
+      ...getAssigneeFilterConfig<TWorkItemFilterProperty>("assignee_id")({
         isEnabled: isFilterEnabled("assignee_id") && members !== undefined,
         filterIcon: MembersOutline,
         members: members ?? [],
@@ -230,13 +232,15 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         ),
         ...operatorConfigs,
       }),
-    [isFilterEnabled, members, operatorConfigs]
+      label: t("assignees"),
+    }),
+    [isFilterEnabled, members, operatorConfigs, t]
   );
 
   // mention filter config
   const mentionFilterConfig = useMemo(
-    () =>
-      getMentionFilterConfig<TWorkItemFilterProperty>("mention_id")({
+    () => ({
+      ...getMentionFilterConfig<TWorkItemFilterProperty>("mention_id")({
         isEnabled: isFilterEnabled("mention_id") && members !== undefined,
         filterIcon: AtOutline,
         members: members ?? [],
@@ -250,13 +254,15 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         ),
         ...operatorConfigs,
       }),
-    [isFilterEnabled, members, operatorConfigs]
+      label: t("mentions"),
+    }),
+    [isFilterEnabled, members, operatorConfigs, t]
   );
 
   // created by filter config
   const createdByFilterConfig = useMemo(
-    () =>
-      getCreatedByFilterConfig<TWorkItemFilterProperty>("created_by_id")({
+    () => ({
+      ...getCreatedByFilterConfig<TWorkItemFilterProperty>("created_by_id")({
         isEnabled: isFilterEnabled("created_by_id") && members !== undefined,
         filterIcon: UserOutline,
         members: members ?? [],
@@ -270,13 +276,15 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         ),
         ...operatorConfigs,
       }),
-    [isFilterEnabled, members, operatorConfigs]
+      label: t("common.created_by"),
+    }),
+    [isFilterEnabled, members, operatorConfigs, t]
   );
 
   // subscriber filter config
   const subscriberFilterConfig = useMemo(
-    () =>
-      getSubscriberFilterConfig<TWorkItemFilterProperty>("subscriber_id")({
+    () => ({
+      ...getSubscriberFilterConfig<TWorkItemFilterProperty>("subscriber_id")({
         isEnabled: isFilterEnabled("subscriber_id") && members !== undefined,
         filterIcon: MembersOutline,
         members: members ?? [],
@@ -290,7 +298,9 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         ),
         ...operatorConfigs,
       }),
-    [isFilterEnabled, members, operatorConfigs]
+      label: t("common.subscriber"),
+    }),
+    [isFilterEnabled, members, operatorConfigs, t]
   );
 
   // priority filter config
@@ -307,46 +317,54 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
 
   // start date filter config
   const startDateFilterConfig = useMemo(
-    () =>
-      getStartDateFilterConfig<TWorkItemFilterProperty>("start_date")({
+    () => ({
+      ...getStartDateFilterConfig<TWorkItemFilterProperty>("start_date")({
         isEnabled: true,
         filterIcon: StartDateOutline,
         ...operatorConfigs,
       }),
-    [operatorConfigs]
+      label: t("start_date"),
+    }),
+    [operatorConfigs, t]
   );
 
   // target date filter config
   const targetDateFilterConfig = useMemo(
-    () =>
-      getTargetDateFilterConfig<TWorkItemFilterProperty>("target_date")({
+    () => ({
+      ...getTargetDateFilterConfig<TWorkItemFilterProperty>("target_date")({
         isEnabled: true,
         filterIcon: DueDateOutline,
         ...operatorConfigs,
       }),
-    [operatorConfigs]
+      label: t("target_date"),
+    }),
+    [operatorConfigs, t]
   );
 
   // created at filter config
   const createdAtFilterConfig = useMemo(
-    () =>
-      getCreatedAtFilterConfig<TWorkItemFilterProperty>("created_at")({
+    () => ({
+      ...getCreatedAtFilterConfig<TWorkItemFilterProperty>("created_at")({
         isEnabled: true,
         filterIcon: CalendarOutline,
         ...operatorConfigs,
       }),
-    [operatorConfigs]
+      label: t("common.created_at"),
+    }),
+    [operatorConfigs, t]
   );
 
   // updated at filter config
   const updatedAtFilterConfig = useMemo(
-    () =>
-      getUpdatedAtFilterConfig<TWorkItemFilterProperty>("updated_at")({
+    () => ({
+      ...getUpdatedAtFilterConfig<TWorkItemFilterProperty>("updated_at")({
         isEnabled: true,
         filterIcon: CalendarOutline,
         ...operatorConfigs,
       }),
-    [operatorConfigs]
+      label: t("common.updated_at"),
+    }),
+    [operatorConfigs, t]
   );
 
   // project filter config

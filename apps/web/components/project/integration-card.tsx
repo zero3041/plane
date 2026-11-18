@@ -7,6 +7,7 @@
 import { useParams } from "next/navigation";
 import useSWR, { mutate } from "swr";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { IWorkspaceIntegration } from "@plane/types";
 // assets
 import GithubLogo from "@/app/assets/logos/github-square.png?url";
@@ -39,6 +40,7 @@ const projectService = new ProjectService();
 
 export function IntegrationCard({ integration }: Props) {
   const { workspaceSlug, projectId } = useParams();
+  const { t } = useTranslation();
 
   const { data: syncedGithubRepository } = useSWR(projectId ? PROJECT_GITHUB_REPOSITORY(projectId) : null, () =>
     workspaceSlug && projectId && integration
@@ -69,7 +71,7 @@ export function IntegrationCard({ integration }: Props) {
         setToast({
           type: "success",
           title: "Thành công!",
-          message: `${login}/${name} repository synced with the project successfully.`,
+          message: t("github_integration.project_repo_sync.synced_message", { repository: `${login}/${name}` }),
         });
       })
       .catch((err) => {
@@ -112,7 +114,7 @@ export function IntegrationCard({ integration }: Props) {
               label={
                 syncedGithubRepository && syncedGithubRepository.length > 0
                   ? `${syncedGithubRepository[0].repo_detail.owner}/${syncedGithubRepository[0].repo_detail.name}`
-                  : "Select Repository"
+                  : t("github_integration.project_repo_sync.select_repository")
               }
               onChange={handleChange}
             />

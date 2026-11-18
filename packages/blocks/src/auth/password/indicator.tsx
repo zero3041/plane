@@ -6,6 +6,7 @@
 
 import React from "react";
 import { E_PASSWORD_STRENGTH } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { cn, getPasswordStrength, getPasswordCriteria } from "@plane/utils";
 import { getStrengthInfo, getFragmentColor } from "./helper";
 import { TickCircleOutline } from "@makeplane/propel/icons";
@@ -21,6 +22,7 @@ export function PasswordStrengthIndicator({
   showCriteria = true,
   isFocused = false,
 }: PasswordStrengthIndicatorProps) {
+  const { t } = useTranslation();
   const strength = getPasswordStrength(password);
   const criteria = getPasswordCriteria(password);
   const strengthInfo = getStrengthInfo(strength);
@@ -49,7 +51,7 @@ export function PasswordStrengthIndicator({
 
         {/* Strength Message */}
         {password && (
-          <p className={cn("!text-body-xs-medium font-medium", strengthInfo.textColor)}>{strengthInfo.message}</p>
+          <p className={cn("!text-body-xs-medium font-medium", strengthInfo.textColor)}>{t(strengthInfo.messageKey)}</p>
         )}
       </div>
 

@@ -39,34 +39,37 @@ export function SidebarStatusSelect({ control, submitChanges, watch }: Props) {
         <Controller
           control={control}
           name="status"
-          render={({ field: { value } }) => (
-            <Select<ModuleStatusOption>
-              getValues={() => MODULE_STATUS}
-              value={MODULE_STATUS.find((option) => option.value === value) ?? null}
-              onChange={(val) => {
-                submitChanges({ status: val as IModule["status"] });
-              }}
-              getOptionValue={(option) => option.value}
-              getOptionLabel={(option) => t(option.i18n_label)}
-              getOptionIcon={(option) => (
-                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: option.color }} />
-              )}
-              showSearch={false}
-              pinSelected={false}
-            >
-              <Select.Trigger variant="select-md">
-                <span className={`flex items-center gap-2 text-left capitalize ${value ? "" : "text-primary"}`}>
-                  <span
-                    className="h-2 w-2 flex-shrink-0 rounded-full"
-                    style={{
-                      backgroundColor: MODULE_STATUS?.find((option) => option.value === value)?.color,
-                    }}
-                  />
-                  {watch("status")}
-                </span>
-              </Select.Trigger>
-            </Select>
-          )}
+          render={({ field: { value } }) => {
+            const selectedStatus = MODULE_STATUS.find((option) => option.value === value);
+            return (
+              <Select<ModuleStatusOption>
+                getValues={() => MODULE_STATUS}
+                value={selectedStatus ?? null}
+                onChange={(val) => {
+                  submitChanges({ status: val as IModule["status"] });
+                }}
+                getOptionValue={(option) => option.value}
+                getOptionLabel={(option) => t(option.i18n_label)}
+                getOptionIcon={(option) => (
+                  <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: option.color }} />
+                )}
+                showSearch={false}
+                pinSelected={false}
+              >
+                <Select.Trigger variant="select-md">
+                  <span className={`flex items-center gap-2 text-left capitalize ${value ? "" : "text-primary"}`}>
+                    <span
+                      className="h-2 w-2 flex-shrink-0 rounded-full"
+                      style={{
+                        backgroundColor: selectedStatus?.color,
+                      }}
+                    />
+                    {selectedStatus ? t(selectedStatus.i18n_label) : watch("status")}
+                  </span>
+                </Select.Trigger>
+              </Select>
+            );
+          }}
         />
       </div>
     </div>

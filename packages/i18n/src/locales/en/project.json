@@ -21,7 +21,12 @@
     "in_your_timezone": "In your timezone",
     "transfer_work_items": "Transfer {count} work items",
     "transfer": {
-      "no_cycles_available": "No other cycles available to transfer work items to."
+      "no_cycles_available": "No other cycles available to transfer work items to.",
+      "fetch_cycle_details_failed": "Unable to fetch cycle details",
+      "no_current_cycle": "You don't have any current cycle. Please create one to transfer the work items.",
+      "title": "Transfer work items",
+      "success": "Work items transferred successfully",
+      "error": "Work items could not be transferred. Please try again."
     },
     "date_range": "Date range",
     "add_date": "Add date",
@@ -36,7 +41,10 @@
       "current": "Current",
       "labels": "Labels",
       "trailing": "Trailing",
-      "leading": "Leading"
+      "leading": "Leading",
+      "work_items_closed": "{closed}/{total} {count, plural, one {Work item} other {Work items}} closed",
+      "work_items_count": "{count, plural, one {# Work item} other {# Work items}}",
+      "cancelled_work_items_excluded": "{count, plural, one {# cancelled work item is} other {# cancelled work items are}} excluded from this report."
     },
     "upcoming_cycle": {
       "label": "Upcoming cycle"
@@ -98,6 +106,11 @@
         "error": {
           "already_exists": "You already have a cycle on the given dates, if you want to create a draft cycle, you can do that by removing both the dates."
         }
+      },
+      "create": {
+        "failed": {
+          "description": "Error creating the cycle. Please try again."
+        }
       }
     },
     "empty_state": {
@@ -134,6 +147,17 @@
         "title": "No archived cycles yet",
         "description": "To tidy up your project, archive completed cycles. Find them here once archived."
       }
+    },
+    "archive_modal": {
+      "title": "Archive cycle {cycleName}",
+      "description": "Are you sure you want to archive the cycle? All your archives can be restored later."
+    },
+    "status_of_the_cycle": "Status of the cycle",
+    "delete_modal": {
+      "title": "Delete cycle",
+      "confirm_prefix": "Are you sure you want to delete cycle \"",
+      "confirm_suffix": "\"? All of the data related to the cycle will be permanently removed. This action cannot be undone.",
+      "success": "Cycle deleted successfully."
     }
   },
   "project_views": {
@@ -256,7 +280,8 @@
     "quick_actions": {
       "archive_module": "Archive module",
       "archive_module_description": "Only completed or canceled\nmodule can be archived.",
-      "delete_module": "Delete module"
+      "delete_module": "Delete module",
+      "only_completed_or_cancelled_can_be_archived": "Only completed or cancelled modules can be archived"
     },
     "toast": {
       "copy": {
@@ -265,8 +290,64 @@
       "delete": {
         "success": "Module deleted successfully",
         "error": "Failed to delete module"
+      },
+      "create": {
+        "error": "Module could not be created. Please try again.",
+        "success": "Module created successfully."
+      },
+      "update": {
+        "error": "Module could not be updated. Please try again.",
+        "success": "Module updated successfully."
+      },
+      "link": {
+        "created": "Module link created.",
+        "updated": "Module link updated."
+      },
+      "restore": {
+        "success": {
+          "title": "Restored",
+          "message": "You can find this module in the project."
+        },
+        "error": "Could not restore the module. Please try again."
+      },
+      "link_delete": {
+        "success": "Module link deleted successfully."
+      },
+      "archive": {
+        "error": "Module could not be archived. Please try again."
+      },
+      "add_work_items": {
+        "success": "Work items added to the module successfully.",
+        "error": "Selected work items could not be added to the module. Please try again."
       }
-    }
+    },
+    "zero_work_items": "0 work items",
+    "archive_modal": {
+      "title": "Archive module {moduleName}",
+      "content": "Are you sure you want to archive the module? All your archives can be restored later."
+    },
+    "no_matching_modules": "No matching modules",
+    "remove_filters_to_see_all_modules": "Remove the filters to see all modules",
+    "remove_search_criteria_to_see_all_modules": "Remove the search criteria to see all modules",
+    "delete_modal": {
+      "confirm_prefix": "Are you sure you want to delete module- ",
+      "confirm_suffix": "? All of the data related to the module will be permanently removed. This action cannot be undone."
+    },
+    "action": {
+      "favorite": {
+        "loading": "Adding module to favorites...",
+        "success": "Module added to favorites.",
+        "failed": "Couldn't add the module to favorites. Please try again."
+      },
+      "unfavorite": {
+        "loading": "Removing module from favorites...",
+        "success": "Module removed from favorites.",
+        "failed": "Couldn't remove the module from favorites. Please try again."
+      }
+    },
+    "module_progress": "Module progress",
+    "no_lead": "No lead",
+    "progress_aria_label": "Module progress"
   },
   "project_page": {
     "empty_state": {
@@ -364,7 +445,14 @@
     "display_name": "Display name",
     "email": "Email",
     "joining_date": "Joining date",
-    "role": "Role"
+    "role": "Role",
+    "cannot_leave_project_yet": "You can’t leave this project yet.",
+    "cannot_change_role_yet": "You can’t change this role yet.",
+    "update_role_error": "An error occurred while updating member role. Please try again.",
+    "select_member_required": "Please select a member",
+    "select_role": "Select role",
+    "leave_project_confirm_title": "Leave project?",
+    "remove_member_confirm_title": "Remove {name}?"
   },
   "project": {
     "members_import": {
@@ -413,6 +501,25 @@
           "message": "Something went wrong."
         }
       }
-    }
+    },
+    "archive_restore_modal": {
+      "archive_success_message": "{projectName} has been archived successfully",
+      "restore_success_message": "You can find {projectName} in your projects.",
+      "archive_title": "Archive {projectName}",
+      "restore_title": "Restore {projectName}",
+      "archive_description": "This project and its work items, cycles, modules, and pages will be archived. Its work items won't appear in search. Only project admins can restore the project.",
+      "restore_description": "Restoring a project will activate it and make it visible to all members of the project. Are you sure you want to continue?"
+    },
+    "join_modal": {
+      "confirm_prefix": "Are you sure you want to join the project",
+      "confirm_suffix": "? Please click the 'Join project' button below to continue."
+    },
+    "publish_modal": {
+      "unpublish": "Unpublish",
+      "unpublishing": "Unpublishing",
+      "update_settings": "Update settings",
+      "publishing": "Publishing"
+    },
+    "search_projects": "Search projects..."
   }
 }

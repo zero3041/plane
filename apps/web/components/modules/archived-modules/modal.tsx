@@ -7,6 +7,7 @@
 import { useState } from "react";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useModule } from "@/hooks/store/use-module";
@@ -25,6 +26,7 @@ export function ArchiveModuleModal(props: Props) {
   const { workspaceSlug, projectId, moduleId, isOpen, handleClose } = props;
   // router
   const router = useAppRouter();
+  const { t } = useTranslation();
   // states
   const [isArchiving, setIsArchiving] = useState(false);
   // store hooks
@@ -51,8 +53,8 @@ export function ArchiveModuleModal(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: "Không thể lưu trữ nhóm công việc. Vui lòng thử lại.",
+        title: t("toast.error"),
+        message: t("project_module.toast.archive.error"),
       });
     } finally {
       setIsArchiving(false);
@@ -66,10 +68,10 @@ export function ArchiveModuleModal(props: Props) {
       handleSubmit={handleArchiveModule}
       isSubmitting={isArchiving}
       variant="primary"
-      title={`Archive module ${moduleName}`}
-      content="Are you sure you want to archive the module? All your archives can be restored later."
-      primaryButtonText={{ loading: "Archiving", default: "Archive" }}
-      secondaryButtonText="Cancel"
+      title={t("project_module.archive_modal.title", { moduleName: moduleName ?? "" })}
+      content={t("project_module.archive_modal.content")}
+      primaryButtonText={{ loading: t("common.archiving"), default: t("common.archive") }}
+      secondaryButtonText={t("common.cancel")}
     />
   );
 }

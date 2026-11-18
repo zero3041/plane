@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { StateGroupIcon } from "../icons/state/state-group-icon";
 import type { TPaginatedResponse, TStateGroups } from "@plane/types";
 import { Select } from "../select/select";
@@ -63,7 +64,7 @@ export function StateSelect(props: StateSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search states...",
+    searchPlaceholder: searchPlaceholderProp,
     onClose,
     className,
     allowedStateIds = null,
@@ -75,6 +76,8 @@ export function StateSelect(props: StateSelectProps) {
   } = props;
 
   const { variant } = props;
+  const { t } = useTranslation();
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.search_states_placeholder");
   const shouldFilterStates = allowedStateIds !== null;
 
   return (

@@ -5,9 +5,12 @@
  */
 
 // Usage:
-//   tsx packages/i18n/scripts/sync-check.ts          # Report only
-//   tsx packages/i18n/scripts/sync-check.ts --ci     # Exit 1 if issues found
+//   tsx packages/i18n/scripts/sync-check.ts                 # Report only
+//   tsx packages/i18n/scripts/sync-check.ts --ci            # Exit 1 if issues found on required locales
+//   tsx packages/i18n/scripts/sync-check.ts --ci --all      # Enforce missing keys across all locales
+//   tsx packages/i18n/scripts/sync-check.ts --locale=vi-VN  # Enforce missing keys on specific locale(s)
 
+import { DEFAULT_LANGUAGE } from "../src/constants/language.js";
 import type { LocaleData } from "./lib/locale-io.js";
 import { LOCALES_DIR, listLocales, loadLocale } from "./lib/locale-io.js";
 
@@ -126,6 +129,11 @@ function compareToEnglish(enKeys: Set<string>, other: LocaleData): LocaleCompari
 
 function main() {
   const ciMode = process.argv.includes("--ci");
+  const allMode = process.argv.includes("--all");
+  const localeArgs = process.argv
+    .filter((arg) => arg.startsWith("--locale="))
+    .map((arg) => arg.slice("--locale=".length))
+    .filter(Boolean);
 
   // Discover all locale directories
   const localeDirs = listLocales();
@@ -134,6 +142,15 @@ function main() {
     console.error("ERROR: English locale (en) not found in", LOCALES_DIR);
     process.exit(1);
   }
+
+  for (const targetLocale of localeArgs) {
+    if (!localeDirs.includes(targetLocale)) {
+      console.error(`ERROR: Locale (${targetLocale}) not found in`, LOCALES_DIR);
+      process.exit(1);
+    }
+  }
+
+  const requiredLocales = new Set<string>(localeArgs.length > 0 ? localeArgs : [DEFAULT_LANGUAGE]);
 
   // Load all locales
   const localeDataMap = new Map<string, LocaleData>();
@@ -163,15 +180,28 @@ function main() {
   console.log(`  en:    ${fmt(enData.allKeys.size)} keys (source)\n`);
 
   for (const comp of comparisons) {
-    const status = comp.missingKeys.length === 0 ? "✓" : "✗";
-    const missingStr = comp.missingKeys.length > 0 ? ` — ${fmt(comp.missingKeys.length)} missing` : "";
-    const staleStr = comp.staleKeys.length > 0 ? `, ${fmt(comp.staleKeys.length)} stale` : "";
+    const isRequired = allMode || requiredLocales.has(comp.locale);
+    const hasStale = comp.staleKeys.length > 0;
+    const hasMissing = comp.missingKeys.length > 0;
+
+    let status = "✓";
+    if (hasStale || (isRequired && hasMissing)) {
+      status = "✗";
+      hasFailure = true;
+    } else if (hasMissing) {
+      status = "○";
+    }
+
+    let missingStr = "";
+    if (hasMissing) {
+      missingStr = isRequired
+        ? ` — ${fmt(comp.missingKeys.length)} missing`
+        : ` — optional — ${fmt(comp.missingKeys.length)} missing (falls back to en)`;
+    }
+    const staleStr = hasStale ? `, ${fmt(comp.staleKeys.length)} stale` : "";
     console.log(
       `  ${status} ${comp.locale.padEnd(10)} ${fmt(comp.totalKeys)} keys (${comp.coverage.toFixed(1)}%)${missingStr}${staleStr}`
     );
-    if (comp.missingKeys.length > 0) {
-      hasFailure = true;
-    }
   }
 
   // Cross-namespace collisions
@@ -192,8 +222,8 @@ function main() {
     }
   }
 
-  // Missing keys detail
-  const withMissing = comparisons.filter((c) => c.missingKeys.length > 0);
+  // Missing keys detail (only for enforced locales unless --all is set)
+  const withMissing = comparisons.filter((c) => c.missingKeys.length > 0 && (allMode || requiredLocales.has(c.locale)));
   if (withMissing.length > 0) {
     console.log("\n--- Missing Keys Detail ---\n");
     for (const comp of withMissing) {
@@ -212,7 +242,7 @@ function main() {
   // Stale keys detail
   const withStale = comparisons.filter((c) => c.staleKeys.length > 0);
   if (withStale.length > 0) {
-    console.log("--- Stale Keys Detail ---\n");
+    console.log("\n--- Stale Keys Detail ---\n");
     for (const comp of withStale) {
       console.log(`${comp.locale} (${fmt(comp.staleKeys.length)} stale):`);
       const show = comp.staleKeys.slice(0, 20);
@@ -228,12 +258,16 @@ function main() {
 
   // CI exit code
   if (ciMode && hasFailure) {
-    console.log("CI mode: exiting with code 1 due to missing keys, collisions, or path conflicts.");
+    console.log("CI mode: exiting with code 1 due to missing keys, stale keys, collisions, or path conflicts.");
     process.exit(1);
   }
 
   if (!hasFailure) {
-    console.log("\nAll locales are in sync with English. No issues found.");
+    if (allMode) {
+      console.log("\nAll locales are in sync with English. No issues found.");
+    } else {
+      console.log(`\nRequired locales (${[...requiredLocales].join(", ")}) are in sync with English. No issues found.`);
+    }
   }
 }
 

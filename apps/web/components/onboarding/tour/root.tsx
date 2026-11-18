@@ -8,6 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 import { PlaneLockup } from "@plane/blocks/icons";
 import { CloseOutline } from "@makeplane/propel/icons";
 // assets
@@ -30,48 +31,47 @@ export type TTourSteps = "welcome" | "work-items" | "cycles" | "modules" | "view
 
 const TOUR_STEPS: {
   key: TTourSteps;
-  title: string;
-  description: string;
+  i18n_title: string;
+  i18n_description: string;
   image: string;
   prevStep?: TTourSteps;
   nextStep?: TTourSteps;
 }[] = [
   {
     key: "work-items",
-    title: "Lập kế hoạch bằng mục công việc",
-    description:
-      "Mục công việc là thành phần cơ bản của Plane. Hầu hết tính năng đều liên quan đến mục công việc và thuộc tính của chúng.",
+    i18n_title: "product_tour.onboarding_tour.steps.work_items.title",
+    i18n_description: "product_tour.onboarding_tour.steps.work_items.description",
     image: IssuesTour,
     nextStep: "cycles",
   },
   {
     key: "cycles",
-    title: "Tiến hành theo chu kỳ",
-    description: "Chu kỳ giúp nhóm tiến nhanh hơn, tương tự sprint trong phát triển Agile.",
+    i18n_title: "product_tour.onboarding_tour.steps.cycles.title",
+    i18n_description: "product_tour.onboarding_tour.steps.cycles.description",
     image: CyclesTour,
     prevStep: "work-items",
     nextStep: "modules",
   },
   {
     key: "modules",
-    title: "Chia thành nhóm công việc",
-    description: "Nhóm công việc chia mục tiêu lớn thành các phần nhỏ dễ quản lý.",
+    i18n_title: "product_tour.onboarding_tour.steps.modules.title",
+    i18n_description: "product_tour.onboarding_tour.steps.modules.description",
     image: ModulesTour,
     prevStep: "cycles",
     nextStep: "views",
   },
   {
     key: "views",
-    title: "Chế độ xem",
-    description: "Tạo bộ lọc tùy chỉnh để chỉ hiển thị những mục quan trọng. Lưu và chia sẻ chỉ bằng vài cú nhấp.",
+    i18n_title: "product_tour.onboarding_tour.steps.views.title",
+    i18n_description: "product_tour.onboarding_tour.steps.views.description",
     image: ViewsTour,
     prevStep: "modules",
     nextStep: "pages",
   },
   {
     key: "pages",
-    title: "Ghi chép bằng trang",
-    description: "Dùng trang để ghi nhanh công việc trong cuộc họp hoặc khi bắt đầu ngày mới.",
+    i18n_title: "product_tour.onboarding_tour.steps.pages.title",
+    i18n_description: "product_tour.onboarding_tour.steps.pages.description",
     image: PagesTour,
     prevStep: "views",
   },
@@ -81,6 +81,8 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
   const { onComplete } = props;
   // states
   const [step, setStep] = useState<TTourSteps>("welcome");
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { toggleCreateProjectModal } = useCommandPalette();
   const { data: currentUser } = useUser();
@@ -98,19 +100,18 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
             </div>
             <div className="flex flex-col overflow-y-auto p-6">
               <h3 className="font-semibold sm:text-18">
-                Welcome to Plane, {currentUser?.first_name} {currentUser?.last_name}
+                {t("product_tour.onboarding_tour.welcome_title", {
+                  name: `${currentUser?.first_name ?? ""} ${currentUser?.last_name ?? ""}`.trim(),
+                })}
               </h3>
-              <p className="mt-3 text-13 text-secondary">
-                We{"'"}re glad that you decided to try out Plane. You can now manage your projects with ease. Get
-                started by creating a project.
-              </p>
+              <p className="mt-3 text-13 text-secondary">{t("product_tour.onboarding_tour.welcome_description")}</p>
               <div className="flex h-full items-end">
                 <div className="mt-12 flex items-center gap-6">
                   <Button
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Xem hướng dẫn sản phẩm"
+                    label={t("product_tour.onboarding_tour.take_product_tour")}
                     onClick={() => {
                       setStep("work-items");
                     }}
@@ -122,7 +123,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       onComplete();
                     }}
                   >
-                    Không, tôi sẽ tự khám phá
+                    {t("product_tour.onboarding_tour.explore_myself")}
                   </button>
                 </div>
               </div>
@@ -145,11 +146,15 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                 currentStepIndex % 2 === 0 ? "justify-end" : "justify-start"
               }`}
             >
-              <img src={currentStep?.image} className="h-full w-full object-cover" alt={currentStep?.title} />
+              <img
+                src={currentStep?.image}
+                className="h-full w-full object-cover"
+                alt={currentStep ? t(currentStep.i18n_title) : undefined}
+              />
             </div>
             <div className="flex h-1/2 flex-col overflow-y-auto p-4 sm:h-2/5">
-              <h3 className="font-semibold sm:text-18">{currentStep?.title}</h3>
-              <p className="mt-3 text-13 text-secondary">{currentStep?.description}</p>
+              <h3 className="font-semibold sm:text-18">{currentStep ? t(currentStep.i18n_title) : null}</h3>
+              <p className="mt-3 text-13 text-secondary">{currentStep ? t(currentStep.i18n_description) : null}</p>
               <div className="mt-3 flex h-full items-end justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {currentStep?.prevStep && (
@@ -157,7 +162,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Quay lại"
+                      label={t("product_tour.actions.back")}
                       onClick={() => setStep(currentStep.prevStep ?? "welcome")}
                     />
                   )}
@@ -166,7 +171,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       variant="primary"
                       size="sm"
                       stretch="auto"
-                      label="Tiếp theo"
+                      label={t("product_tour.actions.next")}
                       onClick={() => setStep(currentStep.nextStep ?? "work-items")}
                     />
                   )}
@@ -176,7 +181,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Tạo dự án đầu tiên"
+                    label={t("product_tour.onboarding_tour.create_first_project")}
                     onClick={() => {
                       onComplete();
                       toggleCreateProjectModal(true);

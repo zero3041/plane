@@ -29,7 +29,7 @@ export type TPowerKSearchResultGroupDetails = {
   icon?: React.ComponentType<{ className?: string }>;
   itemName: (item: any) => React.ReactNode;
   path: (item: any, projectId: string | undefined) => string;
-  title: string;
+  i18n_title: string;
 };
 
 export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys, TPowerKSearchResultGroupDetails> = {
@@ -42,7 +42,7 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
     ),
     path: (cycle: IWorkspaceDefaultSearchResult) =>
       `/${cycle?.workspace__slug}/projects/${cycle?.project_id}/cycles/${cycle?.id}`,
-    title: "Chu kỳ",
+    i18n_title: "common.cycles",
   },
   issue: {
     itemName: (workItem: IWorkspaceIssueSearchResult) => (
@@ -65,7 +65,7 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
         projectIdentifier: workItem.project__identifier,
         sequenceId: workItem?.sequence_id,
       }),
-    title: "Mục công việc",
+    i18n_title: "common.work_items",
   },
   issue_view: {
     icon: WorkItemsOutline,
@@ -76,7 +76,7 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
     ),
     path: (view: IWorkspaceDefaultSearchResult) =>
       `/${view?.workspace__slug}/projects/${view?.project_id}/views/${view?.id}`,
-    title: "Chế độ xem",
+    i18n_title: "common.views",
   },
   module: {
     icon: ModuleOutline,
@@ -87,7 +87,7 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
     ),
     path: (module: IWorkspaceDefaultSearchResult) =>
       `/${module?.workspace__slug}/projects/${module?.project_id}/modules/${module?.id}`,
-    title: "Nhóm công việc",
+    i18n_title: "common.modules",
   },
   page: {
     icon: DocumentationOutline,
@@ -103,18 +103,18 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
         ? `/${page?.workspace__slug}/projects/${redirectProjectId}/pages/${page?.id}`
         : `/${page?.workspace__slug}/wiki/${page?.id}`;
     },
-    title: "Trang",
+    i18n_title: "common.pages",
   },
   project: {
     icon: ProjectsOutline,
     itemName: (project: IWorkspaceProjectSearchResult) => project?.name,
     path: (project: IWorkspaceProjectSearchResult) => `/${project?.workspace__slug}/projects/${project?.id}/issues/`,
-    title: "Dự án",
+    i18n_title: "common.projects",
   },
   workspace: {
     icon: GridOutline,
     itemName: (workspace: IWorkspaceSearchResult) => workspace?.name,
     path: (workspace: IWorkspaceSearchResult) => `/${workspace?.slug}/`,
-    title: "Không gian làm việc",
+    i18n_title: "common.workspace",
   },
 };

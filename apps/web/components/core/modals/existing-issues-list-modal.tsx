@@ -242,16 +242,15 @@ export function ExistingIssuesListModal(props: Props) {
             </div>
 
             <div className="vertical-scrollbar scrollbar-md max-h-80 min-h-0 scroll-py-2 overflow-x-hidden overflow-y-auto overscroll-contain">
-              {/* TODO: Translate here */}
               {searchTerm !== "" && (
                 <h5 className="text-13 text-secondary">
-                  Search results for{" "}
+                  {t("issue.select.search_results_for")}{" "}
                   <span className="text-primary">
                     {'"'}
                     {searchTerm}
                     {'"'}
                   </span>{" "}
-                  in project:
+                  {t("issue.select.in_project")}
                 </h5>
               )}
 

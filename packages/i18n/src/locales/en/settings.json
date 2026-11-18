@@ -37,11 +37,25 @@
         "states": {
           "sending": "Sending"
         }
+      },
+      "general_form": {
+        "cover_image_process_error": "Failed to process cover image",
+        "update_success": "Profile updated successfully.",
+        "update_error": "There was some error in updating your profile. Please try again.",
+        "first_name_required": "Please enter first name",
+        "display_name_required": "Display name is required."
       }
     },
     "preferences": {
       "heading": "Preferences",
-      "description": "Customize your app experience the way you work"
+      "description": "Customize your app experience the way you work",
+      "select_language": "Select a language",
+      "first_day_of_week": "First day of the week",
+      "first_day_of_week_description": "This will change how all calendars in your app look.",
+      "language_updated": "Language updated successfully",
+      "language_update_failed": "Failed to update language",
+      "timezone_updated": "Timezone updated successfully",
+      "timezone_update_failed": "Failed to update timezone"
     },
     "notifications": {
       "heading": "Email notifications",
@@ -65,7 +79,8 @@
       "title": "Connections",
       "heading": "Connections",
       "description": "Manage your workspace connections settings."
-    }
+    },
+    "deactivate_account_success": "Account deactivated successfully."
   },
   "profile": {
     "label": "Profile",
@@ -94,7 +109,9 @@
         "empty": "We couldn't find data. Kindly view your inputs",
         "button": "Download today's activity",
         "button_loading": "Downloading"
-      }
+      },
+      "workload_not_started": "Not started",
+      "workload_working_on": "Working on"
     },
     "actions": {
       "profile": "Profile",
@@ -151,6 +168,22 @@
       "custom": {
         "label": "Custom theme"
       }
+    },
+    "reloading_to_apply_changes": "Reloading to apply changes...",
+    "import_config": {
+      "errors": {
+        "missing_required_fields": "Missing required fields: primary and background",
+        "invalid_brand_color": "Invalid brand color hex format",
+        "invalid_neutral_color": "Invalid neutral color hex format",
+        "invalid_theme_mode": "Invalid theme mode. Must be a boolean",
+        "import_failed": "Failed to import theme configuration"
+      },
+      "button": "Import config",
+      "success": "Theme configuration imported successfully"
+    },
+    "custom_theme": {
+      "neutral_color_is_required": "Neutral color is required",
+      "brand_color_is_required": "Brand color is required"
     }
   }
 }

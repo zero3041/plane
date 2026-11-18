@@ -21,6 +21,7 @@ import {
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel, IS_FAVORITE_MENU_OPEN } from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";
+import { useTranslation } from "@plane/i18n";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { AvatarGroup } from "@makeplane/propel/components/avatar-group";
 import { Button } from "@makeplane/propel/components/button";
@@ -61,6 +62,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const projectCardRef = useRef(null);
   // router
   const router = useAppRouter();
+  // plane hooks
+  const { t } = useTranslation();
   const { workspaceSlug } = useParams();
   // store hooks
   const { getUserDetails } = useMember();
@@ -94,10 +97,10 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
 
     const addToFavoritePromise = addProjectToFavorites(workspaceSlug.toString(), project.id);
     setPromiseToast(addToFavoritePromise, {
-      loading: "Adding project to favorites...",
+      loading: t("adding_project_to_favorites"),
       success: {
         title: "Thành công!",
-        message: () => "Project added to favorites.",
+        message: () => t("project_added_to_favorites"),
         // propel: the callback exists for its side effect; a toast action is data, and there is
         // none here, so it returns an empty list rather than an empty fragment.
         actionItems: () => {
@@ -107,7 +110,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       },
       error: {
         title: "Lỗi!",
-        message: () => "Couldn't add the project to favorites. Please try again.",
+        message: () => t("couldnt_add_the_project_to_favorites"),
       },
     });
   };
@@ -117,14 +120,14 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
 
     const removeFromFavoritePromise = removeProjectFromFavorites(workspaceSlug.toString(), project.id);
     setPromiseToast(removeFromFavoritePromise, {
-      loading: "Removing project from favorites...",
+      loading: t("removing_project_from_favorites"),
       success: {
         title: "Thành công!",
-        message: () => "Project removed from favorites.",
+        message: () => t("project_removed_from_favorites"),
       },
       error: {
         title: "Lỗi!",
-        message: () => "Couldn't remove the project from favorites. Please try again.",
+        message: () => t("couldnt_remove_the_project_from_favorites"),
       },
     });
   };
@@ -294,12 +297,16 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
           <p className="line-clamp-2 text-13 break-words text-tertiary">
             {project.description && project.description.trim() !== ""
               ? project.description
-              : `Created on ${renderFormattedDate(project.created_at)}`}
+              : t("common.project_card.created_on", { date: renderFormattedDate(project.created_at) ?? "" })}
           </p>
           <div className="item-center flex justify-between">
             <div className="flex items-center justify-center gap-2">
               <Tooltip
-                label={project.members?.length ? `Members: ${project.members.length}` : "No members"}
+                label={
+                  project.members?.length
+                    ? t("common.project_card.members_count", { count: project.members.length })
+                    : t("common.project_card.no_members")
+                }
                 layout="stacked"
                 disabled={isMobile}
               >

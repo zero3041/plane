@@ -71,9 +71,9 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
     try {
       await updateWorkspace(currentWorkspace.slug, payload);
       setToast({
-        title: "Thành công!",
+        title: t("toast.success"),
         type: "success",
-        message: "Đã cập nhật không gian làm việc",
+        message: t("workspace_settings.settings.general.toast.update_success"),
       });
     } catch (err: unknown) {
       console.error(err);
@@ -93,14 +93,14 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       });
       setToast({
         type: "success",
-        title: "Thành công!",
-        message: "Đã xóa ảnh không gian làm việc.",
+        title: t("toast.success"),
+        message: t("workspace_settings.settings.general.toast.logo_removed"),
       });
     } catch {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: "Không thể xóa ảnh hồ sơ. Vui lòng thử lại.",
+        title: t("toast.error"),
+        message: t("workspace_settings.settings.general.toast.logo_remove_error"),
       });
     }
   };
@@ -112,7 +112,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       .then(() => {
         setToast({
           type: "success",
-          title: "Đã sao chép URL không gian làm việc vào bộ nhớ tạm.",
+          title: t("workspace_settings.settings.general.toast.url_copied"),
         });
         return undefined;
       })
@@ -156,7 +156,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                   <img
                     src={getFileURL(workspaceLogo)}
                     className="absolute top-0 left-0 size-full rounded-md object-cover"
-                    alt="Workspace Logo"
+                    alt={t("workspace_logo")}
                   />
                 </div>
               ) : (

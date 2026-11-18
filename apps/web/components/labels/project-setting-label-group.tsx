@@ -11,6 +11,7 @@ import { observer } from "mobx-react";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { ChevronDownOutline, DeleteOutline, EditOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import type { IIssueLabel } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
@@ -51,6 +52,8 @@ export const ProjectSettingLabelGroup = observer(function ProjectSettingLabelGro
     labelOperationsCallbacks,
   } = props;
 
+  // translation
+  const { t } = useTranslation();
   // states
   const [isOpen, setIsOpen] = useState(true);
   const [isEditLabelForm, setEditLabelForm] = useState(false);
@@ -63,7 +66,7 @@ export const ProjectSettingLabelGroup = observer(function ProjectSettingLabelGro
         setIsUpdating(true);
       },
       isVisible: true,
-      text: "Edit label",
+      text: t("label.edit"),
       key: "edit_label",
     },
     {
@@ -72,7 +75,7 @@ export const ProjectSettingLabelGroup = observer(function ProjectSettingLabelGro
         handleLabelDelete(label);
       },
       isVisible: true,
-      text: "Delete label",
+      text: t("label.delete.action"),
       key: "delete_label",
     },
   ];

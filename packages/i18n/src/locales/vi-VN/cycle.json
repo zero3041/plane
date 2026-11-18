@@ -20,7 +20,10 @@
   },
   "cycle": {
     "label": "{count, plural, one {chu kỳ} other {chu kỳ}}",
-    "no_cycle": "Không có chu kỳ"
+    "no_cycle": "Không có chu kỳ",
+    "view_other_cycles": "Xem các chu kỳ khác",
+    "work_items_count_tooltip": "Có {count} mục công việc trong chu kỳ này",
+    "search_cycles": "Tìm kiếm chu kỳ..."
   },
   "active_cycle_analytics": {
     "empty_state": {

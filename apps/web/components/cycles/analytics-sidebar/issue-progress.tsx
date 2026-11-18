@@ -33,9 +33,9 @@ type Options = {
   label: string;
 };
 
-export const cycleEstimateOptions: Options[] = [
-  { value: "issues", label: "Work items" },
-  { value: "points", label: "Estimates" },
+export const cycleEstimateOptions: { value: string; i18n_label: string }[] = [
+  { value: "issues", i18n_label: "common.work_items" },
+  { value: "points", i18n_label: "common.estimates" },
 ];
 export const cycleChartOptions: Options[] = [
   { value: "burndown", label: "Burn-down" },

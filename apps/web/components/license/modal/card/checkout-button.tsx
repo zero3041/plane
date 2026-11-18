@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 import type { EProductSubscriptionEnum, IPaymentProduct, TSubscriptionPrice } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
 // local imports
@@ -46,6 +47,7 @@ export const PlanCheckoutButton = observer(function PlanCheckoutButton(props: Pr
     isSelfHosted,
     isTrialAllowed,
   } = props;
+  const { t } = useTranslation();
 
   return (
     <>
@@ -65,7 +67,9 @@ export const PlanCheckoutButton = observer(function PlanCheckoutButton(props: Pr
             />
           )}
         </div>
-        <div className="text-caption-md-medium text-tertiary">per user per month</div>
+        <div className="text-caption-md-medium text-tertiary">
+          {t("workspace_settings.settings.billing_and_plans.price_per_user_per_month")}
+        </div>
       </div>
       {isLoading ? (
         <Loader className="flex flex-col items-center justify-center">
@@ -89,7 +93,10 @@ export const PlanCheckoutButton = observer(function PlanCheckoutButton(props: Pr
               }}
               disabled={!!upgradeLoaderType}
               label={
-                upgradeLoaderType === planVariant ? "Redirecting to Stripe" : (upgradeCTA ?? `Upgrade to ${planeName}`)
+                upgradeLoaderType === planVariant
+                  ? t("workspace_settings.settings.billing_and_plans.redirecting_to_stripe")
+                  : (upgradeCTA ??
+                    t("workspace_settings.settings.billing_and_plans.upgrade_to_plan", { plan: planeName }))
               }
             />
           </div>

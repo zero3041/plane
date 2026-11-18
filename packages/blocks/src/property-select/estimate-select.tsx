@@ -7,6 +7,7 @@
 import { useMemo } from "react";
 // plane imports
 import { EstimateOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import type { TPaginatedResponse } from "@plane/types";
 // local imports
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
@@ -58,7 +59,7 @@ export function EstimateSelect(props: EstimateSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search estimates...",
+    searchPlaceholder,
     onClose,
     variant,
     className,
@@ -67,9 +68,11 @@ export function EstimateSelect(props: EstimateSelectProps) {
     tooltip,
     tabIndex,
   } = props;
+  // i18n
+  const { t } = useTranslation();
   // derived values
 
-  const resolvedClearLabel = clearLabel ?? (placeholder || "No estimate");
+  const resolvedClearLabel = clearLabel ?? (placeholder || t("project_settings.estimates.no_estimate"));
   const clearOption = useMemo<EstimateOption>(
     () => ({ id: CLEAR_OPTION_ID, displayValue: resolvedClearLabel }),
     [resolvedClearLabel]
@@ -83,7 +86,7 @@ export function EstimateSelect(props: EstimateSelectProps) {
       onChange={onChange}
       disabled={disabled}
       placeholder={placeholder}
-      searchPlaceholder={searchPlaceholder}
+      searchPlaceholder={searchPlaceholder ?? t("project_settings.estimates.search_estimates")}
       onClose={onClose}
       headerItems={clearable ? [clearOption] : undefined}
       getOptionValue={(estimate) => estimate.id}

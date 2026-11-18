@@ -8,6 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // ui
 import { useParams } from "next/navigation";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { getPageName } from "@plane/utils";
@@ -30,6 +31,8 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
   const { isOpen, onClose, page, storeType } = props;
   // states
   const [isDeleting, setIsDeleting] = useState(false);
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { removePage } = usePageStore(storeType);
 
@@ -81,9 +84,9 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       title="Xóa trang"
       content={
         <>
-          Are you sure you want to delete page-{" "}
-          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span> ? The Page will be
-          deleted permanently. This action cannot be undone.
+          {t("page_actions.delete_modal.content_prefix")}{" "}
+          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span>
+          {t("page_actions.delete_modal.content_suffix")}
         </>
       }
     />

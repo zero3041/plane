@@ -15,7 +15,7 @@ import { MoreHorizontalOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
-import { ROLE, EUserPermissions } from "@plane/constants";
+import { ROLE, ROLE_DETAILS, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { EUserProjectRoles, IUser, IWorkspaceMember, TProjectMembership } from "@plane/types";
 import { getFileURL } from "@plane/utils";
@@ -123,7 +123,14 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     formState: { errors },
   } = useForm();
   // derived values
-  const roleLabel = ROLE[rowData.original_role ?? EUserPermissions.GUEST];
+  const getRoleLabel = (role: number, fallback: string | undefined) => {
+    const roleDetails = ROLE_DETAILS[role as keyof typeof ROLE_DETAILS];
+    return roleDetails ? t(roleDetails.i18n_title) : fallback;
+  };
+  const roleLabel = getRoleLabel(
+    rowData.original_role ?? EUserPermissions.GUEST,
+    ROLE[rowData.original_role ?? EUserPermissions.GUEST]
+  );
   const isCurrentUser = currentUser?.id === rowData.member.id;
   const isRowDataWorkspaceAdmin = [EUserPermissions.ADMIN].includes(
     Number(getWorkspaceMemberDetails(rowData.member.id)?.role) ?? EUserPermissions.GUEST
@@ -162,10 +169,10 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         <Controller
           name="role"
           control={control}
-          rules={{ required: "Role is required." }}
+          rules={{ required: t("workspace_settings.settings.members.errors.role_required") }}
           render={() => {
             const roleOptions: TRoleOption[] = Object.entries(checkCurrentOptionWorkspaceRole(rowData.member.id)).map(
-              ([key, label]) => ({ key, label })
+              ([key, label]) => ({ key, label: getRoleLabel(Number(key), label) ?? label })
             );
             return (
               <div className="w-32">
@@ -186,8 +193,8 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
 
                       setToast({
                         type: "error",
-                        title: "You can’t change this role yet.",
-                        message: errorString ?? "An error occurred while updating member role. Please try again.",
+                        title: t("project_members.cannot_change_role_yet"),
+                        message: errorString ?? t("project_members.update_role_error"),
                       });
                     });
                   }}

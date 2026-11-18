@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // assets
 import emptyModule from "@/app/assets/empty-state/module.svg?url";
@@ -25,6 +26,7 @@ import type { Route } from "./+types/page";
 function ModuleIssuesPage({ params }: Route.ComponentProps) {
   // router
   const router = useAppRouter();
+  const { t } = useTranslation();
   const { workspaceSlug, projectId, moduleId } = params;
   // store hooks
   const { fetchModuleDetails, getModuleById } = useModule();
@@ -56,7 +58,7 @@ function ModuleIssuesPage({ params }: Route.ComponentProps) {
           title="Mô-đun không tồn tại"
           description="Mô-đun bạn tìm không tồn tại hoặc đã bị xóa."
           primaryButton={{
-            text: "View other modules",
+            text: t("module.view_other_modules"),
             onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/modules`),
           }}
         />

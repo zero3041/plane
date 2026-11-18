@@ -43,7 +43,15 @@
       "empty_state": {
         "title": "No states available for the {groupKey} group",
         "description": "Please create a new state"
-      }
+      },
+      "create_error": "State could not be created. Please try again.",
+      "cannot_delete_default": "Cannot delete the default state.",
+      "cannot_have_empty_group": "Cannot have an empty group.",
+      "marking_as_default": "Marking as default",
+      "mark_as_default": "Mark as default",
+      "update_success": "State updated successfully.",
+      "update_error": "State could not be updated. Please try again.",
+      "already_exists": "A state with that name already exists. Please choose another name."
     },
     "labels": {
       "heading": "Labels",
@@ -174,7 +182,19 @@
       },
       "switch": "Switch estimate system",
       "current": "Current estimate system",
-      "select": "Select an estimate system"
+      "select": "Select an estimate system",
+      "archived": {
+        "title": "Archived estimates",
+        "description": "Estimates have gone through a change, these are the estimates you had in your older versions which were not in use. Read more about them",
+        "read_more_link": "here."
+      },
+      "delete": {
+        "description_prefix": "Deleting the estimate",
+        "description_suffix": "system will remove it from all work items permanently. This action cannot be undone. If you add estimates again, you will need to update all the work items.",
+        "button": "Delete estimate"
+      },
+      "search_estimates": "Search estimates...",
+      "toggle_aria_label": "Enable or disable estimates"
     },
     "automations": {
       "label": "Automations",
@@ -195,7 +215,8 @@
         "title": "Auto-reminders",
         "description": "Plane will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
         "duration": "Send reminder before"
-      }
+      },
+      "select_month_between_1_and_12": "Select a month between 1 and 12."
     },
     "empty_state": {
       "labels": {
@@ -428,7 +449,8 @@
         "loading": "Updating project feature...",
         "success": "Project feature updated successfully.",
         "error": "Something went wrong while updating project feature. Please try again."
-      }
+      },
+      "toggle_feature_aria_label": "Toggle project feature"
     },
     "project_updates": {
       "heading": "Project Updates",

@@ -30,13 +30,17 @@
       "delete": {
         "title": "Xóa mục công việc",
         "content": "Bạn có chắc chắn muốn xóa mục công việc {value} không?",
-        "success": "Đã xóa mục công việc thành công"
+        "success": "Đã xóa mục công việc thành công",
+        "error": "Không thể xóa mục công việc"
       }
     },
     "errors": {
       "snooze_permission": "Chỉ quản trị viên dự án mới có thể tạm hoãn/hủy tạm hoãn mục công việc",
       "accept_permission": "Chỉ quản trị viên dự án mới có thể chấp nhận mục công việc",
-      "decline_permission": "Chỉ quản trị viên dự án mới có thể từ chối mục công việc"
+      "decline_permission": "Chỉ quản trị viên dự án mới có thể từ chối mục công việc",
+      "duplicate_permission": "Chỉ quản trị viên dự án mới có thể đánh dấu mục công việc là trùng lặp",
+      "fetch_failed": "Không thể tải các mục công việc Intake. Vui lòng thử lại sau.",
+      "fetch_pagination_failed": "Không thể tải thêm các mục công việc Intake. Vui lòng thử lại sau."
     },
     "actions": {
       "accept": "Chấp nhận",
@@ -50,7 +54,8 @@
       "move": "Di chuyển {value} đến mục công việc dự án"
     },
     "source": {
-      "in-app": "Trong ứng dụng"
+      "in-app": "Trong ứng dụng",
+      "intake_form_user": "Người dùng biểu mẫu Intake"
     },
     "order_by": {
       "created_at": "Thời gian tạo",
@@ -82,6 +87,9 @@
       "detail": {
         "title": "Chọn một mục công việc để xem chi tiết."
       }
+    },
+    "filters": {
+      "work_item_status": "Trạng thái mục công việc"
     }
   }
 }

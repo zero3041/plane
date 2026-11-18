@@ -43,7 +43,15 @@
       "empty_state": {
         "title": "Không có trạng thái trong nhóm {groupKey}",
         "description": "Vui lòng tạo một trạng thái mới"
-      }
+      },
+      "create_error": "Không thể tạo trạng thái. Vui lòng thử lại.",
+      "cannot_delete_default": "Không thể xóa trạng thái mặc định.",
+      "cannot_have_empty_group": "Không thể để trống nhóm trạng thái.",
+      "marking_as_default": "Đang đặt làm mặc định",
+      "mark_as_default": "Đặt làm mặc định",
+      "update_success": "Đã cập nhật trạng thái thành công.",
+      "update_error": "Không thể cập nhật trạng thái. Vui lòng thử lại.",
+      "already_exists": "Đã có trạng thái trùng tên. Vui lòng chọn tên khác."
     },
     "labels": {
       "heading": "Nhãn",
@@ -174,7 +182,19 @@
       },
       "switch": "Chuyển đổi hệ thống ước tính",
       "current": "Hệ thống ước tính hiện tại",
-      "select": "Chọn hệ thống ước tính"
+      "select": "Chọn hệ thống ước tính",
+      "archived": {
+        "title": "Ước tính đã lưu trữ",
+        "description": "Hệ thống ước tính đã có thay đổi. Đây là các ước tính trong phiên bản cũ mà bạn không còn sử dụng. Tìm hiểu thêm",
+        "read_more_link": "tại đây."
+      },
+      "delete": {
+        "description_prefix": "Việc xóa hệ thống ước tính",
+        "description_suffix": "sẽ gỡ bỏ vĩnh viễn hệ thống này khỏi tất cả mục công việc. Hành động này không thể hoàn tác. Nếu bạn thêm lại ước tính, bạn sẽ cần cập nhật lại tất cả mục công việc.",
+        "button": "Xóa ước tính"
+      },
+      "search_estimates": "Tìm kiếm ước tính...",
+      "toggle_aria_label": "Bật hoặc tắt ước tính"
     },
     "automations": {
       "label": "Tự động hóa",
@@ -195,7 +215,8 @@
         "title": "Nhắc nhở tự động",
         "description": "Plane sẽ tự động gửi nhắc nhở qua email và thông báo trong ứng dụng để giữ cho nhóm của bạn trên đường đến các hạn chót.",
         "duration": "Gửi nhắc nhở trước"
-      }
+      },
+      "select_month_between_1_and_12": "Vui lòng chọn số tháng từ 1 đến 12."
     },
     "empty_state": {
       "labels": {
@@ -428,7 +449,8 @@
         "loading": "Đang cập nhật tính năng dự án...",
         "success": "Đã cập nhật tính năng dự án thành công.",
         "error": "Đã xảy ra lỗi khi cập nhật tính năng dự án. Vui lòng thử lại."
-      }
+      },
+      "toggle_feature_aria_label": "Bật hoặc tắt tính năng dự án"
     },
     "project_updates": {
       "heading": "Cập nhật dự án",

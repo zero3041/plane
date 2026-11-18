@@ -438,8 +438,8 @@ export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: s
     return {
       type: EErrorAlertType.BANNER_ALERT,
       code: errorCode,
-      title: errorCodeMessages[errorCode]?.title || "Error",
-      message: errorCodeMessages[errorCode]?.message(email) || "Something went wrong. Please try again.",
+      title: errorCodeMessages[errorCode]?.title || "Lỗi",
+      message: errorCodeMessages[errorCode]?.message(email) || "Đã xảy ra lỗi. Vui lòng thử lại.",
     };
 
   return undefined;

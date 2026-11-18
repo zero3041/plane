@@ -21,7 +21,12 @@
     "in_your_timezone": "Trong múi giờ của bạn",
     "transfer_work_items": "Chuyển {count} mục công việc",
     "transfer": {
-      "no_cycles_available": "Không có chu kỳ nào khác để chuyển mục công việc."
+      "no_cycles_available": "Không có chu kỳ nào khác để chuyển mục công việc.",
+      "fetch_cycle_details_failed": "Không thể tải thông tin chu kỳ",
+      "no_current_cycle": "Bạn chưa có chu kỳ hiện tại nào. Vui lòng tạo một chu kỳ để chuyển mục công việc.",
+      "title": "Chuyển mục công việc",
+      "success": "Đã chuyển mục công việc",
+      "error": "Không thể chuyển mục công việc. Vui lòng thử lại."
     },
     "date_range": "Khoảng thời gian",
     "add_date": "Thêm ngày",
@@ -36,7 +41,10 @@
       "current": "Hiện tại",
       "labels": "Nhãn",
       "trailing": "Chậm tiến độ",
-      "leading": "Vượt tiến độ"
+      "leading": "Vượt tiến độ",
+      "work_items_closed": "Đã đóng {closed}/{total} {count, plural, other {mục công việc}}",
+      "work_items_count": "{count, plural, other {# mục công việc}}",
+      "cancelled_work_items_excluded": "{count, plural, other {# mục công việc đã hủy}} không được tính vào báo cáo này."
     },
     "upcoming_cycle": {
       "label": "Chu kỳ sắp tới"
@@ -98,6 +106,11 @@
         "error": {
           "already_exists": "Đã tồn tại chu kỳ trong khoảng thời gian đã cho, nếu bạn muốn tạo chu kỳ nháp, bạn có thể làm vậy bằng cách xóa cả hai ngày."
         }
+      },
+      "create": {
+        "failed": {
+          "description": "Đã xảy ra lỗi khi tạo chu kỳ. Vui lòng thử lại."
+        }
       }
     },
     "empty_state": {
@@ -134,6 +147,17 @@
         "title": "Chưa có chu kỳ đã lưu trữ",
         "description": "Để tổ chức dự án của bạn, hãy lưu trữ chu kỳ đã hoàn thành. Bạn có thể tìm thấy chúng ở đây sau khi lưu trữ."
       }
+    },
+    "archive_modal": {
+      "title": "Lưu trữ chu kỳ {cycleName}",
+      "description": "Bạn có chắc chắn muốn lưu trữ chu kỳ này không? Bạn có thể khôi phục mọi mục đã lưu trữ sau."
+    },
+    "status_of_the_cycle": "Trạng thái chu kỳ",
+    "delete_modal": {
+      "title": "Xóa chu kỳ",
+      "confirm_prefix": "Bạn có chắc chắn muốn xóa chu kỳ \"",
+      "confirm_suffix": "\" không? Tất cả dữ liệu liên quan đến chu kỳ sẽ bị xóa vĩnh viễn. Bạn không thể hoàn tác hành động này.",
+      "success": "Đã xóa chu kỳ thành công."
     }
   },
   "project_views": {
@@ -256,7 +280,8 @@
     "quick_actions": {
       "archive_module": "Lưu trữ mô-đun",
       "archive_module_description": "Chỉ mô-đun đã hoàn thành hoặc đã hủy\ncó thể được lưu trữ.",
-      "delete_module": "Xóa mô-đun"
+      "delete_module": "Xóa mô-đun",
+      "only_completed_or_cancelled_can_be_archived": "Chỉ có thể lưu trữ mô-đun đã hoàn thành hoặc đã hủy"
     },
     "toast": {
       "copy": {
@@ -265,8 +290,64 @@
       "delete": {
         "success": "Đã xóa mô-đun thành công",
         "error": "Xóa mô-đun thất bại"
+      },
+      "create": {
+        "error": "Không thể tạo mô-đun. Vui lòng thử lại.",
+        "success": "Đã tạo mô-đun thành công."
+      },
+      "update": {
+        "error": "Không thể cập nhật mô-đun. Vui lòng thử lại.",
+        "success": "Đã cập nhật mô-đun thành công."
+      },
+      "link": {
+        "created": "Đã tạo liên kết mô-đun.",
+        "updated": "Đã cập nhật liên kết mô-đun."
+      },
+      "restore": {
+        "success": {
+          "title": "Đã khôi phục",
+          "message": "Bạn có thể tìm thấy mô-đun này trong dự án."
+        },
+        "error": "Không thể khôi phục mô-đun. Vui lòng thử lại."
+      },
+      "link_delete": {
+        "success": "Đã xóa liên kết mô-đun."
+      },
+      "archive": {
+        "error": "Không thể lưu trữ mô-đun. Vui lòng thử lại."
+      },
+      "add_work_items": {
+        "success": "Đã thêm mục công việc vào mô-đun thành công.",
+        "error": "Không thể thêm các mục công việc đã chọn vào mô-đun. Vui lòng thử lại."
       }
-    }
+    },
+    "zero_work_items": "0 mục công việc",
+    "archive_modal": {
+      "title": "Lưu trữ mô-đun {moduleName}",
+      "content": "Bạn có chắc chắn muốn lưu trữ mô-đun này không? Bạn có thể khôi phục mọi mục đã lưu trữ sau."
+    },
+    "no_matching_modules": "Không có mô-đun phù hợp",
+    "remove_filters_to_see_all_modules": "Xóa bộ lọc để xem tất cả mô-đun",
+    "remove_search_criteria_to_see_all_modules": "Xóa tiêu chí tìm kiếm để xem tất cả mô-đun",
+    "delete_modal": {
+      "confirm_prefix": "Bạn có chắc chắn muốn xóa mô-đun ",
+      "confirm_suffix": " không? Tất cả dữ liệu liên quan đến mô-đun sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác."
+    },
+    "action": {
+      "favorite": {
+        "loading": "Đang thêm mô-đun vào mục yêu thích...",
+        "success": "Đã thêm mô-đun vào mục yêu thích.",
+        "failed": "Không thể thêm mô-đun vào mục yêu thích. Vui lòng thử lại."
+      },
+      "unfavorite": {
+        "loading": "Đang xóa mô-đun khỏi mục yêu thích...",
+        "success": "Đã xóa mô-đun khỏi mục yêu thích.",
+        "failed": "Không thể xóa mô-đun khỏi mục yêu thích. Vui lòng thử lại."
+      }
+    },
+    "module_progress": "Tiến độ mô-đun",
+    "no_lead": "Chưa có người phụ trách",
+    "progress_aria_label": "Tiến độ mô-đun"
   },
   "project_page": {
     "empty_state": {
@@ -364,7 +445,14 @@
     "display_name": "Tên hiển thị",
     "email": "Email",
     "joining_date": "Ngày tham gia",
-    "role": "Vai trò"
+    "role": "Vai trò",
+    "cannot_leave_project_yet": "Bạn chưa thể rời dự án này.",
+    "cannot_change_role_yet": "Bạn chưa thể thay đổi vai trò này.",
+    "update_role_error": "Đã xảy ra lỗi khi cập nhật vai trò thành viên. Vui lòng thử lại.",
+    "select_member_required": "Vui lòng chọn một thành viên",
+    "select_role": "Chọn vai trò",
+    "leave_project_confirm_title": "Rời khỏi dự án?",
+    "remove_member_confirm_title": "Xóa {name}?"
   },
   "project": {
     "members_import": {
@@ -413,6 +501,25 @@
           "message": "Đã xảy ra lỗi."
         }
       }
-    }
+    },
+    "archive_restore_modal": {
+      "archive_success_message": "Đã lưu trữ dự án {projectName} thành công",
+      "restore_success_message": "Bạn có thể tìm thấy {projectName} trong danh sách dự án của mình.",
+      "archive_title": "Lưu trữ {projectName}",
+      "restore_title": "Khôi phục {projectName}",
+      "archive_description": "Dự án này cùng các mục công việc, chu kỳ, mô-đun và trang của nó sẽ được lưu trữ. Các mục công việc sẽ không xuất hiện trong kết quả tìm kiếm. Chỉ quản trị viên dự án mới có thể khôi phục dự án.",
+      "restore_description": "Khôi phục dự án sẽ kích hoạt lại dự án và hiển thị dự án cho tất cả thành viên. Bạn có chắc chắn muốn tiếp tục không?"
+    },
+    "join_modal": {
+      "confirm_prefix": "Bạn có chắc chắn muốn tham gia dự án",
+      "confirm_suffix": " không? Vui lòng nhấn nút “Tham gia dự án” bên dưới để tiếp tục."
+    },
+    "publish_modal": {
+      "unpublish": "Gỡ xuất bản",
+      "unpublishing": "Đang gỡ xuất bản",
+      "update_settings": "Cập nhật cài đặt",
+      "publishing": "Đang xuất bản"
+    },
+    "search_projects": "Tìm kiếm dự án..."
   }
 }

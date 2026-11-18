@@ -106,7 +106,7 @@ export function ModuleAppliedFiltersList(props: Props) {
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-11 text-tertiary">Nhóm công việc</span>
               <div className="flex items-center gap-1 rounded-sm bg-layer-1 p-1 text-11">
-                Favorite
+                {t("common.favorite")}
                 {isEditingAllowed && (
                   <button
                     type="button"

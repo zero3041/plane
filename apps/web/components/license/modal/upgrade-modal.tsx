@@ -15,6 +15,7 @@ import {
   SUBSCRIPTION_WEBPAGE_URLS,
   TALK_TO_SALES_URL,
 } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { EProductSubscriptionEnum } from "@plane/types";
 import { Dialog, DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
 import { cn } from "@plane/utils";
@@ -33,6 +34,7 @@ export type PaidPlanUpgradeModalProps = {
 
 export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props: PaidPlanUpgradeModalProps) {
   const { isOpen, handleClose } = props;
+  const { t } = useTranslation();
   // derived values
   const isSelfHosted = true;
   const isTrialAllowed = false;
@@ -67,8 +69,7 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
                 </h2>
                 <div className="mt-4 mb-2">
                   <p className="mb-4 pr-8 text-13 text-primary">
-                    Dashboards, Workflows, Approvals, Time Management, and other superpowers are just a click away.
-                    Upgrade today to unlock features your teams need yesterday.
+                    {t("workspace_settings.settings.billing_and_plans.upgrade_modal_description")}
                   </p>
                 </div>
 

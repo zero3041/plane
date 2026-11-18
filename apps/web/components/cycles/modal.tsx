@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { mutate } from "swr";
 // types
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { CycleDateCheckData, ICycle, TCycleTabOptions } from "@plane/types";
 // ui
 import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
@@ -41,6 +42,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
   const { workspaceProjectIds } = useProject();
   const { createCycle, updateCycleDetails } = useCycle();
   const { isMobile } = usePlatformOS();
+  const { t } = useTranslation();
 
   const { setValue: setCycleTab } = useLocalStorage<TCycleTabOptions>("cycle_tab", "active");
 
@@ -70,7 +72,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
         setToast({
           type: "error",
           title: "Lỗi!",
-          message: err?.detail ?? "Error in creating cycle. Please try again.",
+          message: err?.detail ?? t("project_cycles.action.create.failed.description"),
         });
       });
   };
@@ -91,7 +93,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
         setToast({
           type: "error",
           title: "Lỗi!",
-          message: err?.detail ?? "Error in updating cycle. Please try again.",
+          message: err?.detail ?? t("project_cycles.action.update.failed.description"),
         });
       });
   };

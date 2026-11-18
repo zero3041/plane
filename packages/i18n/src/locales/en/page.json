@@ -110,6 +110,87 @@
       "label": "Remove from collection",
       "success_message": "Page removed from collection.",
       "error_message": "Page could not be removed from the collection. Please try again."
+    },
+    "ai_menu": {
+      "ask_pi": "Ask Pi",
+      "tones": {
+        "professional": "💼 Professional",
+        "casual": "😃 Casual"
+      },
+      "generating_response": "Pi is generating response",
+      "pi_is_writing": "Pi is writing"
+    },
+    "toolbar": {
+      "text": "Text",
+      "heading_1": "Heading 1",
+      "heading_2": "Heading 2",
+      "heading_3": "Heading 3",
+      "heading_4": "Heading 4",
+      "heading_5": "Heading 5",
+      "heading_6": "Heading 6",
+      "left_align": "Left align",
+      "center_align": "Center align",
+      "right_align": "Right align",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough",
+      "bulleted_list": "Bulleted list",
+      "numbered_list": "Numbered list",
+      "to_do_list": "To-do list",
+      "quote": "Quote",
+      "code": "Code",
+      "table": "Table",
+      "image": "Image"
+    },
+    "delete_modal": {
+      "content_prefix": "Are you sure you want to delete page",
+      "content_suffix": "? The page will be deleted permanently. This action cannot be undone."
+    },
+    "export_modal": {
+      "content_variety": {
+        "everything": "Everything",
+        "no_images": "No images"
+      }
+    },
+    "create_form": {
+      "name_max_length": "Max length of the name should be less than 255 characters",
+      "create_page": "Create page"
+    },
+    "operation_toasts": {
+      "duplicate_success": "Page duplicated successfully.",
+      "duplicate_error": "Page could not be duplicated. Please try again later.",
+      "make_private_success": "The page has been marked private and moved to the private section.",
+      "make_public_success": "The page has been marked public and moved to the public section.",
+      "make_private_error": "The page couldn't be marked private. Please try again.",
+      "make_public_error": "The page couldn't be marked public. Please try again.",
+      "restore_success": "Page restored successfully.",
+      "restore_error": "Page could not be restored. Please try again later.",
+      "archive_success": "Page archived successfully.",
+      "archive_error": "Page could not be archived. Please try again later.",
+      "remove_favorite_success": "Page removed from favorites.",
+      "remove_favorite_error": "Page could not be removed from favorites. Please try again later.",
+      "add_favorite_success": "Page added to favorites.",
+      "add_favorite_error": "Page could not be added to favorites. Please try again later.",
+      "unlock_success": "Page unlocked successfully.",
+      "unlock_error": "Page could not be unlocked. Please try again later.",
+      "lock_success": "Page locked successfully.",
+      "lock_error": "Page could not be locked. Please try again later."
+    },
+    "realtime": {
+      "deleted": "Page deleted",
+      "deleted_by": "Page deleted by {name}",
+      "error_occurred": "An error occurred",
+      "failed_to_load": "Failed to load page",
+      "failed_to_save": "Failed to save page"
+    },
+    "collaborative_errors": {
+      "lock": "Page could not be locked. Please try again later.",
+      "unlock": "Page could not be unlocked. Please try again later.",
+      "archive": "Page could not be archived. Please try again later.",
+      "restore": "Page could not be restored. Please try again later.",
+      "make_public": "Page could not be made public. Please try again later.",
+      "make_private": "Page could not be made private. Please try again later."
     }
   },
   "page_content_limit_banner": {

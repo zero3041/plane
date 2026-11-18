@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 // types
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -28,13 +29,6 @@ export type TalkToSalesCardProps = {
   renderTrialButton?: (props: { productId: string | undefined; priceId: string | undefined }) => React.ReactNode;
 };
 
-const renderPriceContent = (price: TSubscriptionPrice) => (
-  <>
-    {price.recurring === "month" && "Monthly"}
-    {price.recurring === "year" && "Yearly"}
-  </>
-);
-
 export const TalkToSalesCard = observer(function TalkToSalesCard(props: TalkToSalesCardProps) {
   const {
     planVariant,
@@ -50,6 +44,15 @@ export const TalkToSalesCard = observer(function TalkToSalesCard(props: TalkToSa
     isTrialAllowed,
     renderTrialButton,
   } = props;
+  // i18n
+  const { t } = useTranslation();
+
+  const renderPriceContent = (price: TSubscriptionPrice) => (
+    <>
+      {price.recurring === "month" && t("workspace_settings.settings.billing_and_plans.monthly")}
+      {price.recurring === "year" && t("workspace_settings.settings.billing_and_plans.yearly")}
+    </>
+  );
 
   const renderActionButton = (price: TSubscriptionPrice) => (
     <>
@@ -63,7 +66,9 @@ export const TalkToSalesCard = observer(function TalkToSalesCard(props: TalkToSa
             <>Báo giá theo yêu cầu</>
           )}
         </div>
-        <div className="text-caption-md-medium text-tertiary">per user per month</div>
+        <div className="text-caption-md-medium text-tertiary">
+          {t("workspace_settings.settings.billing_and_plans.price_per_user_per_month")}
+        </div>
       </div>
       {isLoading ? (
         <Loader className="flex flex-col items-center justify-center">

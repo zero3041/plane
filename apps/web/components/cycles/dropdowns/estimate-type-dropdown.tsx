@@ -6,6 +6,7 @@
 
 import React from "react";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import type { TCycleEstimateType } from "@plane/types";
 import { EEstimateSystem } from "@plane/types";
 import { Select } from "@plane/blocks/select";
@@ -24,6 +25,7 @@ type TProps = {
 
 export const EstimateTypeDropdown = observer(function EstimateTypeDropdown(props: TProps) {
   const { value, onChange, projectId, cycleId, showDefault = false } = props;
+  const { t } = useTranslation();
   const { getIsPointsDataAvailable } = useCycle();
   const { areEstimateEnabledByProjectId, currentProjectEstimateType } = useProjectEstimates();
   const isCurrentProjectEstimateEnabled = Boolean(projectId && areEstimateEnabledByProjectId(projectId));
@@ -35,7 +37,7 @@ export const EstimateTypeDropdown = observer(function EstimateTypeDropdown(props
         value={cycleEstimateOptions.find((v) => v.value === value) ?? null}
         onChange={(next) => void onChange(next as TCycleEstimateType)}
         getOptionValue={(option) => option.value}
-        getOptionLabel={(option) => option.label}
+        getOptionLabel={(option) => t(option.i18n_label)}
         showSearch={false}
         pinSelected={false}
         placeholder="Không có"
@@ -46,6 +48,11 @@ export const EstimateTypeDropdown = observer(function EstimateTypeDropdown(props
       </Select>
     </div>
   ) : showDefault ? (
-    <span className="capitalize">{cycleEstimateOptions.find((v) => v.value === value)?.label ?? value}</span>
+    <span className="capitalize">
+      {(() => {
+        const option = cycleEstimateOptions.find((v) => v.value === value);
+        return option ? t(option.i18n_label) : value;
+      })()}
+    </span>
   ) : null;
 });

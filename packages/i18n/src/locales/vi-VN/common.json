@@ -561,7 +561,8 @@
       },
       "required": "Trường này là bắt buộc",
       "entity_required": "{entity} là bắt buộc",
-      "restricted_entity": "{entity} bị hạn chế"
+      "restricted_entity": "{entity} bị hạn chế",
+      "failed_to_perform_action": "Không thể thực hiện thao tác này"
     },
     "update_link": "Cập nhật liên kết",
     "attach": "Đính kèm",
@@ -625,7 +626,9 @@
       "disable": "Tắt",
       "copy_markdown": "Sao chép markdown",
       "reply": "Trả lời",
-      "add_reaction": "Thêm biểu cảm"
+      "add_reaction": "Thêm biểu cảm",
+      "remove_from_cycle": "Bỏ khỏi chu kỳ",
+      "remove_from_module": "Bỏ khỏi mô-đun"
     },
     "name": "Tên",
     "discard": "Hủy bỏ",
@@ -723,7 +726,255 @@
     "developer": "Nhà phát triển",
     "work_structure": "Cấu trúc công việc",
     "execution": "Thực hiện",
-    "administration": "Quản trị"
+    "administration": "Quản trị",
+    "archived_work_items_count_tooltip": "Có {count} mục công việc đã lưu trữ trong dự án này",
+    "page_access_denied": {
+      "description": "Trang bạn đang tìm không tồn tại hoặc bạn không có quyền xem trang này.",
+      "view_other_pages": "Xem các trang khác"
+    },
+    "submitting": "Đang gửi...",
+    "image_upload": {
+      "upload_failed": "Không thể tải ảnh lên",
+      "select_image": "Chọn ảnh",
+      "select_image_with_description": "Chọn ảnh: {description}",
+      "select_cover_image": "Chọn ảnh bìa {index}",
+      "cover_image_alt": "Ảnh bìa {index}",
+      "drop_here": "Thả ảnh vào đây để tải lên",
+      "drag_and_drop": "Kéo và thả ảnh vào đây",
+      "size_exceeded": "Kích thước ảnh không được vượt quá 5 MB.",
+      "invalid_format": "Vui lòng tải lên tệp có định dạng hợp lệ.",
+      "cover_image_process_failed": "Không thể xử lý ảnh bìa",
+      "cover_image_upload_failed": "Không thể tải lên ảnh bìa"
+    },
+    "ai_assistant": {
+      "rate_limit_reached": "Bạn đã đạt giới hạn tối đa 50 yêu cầu mỗi tháng cho mỗi người dùng.",
+      "generating_response": "Đang tạo câu trả lời...",
+      "generate_response": "Tạo câu trả lời",
+      "generate_again": "Tạo lại",
+      "no_response": "Không thể tạo câu trả lời. Có thể do nội dung hoặc thông tin yêu cầu chưa đủ. Vui lòng thử lại.",
+      "task_placeholder_with_content": "Cho AI biết bạn muốn thực hiện thao tác gì với nội dung này...",
+      "task_placeholder": "Hỏi AI bất cứ điều gì...",
+      "feeling_lucky": "Thử vận may"
+    },
+    "product_updates": {
+      "go_to_changelog": "Đi đến nhật ký thay đổi",
+      "fallback_description": "Không thể tải bản cập nhật. Bạn hãy xem nhật ký thay đổi để biết thông tin mới nhất."
+    },
+    "save_as": "Lưu thành",
+    "favorite": "Yêu thích",
+    "updating_link": "Đang cập nhật liên kết",
+    "adding_link": "Đang thêm liên kết",
+    "onboarding": {
+      "select_workspace_invitation": "Chọn lời mời vào không gian làm việc",
+      "continue_to_workspace": "Tiếp tục vào không gian làm việc",
+      "invalid_email_hint": "Đây có vẻ không phải là địa chỉ email hợp lệ.",
+      "first_name_required": "Vui lòng nhập tên",
+      "last_name_required": "Vui lòng nhập họ",
+      "select_at_least_one_option": "Vui lòng chọn ít nhất một tùy chọn",
+      "passwords_match": "Mật khẩu khớp",
+      "organization_size_just_myself": "Chỉ mình tôi",
+      "user_roles": {
+        "individual_contributor": "Nhân viên",
+        "senior_leader": "Lãnh đạo cấp cao",
+        "manager": "Quản lý",
+        "executive": "Cấp điều hành",
+        "freelancer": "Người làm tự do",
+        "student": "Sinh viên"
+      },
+      "user_domains": {
+        "engineering": "Kỹ thuật",
+        "product": "Sản phẩm",
+        "marketing": "Tiếp thị",
+        "sales": "Kinh doanh",
+        "operations": "Vận hành",
+        "legal": "Pháp lý",
+        "finance": "Tài chính",
+        "human_resources": "Nhân sự"
+      },
+      "roles": {
+        "product_manager": "Quản lý sản phẩm",
+        "engineering_manager": "Quản lý kỹ thuật",
+        "designer": "Nhà thiết kế",
+        "developer": "Lập trình viên",
+        "founder_executive": "Nhà sáng lập/Điều hành",
+        "operations_manager": "Quản lý vận hành",
+        "others": "Khác"
+      },
+      "use_cases": {
+        "plan_and_track_roadmaps": "Lập kế hoạch và theo dõi lộ trình sản phẩm",
+        "manage_engineering_sprints": "Quản lý các sprint kỹ thuật",
+        "coordinate_cross_functional_projects": "Điều phối các dự án liên phòng ban",
+        "replace_current_tool": "Thay thế công cụ hiện tại",
+        "just_exploring": "Chỉ đang tìm hiểu"
+      },
+      "change_image": "Đổi ảnh",
+      "upload_image": "Tải ảnh lên",
+      "add_another": "Thêm mục khác",
+      "invited_title": "Bạn đã được mời!",
+      "invited_description": "Chấp nhận lời mời để cộng tác với nhóm của bạn.",
+      "invite_teammates_title": "Mời đồng đội",
+      "invite_teammates_description": "Plane phát huy hiệu quả khi cả nhóm cùng sử dụng. Hãy mời đồng đội tham gia.",
+      "no_invitations_found": "Không tìm thấy lời mời"
+    },
+    "restoring": "Đang khôi phục",
+    "project_card": {
+      "created_on": "Tạo ngày {date}",
+      "members_count": "Thành viên: {count}",
+      "no_members": "Chưa có thành viên"
+    },
+    "days_of_week": {
+      "sunday": "Chủ nhật",
+      "monday": "Thứ hai",
+      "tuesday": "Thứ ba",
+      "wednesday": "Thứ tư",
+      "thursday": "Thứ năm",
+      "friday": "Thứ sáu",
+      "saturday": "Thứ bảy"
+    },
+    "rich_filters": {
+      "all_filters_applied": "Đã áp dụng tất cả bộ lọc",
+      "invalid_condition_tooltip": "Điều kiện lọc này không còn hợp lệ. Thuộc tính có thể đã bị xóa hoặc quyền truy cập của bạn vào thuộc tính này đã thay đổi."
+    },
+    "subscriber": "Người theo dõi",
+    "calendar": {
+      "week_view": "Chế độ xem tuần",
+      "layouts": {
+        "month": "Bố cục tháng",
+        "week": "Bố cục tuần"
+      },
+      "months": {
+        "january": "Tháng 1",
+        "february": "Tháng 2",
+        "march": "Tháng 3",
+        "april": "Tháng 4",
+        "may": "Tháng 5",
+        "june": "Tháng 6",
+        "july": "Tháng 7",
+        "august": "Tháng 8",
+        "september": "Tháng 9",
+        "october": "Tháng 10",
+        "november": "Tháng 11",
+        "december": "Tháng 12"
+      },
+      "months_short": {
+        "january": "Thg 1",
+        "february": "Thg 2",
+        "march": "Thg 3",
+        "april": "Thg 4",
+        "may": "Thg 5",
+        "june": "Thg 6",
+        "july": "Thg 7",
+        "august": "Thg 8",
+        "september": "Thg 9",
+        "october": "Thg 10",
+        "november": "Thg 11",
+        "december": "Thg 12"
+      },
+      "days": {
+        "sunday": "Chủ nhật",
+        "monday": "Thứ hai",
+        "tuesday": "Thứ ba",
+        "wednesday": "Thứ tư",
+        "thursday": "Thứ năm",
+        "friday": "Thứ sáu",
+        "saturday": "Thứ bảy"
+      },
+      "days_short": {
+        "sunday": "CN",
+        "monday": "T2",
+        "tuesday": "T3",
+        "wednesday": "T4",
+        "thursday": "T5",
+        "friday": "T6",
+        "saturday": "T7"
+      }
+    },
+    "generating": "Đang tạo",
+    "gantt_update_block_dates_failed": "Đã xảy ra lỗi khi cập nhật ngày của khối",
+    "select_module": "Chọn mô-đun",
+    "latest_feature": {
+      "pages_facelift": "Trang đã được làm mới! Hãy viết bất cứ điều gì và dùng Galileo để giúp bạn bắt đầu.",
+      "image_alt": "Mục công việc trên Plane"
+    },
+    "learn_more": "Tìm hiểu thêm",
+    "emoji_icon_picker": {
+      "emoji_tab": "Biểu tượng cảm xúc",
+      "icon_tab": "Biểu tượng"
+    },
+    "project_activity": {
+      "verbs": {
+        "added": "đã thêm",
+        "removed": "đã xóa",
+        "created": "đã tạo",
+        "updated": "đã cập nhật",
+        "deleted": "đã xóa",
+        "enabled": "đã bật",
+        "disabled": "đã tắt"
+      },
+      "feature_views": {
+        "module_view": "{action} tính năng mô-đun",
+        "cycle_view": "{action} tính năng chu kỳ",
+        "issue_views_view": "{action} tính năng chế độ xem",
+        "page_view": "{action} tính năng trang",
+        "intake_view": "{action} tính năng Intake"
+      },
+      "set_priority_to": "đã đặt mức ưu tiên thành",
+      "none_value": "không có",
+      "restored_project": "đã khôi phục dự án",
+      "archived_project": "đã lưu trữ dự án",
+      "renamed_project_to": "đã đổi tên dự án thành",
+      "updated_description": "đã cập nhật mô tả dự án",
+      "removed_description": "đã xóa mô tả dự án",
+      "set_start_date_to": "đã đặt ngày bắt đầu thành",
+      "removed_start_date": "đã xóa ngày bắt đầu",
+      "set_target_date_to": "đã đặt ngày đích thành",
+      "removed_target_date": "đã xóa ngày đích",
+      "set_state_to": "đã đặt trạng thái thành",
+      "set_estimate_point_to": "đã đặt điểm ước tính thành",
+      "removed_estimate_point": "đã xóa điểm ước tính",
+      "added_to_cycle": "{verb} dự án này vào chu kỳ",
+      "removed_from_cycle": "{verb} dự án này khỏi chu kỳ",
+      "added_to_module": "{verb} dự án này vào mô-đun",
+      "removed_from_module": "{verb} dự án này khỏi mô-đun",
+      "unknown_cycle": "Chu kỳ không xác định",
+      "unknown_module": "Mô-đun không xác định",
+      "label_action": "{verb} nhãn",
+      "untitled_label": "Nhãn chưa đặt tên",
+      "inbox_toggle": "{action} Intake",
+      "project_page_action": "{verb} trang dự án",
+      "untitled_page": "Trang chưa đặt tên",
+      "network_toggle": "{action} quyền truy cập mạng",
+      "updated_identifier_to": "đã cập nhật ID dự án thành",
+      "changed_timezone_to": "đã đổi múi giờ dự án thành",
+      "default_value": "mặc định",
+      "project_updates_toggle": "{action} cập nhật dự án",
+      "epics_toggle": "{action} Epic",
+      "custom_workflow_toggle": "{action} quy trình làm việc tùy chỉnh",
+      "time_tracking_toggle": "{action} theo dõi thời gian",
+      "work_item_types_toggle": "{action} loại mục công việc"
+    },
+    "search_states_placeholder": "Tìm kiếm trạng thái...",
+    "rename_folder": "Đổi tên thư mục",
+    "instance_not_ready": {
+      "title": "Chào mừng bạn đến với Plane",
+      "description": "Thiết lập phiên bản và tạo không gian làm việc đầu tiên để bắt đầu quản lý dự án và công việc."
+    },
+    "date_filter": {
+      "after": "Sau:",
+      "before": "Trước:"
+    },
+    "copy_link_failed": {
+      "title": "Sao chép thất bại",
+      "message": "Không thể sao chép liên kết. Vui lòng thử lại."
+    },
+    "tab_preferences": {
+      "default_tab_updated": "Đã cập nhật tab mặc định thành công.",
+      "default_tab_update_failed": "Không thể cập nhật tab mặc định. Vui lòng thử lại sau.",
+      "hide_tab_failed": "Không thể ẩn tab. Vui lòng thử lại sau."
+    },
+    "leave_page_confirmation": "Bạn có chắc chắn muốn rời đi không? Các thay đổi bạn đã thực hiện có thể sẽ không được lưu.",
+    "search_members": "Tìm kiếm thành viên",
+    "suspended": "Đã tạm ngưng"
   },
   "chart": {
     "x_axis": "Trục X",
@@ -768,7 +1019,26 @@
     "only_one_file_allowed": "Chỉ có thể tải lên một tệp mỗi lần.",
     "file_size_limit": "Kích thước tệp phải nhỏ hơn hoặc bằng {size}MB.",
     "drag_and_drop": "Kéo và thả vào bất kỳ đâu để tải lên",
-    "delete": "Xóa tệp đính kèm"
+    "delete": "Xóa tệp đính kèm",
+    "toasts": {
+      "uploading": "Đang tải tệp đính kèm lên...",
+      "uploaded": {
+        "title": "Đã tải tệp đính kèm lên",
+        "message": "Tệp đính kèm đã được tải lên thành công"
+      },
+      "not_uploaded": {
+        "title": "Không thể tải tệp đính kèm lên",
+        "message": "Không thể tải tệp đính kèm lên. Vui lòng thử lại."
+      },
+      "removed": {
+        "title": "Đã xóa tệp đính kèm",
+        "message": "Tệp đính kèm đã được xóa thành công"
+      },
+      "not_removed": {
+        "title": "Không thể xóa tệp đính kèm",
+        "message": "Không thể xóa tệp đính kèm. Vui lòng thử lại."
+      }
+    }
   },
   "label": {
     "select": "Chọn nhãn",
@@ -777,15 +1047,31 @@
       "failed": "Tạo nhãn thất bại",
       "already_exists": "Nhãn đã tồn tại",
       "type": "Nhập để thêm nhãn mới"
-    }
+    },
+    "delete": {
+      "error": "Không thể xóa nhãn. Vui lòng thử lại.",
+      "confirm_prefix": "Bạn có chắc chắn muốn xóa nhãn ",
+      "confirm_suffix": " không? Thao tác này sẽ gỡ nhãn khỏi tất cả mục công việc và khỏi mọi chế độ xem đang lọc theo nhãn này.",
+      "action": "Xóa nhãn"
+    },
+    "search_placeholder": "Tìm kiếm nhãn...",
+    "edit": "Chỉnh sửa nhãn",
+    "remove_from_group": "Xóa khỏi nhóm"
   },
   "view": {
     "label": "{count, plural, one {chế độ xem} other {chế độ xem}}",
     "create": {
-      "label": "Tạo chế độ xem"
+      "label": "Tạo chế độ xem",
+      "success": "Đã tạo chế độ xem.",
+      "error": "Không thể tạo chế độ xem. Vui lòng thử lại."
     },
     "update": {
-      "label": "Cập nhật chế độ xem"
+      "label": "Cập nhật chế độ xem",
+      "error": "Không thể cập nhật chế độ xem. Vui lòng thử lại."
+    },
+    "view_other_views": "Xem các chế độ xem khác",
+    "delete": {
+      "error": "Không thể xóa chế độ xem. Vui lòng thử lại."
     }
   },
   "role_details": {
@@ -823,11 +1109,15 @@
   "description_versions": {
     "last_edited_by": "Chỉnh sửa lần cuối bởi",
     "previously_edited_by": "Trước đây được chỉnh sửa bởi",
-    "edited_by": "Được chỉnh sửa bởi"
+    "edited_by": "Được chỉnh sửa bởi",
+    "loading_version_details": "Đang tải chi tiết phiên bản"
   },
   "self_hosted_maintenance_message": {
     "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Plane không khởi động được. Điều này có thể do một hoặc nhiều dịch vụ Plane không khởi động được.",
-    "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Chọn View Logs từ setup.sh và log Docker để chắc chắn."
+    "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Chọn View Logs từ setup.sh và log Docker để chắc chắn.",
+    "contact_support": "Liên hệ hỗ trợ",
+    "didnt_start_correctly": "Có vẻ như Plane chưa khởi động đúng cách!",
+    "check_container_logs": "Một số dịch vụ có thể đã không khởi động được. Vui lòng kiểm tra log container để xác định và khắc phục sự cố. Nếu bạn gặp khó khăn, hãy liên hệ đội ngũ hỗ trợ của chúng tôi để được trợ giúp thêm."
   },
   "customize_navigation": "Tùy chỉnh điều hướng",
   "personal": "Cá nhân",

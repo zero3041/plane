@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // assets
 import emptyCycle from "@/app/assets/empty-state/cycle.svg?url";
@@ -25,6 +26,8 @@ import type { Route } from "./+types/page";
 function CycleDetailPage({ params }: Route.ComponentProps) {
   // router
   const router = useAppRouter();
+  // i18n
+  const { t } = useTranslation();
   const { workspaceSlug, projectId, cycleId } = params;
   // store hooks
   const { getCycleById, loader } = useCycle();
@@ -59,7 +62,7 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
           title="Chu kỳ không tồn tại"
           description="Chu kỳ bạn tìm không tồn tại hoặc đã bị xóa."
           primaryButton={{
-            text: "View other cycles",
+            text: t("cycle.view_other_cycles"),
             onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/cycles`),
           }}
         />

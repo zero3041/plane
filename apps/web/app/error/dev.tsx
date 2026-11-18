@@ -102,8 +102,8 @@ export function DevErrorComponent({ error, onGoHome, onReload }: DevErrorCompone
               <div className="space-y-1">
                 <p className="text-13 font-medium text-secondary">Chế độ phát triển</p>
                 <p className="text-11 text-tertiary">
-                  This detailed error view is only visible in development. In production, users will see a friendly
-                  error page.
+                  Chế độ xem lỗi chi tiết này chỉ hiển thị trong môi trường phát triển. Ở môi trường chính thức, người
+                  dùng sẽ thấy một trang lỗi thân thiện hơn.
                 </p>
               </div>
             </div>
@@ -127,7 +127,7 @@ export function DevErrorComponent({ error, onGoHome, onReload }: DevErrorCompone
 
             <div className="rounded-md bg-layer-1 p-4">
               <p className="text-13 text-secondary">
-                An unknown error occurred. Please try refreshing the page or contact support if the problem persists.
+                Đã xảy ra lỗi không xác định. Vui lòng tải lại trang hoặc liên hệ hỗ trợ nếu sự cố vẫn tiếp diễn.
               </p>
             </div>
 

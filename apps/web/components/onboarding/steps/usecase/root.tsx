@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { USE_CASES } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { TickOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
@@ -28,7 +29,17 @@ const defaultValues = {
   use_case: [] as string[],
 };
 
+const USE_CASE_I18N_KEYS: Record<string, string> = {
+  "Plan and track product roadmaps": "common.onboarding.use_cases.plan_and_track_roadmaps",
+  "Manage engineering sprints": "common.onboarding.use_cases.manage_engineering_sprints",
+  "Coordinate cross-functional projects": "common.onboarding.use_cases.coordinate_cross_functional_projects",
+  "Replace our current tool": "common.onboarding.use_cases.replace_current_tool",
+  "Just exploring": "common.onboarding.use_cases.just_exploring",
+};
+
 export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepChange }: Props) {
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { data: profile, updateUserProfile } = useUserProfile();
   // form info
@@ -96,8 +107,8 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
           control={control}
           name="use_case"
           rules={{
-            required: "Please select at least one option",
-            validate: (value) => (value && value.length > 0) || "Please select at least one option",
+            required: t("common.onboarding.select_at_least_one_option"),
+            validate: (value) => (value && value.length > 0) || t("common.onboarding.select_at_least_one_option"),
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
@@ -138,7 +149,7 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
                       />
                     </span>
 
-                    <span className="text-body-sm-regular">{useCase}</span>
+                    <span className="text-body-sm-regular">{t(USE_CASE_I18N_KEYS[useCase] ?? useCase)}</span>
                   </button>
                 );
               })}

@@ -157,21 +157,23 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>Tùy chỉnh thời gian tạm ẩn</DialogTitle>
+                <DialogTitle>{t("notification.snooze.custom_modal.title")}</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
               <div className="flex flex-col gap-3 md:!flex-row md:items-center">
                 <div className="flex-1 pb-3 md:pb-0">
-                  <h6 className="mb-2 block text-body-xs-medium text-placeholder">Chọn ngày</h6>
+                  <h6 className="mb-2 block text-body-xs-medium text-placeholder">
+                    {t("notification.snooze.custom_modal.pick_date")}
+                  </h6>
                   <Controller
                     name="date"
                     control={control}
-                    rules={{ required: "Please select a date" }}
+                    rules={{ required: t("notification.snooze.custom_modal.date_required") }}
                     render={({ field: { value, onChange } }) => (
                       <DateSelect
                         value={value ?? null}
-                        placeholder="Chọn ngày"
+                        placeholder={t("notification.snooze.custom_modal.pick_date")}
                         onChange={(val) => {
                           setValue("time", undefined);
                           onChange(val ?? undefined);
@@ -185,11 +187,13 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
                   />
                 </div>
                 <div className="flex-1">
-                  <h6 className="mb-2 block text-body-xs-medium text-placeholder">Chọn giờ</h6>
+                  <h6 className="mb-2 block text-body-xs-medium text-placeholder">
+                    {t("notification.snooze.custom_modal.pick_time")}
+                  </h6>
                   <Controller
                     control={control}
                     name="time"
-                    rules={{ required: "Please select a time" }}
+                    rules={{ required: t("notification.snooze.custom_modal.time_required") }}
                     render={({ field: { value, onChange } }) => (
                       <Select<TTimeOption>
                         value={timeStamps.find((option) => option.value === value) ?? null}
@@ -199,7 +203,7 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
                         getOptionLabel={(option) => option.label}
                         showSearch={false}
                         pinSelected={false}
-                        emptyMessage="No available time for this date."
+                        emptyMessage={t("notification.snooze.custom_modal.no_time_available")}
                         header={
                           <div className="mb-2 flex h-9 w-full overflow-hidden rounded-xs">
                             <button
@@ -242,7 +246,9 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
                                 {value} {watch("period").toLowerCase()}
                               </span>
                             ) : (
-                              <span className="text-body-xs-medium text-placeholder">Chọn thời gian</span>
+                              <span className="text-body-xs-medium text-placeholder">
+                                {t("notification.snooze.custom_modal.select_time")}
+                              </span>
                             )}
                           </span>
                         </Select.Trigger>
@@ -254,13 +260,13 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" label="Hủy" onClick={handleClose} />
+            <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} onClick={handleClose} />
             <Button
               variant="primary"
               size="md"
               stretch="auto"
               type="submit"
-              label={isSubmitting ? "Submitting..." : "Submit"}
+              label={isSubmitting ? t("notification.snooze.custom_modal.submitting") : t("submit")}
               loading={isSubmitting}
             />
           </DialogActions>

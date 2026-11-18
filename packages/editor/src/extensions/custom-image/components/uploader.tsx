@@ -184,18 +184,18 @@ export function CustomImageUploader(props: CustomImageUploaderProps) {
   const getDisplayMessage = useCallback(() => {
     const isUploading = isImageBeingUploaded;
     if (isErrorState) {
-      return "Error loading image";
+      return "Không thể tải hình ảnh";
     }
 
     if (isUploading) {
-      return "Uploading...";
+      return "Đang tải lên...";
     }
 
     if (draggedInside && editor.isEditable) {
-      return "Drop image here";
+      return "Thả hình ảnh vào đây";
     }
 
-    return "Add an image";
+    return "Thêm hình ảnh";
   }, [draggedInside, editor.isEditable, isErrorState, isImageBeingUploaded]);
 
   const handleRetryClick = useCallback(

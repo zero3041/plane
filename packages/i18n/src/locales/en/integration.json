@@ -15,7 +15,16 @@
     "select_state": "Select State",
     "set_state": "Set State",
     "choose_project": "Choose Project...",
-    "skip_backward_state_movement": "Prevent issues from moving to an earlier state due to PR updates"
+    "skip_backward_state_movement": "Prevent issues from moving to an earlier state due to PR updates",
+    "legacy_card": {
+      "github_installed": "Activate GitHub on individual projects to sync with specific repositories.",
+      "github_not_installed": "Connect GitHub with your Plane workspace to sync project work items.",
+      "slack_installed": "Activate Slack on individual projects to sync with specific channels.",
+      "slack_not_installed": "Connect Slack with your Plane workspace to sync project work items.",
+      "delete_success_title": "Deleted!",
+      "delete_success_message": "{name} integration deleted successfully.",
+      "delete_error_message": "{name} integration could not be deleted. Please try again."
+    }
   },
   "github_integration": {
     "name": "GitHub",
@@ -62,7 +71,15 @@
     "ISSUE_CLOSED": "Issue Closed",
     "save": "Save",
     "start_sync": "Start Sync",
-    "choose_repository": "Choose Repository..."
+    "choose_repository": "Choose Repository...",
+    "project_repo_sync": {
+      "select_repository": "Select repository",
+      "synced_message": "{repository} repository synced with the project successfully."
+    },
+    "select_repository": {
+      "loading": "Loading...",
+      "click_to_load_more": "Click to load more..."
+    }
   },
   "gitlab_integration": {
     "name": "Gitlab",

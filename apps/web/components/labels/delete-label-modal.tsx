@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
+import { useTranslation } from "@plane/i18n";
 // types
 import { setToast } from "@plane/blocks/toast";
 import type { IIssueLabel } from "@plane/types";
@@ -27,6 +28,7 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
   const { workspaceSlug, projectId } = useParams();
   // store hooks
   const { deleteLabel } = useLabel();
+  const { t } = useTranslation();
   // states
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
@@ -48,7 +50,7 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       const error =
         err && typeof err === "object" && "error" in err && typeof err.error === "string" && err.error
           ? err.error
-          : "Label could not be deleted. Please try again.";
+          : t("label.delete.error");
       setToast({
         type: "error",
         title: "Lỗi!",
@@ -66,8 +68,9 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       title="Xóa nhãn"
       content={
         <>
-          Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
-          remove the label from all the work item and from any views where the label is being filtered upon.
+          {t("label.delete.confirm_prefix")}
+          <span className="font-medium text-primary">{data?.name}</span>
+          {t("label.delete.confirm_suffix")}
         </>
       }
     />

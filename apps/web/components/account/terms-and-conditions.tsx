@@ -7,6 +7,7 @@
 import React from "react";
 import Link from "next/link";
 import { EAuthModes } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 
 interface TermsAndConditionsProps {
   authType?: EAuthModes;
@@ -19,8 +20,8 @@ const LEGAL_LINKS = {
 } as const;
 
 const MESSAGES = {
-  [EAuthModes.SIGN_UP]: "By creating an account",
-  [EAuthModes.SIGN_IN]: "By signing in",
+  [EAuthModes.SIGN_UP]: "auth.common.legal.sign_up_agreement",
+  [EAuthModes.SIGN_IN]: "auth.common.legal.sign_in_agreement",
 } as const;
 
 // Reusable link component to reduce duplication
@@ -33,12 +34,14 @@ function LegalLink({ href, children }: { href: string; children: React.ReactNode
 }
 
 export function TermsAndConditions({ authType = EAuthModes.SIGN_IN }: TermsAndConditionsProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-center">
       <p className="text-center text-13 whitespace-pre-line text-tertiary">
-        {`${MESSAGES[authType]}, you understand and agree to \n our `}
-        <LegalLink href={LEGAL_LINKS.termsOfService}>Điều khoản dịch vụ</LegalLink> và{" "}
-        <LegalLink href={LEGAL_LINKS.privacyPolicy}>Chính sách quyền riêng tư</LegalLink>.
+        {`${t(MESSAGES[authType])} `}
+        <LegalLink href={LEGAL_LINKS.termsOfService}>{t("auth.common.legal.terms_of_service")}</LegalLink>{" "}
+        {t("auth.common.legal.and")}{" "}
+        <LegalLink href={LEGAL_LINKS.privacyPolicy}>{t("auth.common.legal.privacy_policy")}</LegalLink>.
       </p>
     </div>
   );

@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { IState, TStateOperationsCallbacks } from "@plane/types";
 // components
 import { StateForm } from "@/components/project-states";
@@ -19,6 +20,7 @@ type TStateUpdate = {
 
 export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
   const { state, updateStateCallback, handleClose } = props;
+  const { t } = useTranslation();
   // states
   const [loader, setLoader] = useState(false);
 
@@ -34,8 +36,8 @@ export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
       await updateStateCallback(state.id, formData);
       setToast({
         type: "success",
-        title: "Thành công!",
-        message: "Đã cập nhật trạng thái.",
+        title: t("toast.success"),
+        message: t("project_settings.states.update_success"),
       });
       handleClose();
       return { status: "success" };
@@ -44,15 +46,15 @@ export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
       if (errorStatus?.status === 400) {
         setToast({
           type: "error",
-          title: "Lỗi!",
-          message: "Đã có trạng thái trùng tên. Vui lòng chọn tên khác.",
+          title: t("toast.error"),
+          message: t("project_settings.states.already_exists"),
         });
         return { status: "already_exists" };
       } else {
         setToast({
           type: "error",
-          title: "Lỗi!",
-          message: "Không thể cập nhật trạng thái. Vui lòng thử lại.",
+          title: t("toast.error"),
+          message: t("project_settings.states.update_error"),
         });
         return { status: "error" };
       }
@@ -65,7 +67,7 @@ export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
       onSubmit={onSubmit}
       onCancel={onCancel}
       buttonDisabled={loader}
-      buttonTitle={loader ? `Updating` : `Update`}
+      buttonTitle={loader ? t("common.updating") : t("common.update")}
     />
   );
 });

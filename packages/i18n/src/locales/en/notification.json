@@ -52,7 +52,17 @@
       "5_days": "5 days",
       "1_week": "1 week",
       "2_weeks": "2 weeks",
-      "custom": "Custom"
+      "custom": "Custom",
+      "custom_modal": {
+        "date_required": "Please select a date",
+        "time_required": "Please select a time",
+        "no_time_available": "No available time for this date.",
+        "submitting": "Submitting...",
+        "title": "Customize snooze time",
+        "pick_date": "Pick a date",
+        "pick_time": "Pick a time",
+        "select_time": "Select a time"
+      }
     }
   }
 }

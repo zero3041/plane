@@ -7,37 +7,38 @@
 // plane imports
 import { CyclesOutline, ModuleOutline, PagesOutline, ViewsOutline, WorkItemsOutline } from "@makeplane/propel/icons";
 import type { ISvgIcons } from "@plane/blocks/icons";
+import { useTranslation } from "@plane/i18n";
 // types
 import type { TTourSteps } from "./root";
 
 const sidebarOptions: {
   key: TTourSteps;
-  label: string;
+  i18n_label: string;
   Icon: React.FC<ISvgIcons>;
 }[] = [
   {
     key: "work-items",
-    label: "Work items",
+    i18n_label: "sidebar.work_items",
     Icon: WorkItemsOutline,
   },
   {
     key: "cycles",
-    label: "Cycles",
+    i18n_label: "sidebar.cycles",
     Icon: CyclesOutline,
   },
   {
     key: "modules",
-    label: "Modules",
+    i18n_label: "sidebar.modules",
     Icon: ModuleOutline,
   },
   {
     key: "views",
-    label: "Views",
+    i18n_label: "sidebar.views",
     Icon: ViewsOutline,
   },
   {
     key: "pages",
-    label: "Pages",
+    i18n_label: "sidebar.pages",
     Icon: PagesOutline,
   },
 ];
@@ -48,10 +49,11 @@ type Props = {
 };
 
 export function TourSidebar({ step, setStep }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="col-span-3 hidden bg-surface-2 p-8 lg:block">
       <h3 className="text-16 font-medium">
-        Let{"'"}s get started!
+        {t("product_tour.onboarding_tour.lets_get_started")}
         <br />
         Tận dụng Plane hiệu quả hơn.
       </h3>
@@ -68,7 +70,7 @@ export function TourSidebar({ step, setStep }: Props) {
             role="button"
           >
             <option.Icon className="h-4 w-4" aria-hidden="true" />
-            {option.label}
+            {t(option.i18n_label)}
           </h5>
         ))}
       </div>

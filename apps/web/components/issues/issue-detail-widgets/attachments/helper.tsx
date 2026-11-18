@@ -6,6 +6,7 @@
 
 import { useMemo } from "react";
 import { setPromiseToast, setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { TIssueServiceType } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 // hooks
@@ -33,6 +34,7 @@ export const useAttachmentOperations = (
   issueId: string,
   issueServiceType: TIssueServiceType = EIssueServiceType.ISSUES
 ): TAttachmentHelpers => {
+  const { t } = useTranslation();
   const {
     attachment: { createAttachment, removeAttachment, getAttachmentsUploadStatusByIssueId },
   } = useIssueDetail(issueServiceType);
@@ -43,14 +45,14 @@ export const useAttachmentOperations = (
         if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
         const attachmentUploadPromise = createAttachment(workspaceSlug, projectId, issueId, file);
         setPromiseToast(attachmentUploadPromise, {
-          loading: "Uploading attachment...",
+          loading: t("attachment.toasts.uploading"),
           success: {
-            title: "Đã tải tệp đính kèm lên",
-            message: () => "The attachment has been successfully uploaded",
+            title: t("attachment.toasts.uploaded.title"),
+            message: () => t("attachment.toasts.uploaded.message"),
           },
           error: {
-            title: "Không thể tải tệp đính kèm lên",
-            message: () => "The attachment could not be uploaded",
+            title: t("attachment.toasts.not_uploaded.title"),
+            message: () => t("attachment.toasts.not_uploaded.message"),
           },
         });
 
@@ -61,20 +63,20 @@ export const useAttachmentOperations = (
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await removeAttachment(workspaceSlug, projectId, issueId, attachmentId);
           setToast({
-            message: "Đã xóa tệp đính kèm",
+            message: t("attachment.toasts.removed.message"),
             type: "success",
-            title: "Đã xóa tệp đính kèm",
+            title: t("attachment.toasts.removed.title"),
           });
         } catch (_error) {
           setToast({
-            message: "Không thể xóa tệp đính kèm",
+            message: t("attachment.toasts.not_removed.message"),
             type: "error",
-            title: "Không thể xóa tệp đính kèm",
+            title: t("attachment.toasts.not_removed.title"),
           });
         }
       },
     }),
-    [workspaceSlug, projectId, issueId, createAttachment, removeAttachment]
+    [workspaceSlug, projectId, issueId, createAttachment, removeAttachment, t]
   );
   const attachmentsUploadStatus = getAttachmentsUploadStatusByIssueId(issueId);
 

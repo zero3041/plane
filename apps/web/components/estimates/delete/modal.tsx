@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import {
   Dialog,
   DialogActions,
@@ -39,6 +40,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
   const { areEstimateEnabledByProjectId, deleteEstimate } = useProjectEstimates();
   const { asJson: estimate } = useEstimate(estimateId);
   const { updateProject } = useProject();
+  const { t } = useTranslation();
   // states
   const [buttonLoader, setButtonLoader] = useState(false);
 
@@ -90,9 +92,9 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
           {/* estimate steps */}
           <DialogBody tabIndex={0}>
             <div className="text-14 text-secondary">
-              Đang xóa ước tính <span className="font-bold text-primary">{estimate?.name}</span>
-              &nbsp;system will remove it from all work items permanently. This action cannot be undone. If you add
-              estimates again, you will need to update all the work items.
+              {t("project_settings.estimates.delete.description_prefix")}{" "}
+              <span className="font-bold text-primary">{estimate?.name}</span>
+              &nbsp;{t("project_settings.estimates.delete.description_suffix")}
             </div>
           </DialogBody>
         </DialogMain>
@@ -112,7 +114,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleDeleteEstimate}
             disabled={buttonLoader}
             stretch="auto"
-            label={buttonLoader ? "Deleting" : "Delete Estimate"}
+            label={buttonLoader ? t("common.deleting") : t("project_settings.estimates.delete.button")}
           />
         </DialogActions>
       </DialogContent>

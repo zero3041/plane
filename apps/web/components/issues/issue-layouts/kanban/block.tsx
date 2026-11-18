@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import { useParams } from "next/navigation";
 // plane helpers
 import { MoreHorizontalOutline } from "@makeplane/propel/icons";
@@ -165,6 +166,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
   const workspaceSlug = routerWorkspaceSlug?.toString();
   // hooks
   const { getProjectIdentifierById } = useProject();
+  const { t } = useTranslation();
   const { getIsIssuePeeked } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
   const { handleRedirection } = useIssuePeekOverviewRedirection(isEpic);
   const { isMobile } = usePlatformOS();
@@ -254,8 +256,8 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
               type: "warning",
               title: "Không thể di chuyển mục công việc",
               message: !canEditIssueProperties
-                ? "You are not allowed to move this work item"
-                : "Drag and drop is disabled for the current grouping",
+                ? t("issue.layouts.drag.not_allowed")
+                : t("issue.layouts.drag.disabled_for_grouping"),
             });
           }
         }}

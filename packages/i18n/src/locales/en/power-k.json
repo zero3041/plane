@@ -27,7 +27,9 @@
         "copy_title_toast_error": "Some error occurred while copying the work item title to clipboard.",
         "copy_url": "Copy URL",
         "copy_url_toast_success": "Work item URL copied to clipboard.",
-        "copy_url_toast_error": "Some error occurred while copying the work item URL to clipboard."
+        "copy_url_toast_error": "Some error occurred while copying the work item URL to clipboard.",
+        "update_error": "Work item could not be updated. Please try again.",
+        "epic_update_error": "Epic could not be updated. Please try again."
       },
       "cycle": {
         "title": "Cycle actions",
@@ -126,7 +128,9 @@
       "toast": {
         "theme": {
           "success": "Theme updated successfully.",
-          "error": "Failed to update theme. Please try again."
+          "error": "Failed to update theme. Please try again.",
+          "updated_title": "Theme updated",
+          "reloading_message": "Reloading to apply changes..."
         },
         "timezone": {
           "success": "Timezone updated successfully.",
@@ -171,7 +175,8 @@
     "search_menu": {
       "no_results": "No results found",
       "clear_search": "Clear search",
-      "go_to_advanced_search": "Go to advanced search"
+      "go_to_advanced_search": "Go to advanced search",
+      "no_projects_found": "No projects found"
     },
     "footer": {
       "workspace_level": "Workspace level"
@@ -192,6 +197,24 @@
       "miscellaneous": "Miscellaneous",
       "preferences": "Preferences",
       "help": "Help"
+    },
+    "modules_menu": {
+      "no_modules_found": "No modules found"
+    },
+    "labels_menu": {
+      "no_labels_found": "No labels found"
+    },
+    "cycles_menu": {
+      "no_cycles_found": "No cycles found"
+    },
+    "workspaces_menu": {
+      "no_workspaces_found": "No workspaces found"
+    },
+    "views_menu": {
+      "no_views_found": "No views found"
+    },
+    "settings_menu": {
+      "no_settings_found": "No settings found"
     }
   }
 }

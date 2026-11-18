@@ -69,7 +69,7 @@ export const ProductUpdatesChangelog = observer(function ProductUpdatesChangelog
   if (shouldShowFallback) {
     return (
       <ProductUpdatesFallback
-        description="Không thể tải bản cập nhật. Hãy xem nhật ký thay đổi để biết thông tin mới nhất."
+        description={t("common.product_updates.fallback_description")}
         variant={config?.is_self_managed ? "self-managed" : "cloud"}
       />
     );

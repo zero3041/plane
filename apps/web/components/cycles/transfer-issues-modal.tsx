@@ -60,16 +60,16 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
       .then(async () => {
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã chuyển mục công việc",
+          title: t("toast.success"),
+          message: t("project_cycles.transfer.success"),
         });
         await getCycleDetails(payload.new_cycle_id);
       })
       .catch(() => {
         setToast({
           type: "error",
-          title: "Lỗi!",
-          message: "Không thể chuyển mục công việc. Vui lòng thử lại.",
+          title: t("toast.error"),
+          message: t("project_cycles.transfer.error"),
         });
       });
   };
@@ -83,8 +83,8 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
     await Promise.all(cyclesFetch).catch((error) => {
       setToast({
         type: "error",
-        title: "Lỗi",
-        message: error.error || "Unable to fetch cycle details",
+        title: t("error"),
+        message: error.error || t("project_cycles.transfer.fetch_cycle_details_failed"),
       });
     });
   };
@@ -117,7 +117,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
             <div className="flex items-center gap-1">
               <TransferWorkItemOutline className="w-5 fill-primary" />
               <DialogHeading>
-                <DialogTitle>Chuyển mục công việc</DialogTitle>
+                <DialogTitle>{t("project_cycles.transfer.title")}</DialogTitle>
               </DialogHeading>
             </div>
           </DialogHeader>
@@ -125,7 +125,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
             <SearchOutline className="h-4 w-4 text-secondary" />
             <input
               className="text-13 outline-none"
-              placeholder="Tìm chu kỳ..."
+              placeholder={t("cycle.search_cycles")}
               onChange={(e) => setQuery(e.target.value)}
               value={query}
             />
@@ -165,13 +165,11 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
                 ) : (
                   <div className="flex w-full items-center justify-center gap-4 p-5 text-13">
                     <WarningCircleOutline className="h-3.5 w-3.5 text-secondary" />
-                    <span className="text-center text-secondary">
-                      You don’t have any current cycle. Please create one to transfer the work items.
-                    </span>
+                    <span className="text-center text-secondary">{t("project_cycles.transfer.no_current_cycle")}</span>
                   </div>
                 )
               ) : (
-                <p className="text-center text-secondary">Đang tải...</p>
+                <p className="text-center text-secondary">{t("common.loading")}...</p>
               )}
             </div>
           </DialogBody>

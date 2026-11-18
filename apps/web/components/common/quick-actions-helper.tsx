@@ -6,6 +6,7 @@
 
 // @types/react 19 removed the global JSX namespace; it is imported from react now.
 import type { JSX } from "react";
+import { useTranslation } from "@plane/i18n";
 // types
 import type { ICycle, IModule, IProjectView, IWorkspaceView } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
@@ -68,6 +69,7 @@ type MenuResult = {
 
 export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
+  const { t } = useTranslation();
   const { cycleDetails, isEditingAllowed, ...handlers } = props;
 
   const isArchived = !!cycleDetails?.archived_at;
@@ -81,7 +83,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
     factory.createArchiveMenuItem(handlers.handleArchive, {
       shouldRender: isEditingAllowed && !isArchived,
       disabled: !isCompleted,
-      description: isCompleted ? undefined : "Only completed cycles can be archived",
+      description: isCompleted ? undefined : t("project_cycles.only_completed_cycles_can_be_archived"),
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
     factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isCompleted && !isArchived),
@@ -92,6 +94,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
 
 export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
+  const { t } = useTranslation();
   const { moduleDetails, isEditingAllowed, ...handlers } = props;
 
   const isArchived = !!moduleDetails?.archived_at;
@@ -106,7 +109,9 @@ export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult =
     factory.createArchiveMenuItem(handlers.handleArchive, {
       shouldRender: isEditingAllowed && !isArchived,
       disabled: !isInArchivableGroup,
-      description: isInArchivableGroup ? undefined : "Only completed or cancelled modules can be archived",
+      description: isInArchivableGroup
+        ? undefined
+        : t("project_module.quick_actions.only_completed_or_cancelled_can_be_archived"),
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
     factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isArchived),

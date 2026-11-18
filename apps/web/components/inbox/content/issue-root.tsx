@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 // plane imports
 import type { EditorRefApi } from "@plane/editor";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { TIssue, TNameDescriptionLoader } from "@plane/types";
 import { EFileAssetType, EInboxIssueSource, EInboxIssueStatus } from "@plane/types";
 // components
@@ -49,6 +50,8 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
   const { workspaceSlug, projectId, inboxIssue, isEditable, isSubmitting, setIsSubmitting } = props;
   // refs
   const editorRef = useRef<EditorRefApi>(null);
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { data: currentUser } = useUser();
   const { getUserDetails } = useMember();
@@ -82,16 +85,16 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
         try {
           await removeIssue(workspaceSlug, projectId, _issueId);
           setToast({
-            title: "Thành công!",
+            title: t("toast.success"),
             type: "success",
-            message: "Đã xóa mục công việc",
+            message: t("inbox_issue.modals.delete.success"),
           });
         } catch (error) {
           console.log("Error in deleting work item:", error);
           setToast({
-            title: "Lỗi!",
+            title: t("toast.error"),
             type: "error",
-            message: "Không thể xóa mục công việc",
+            message: t("inbox_issue.modals.delete.error"),
           });
         }
       },
@@ -100,9 +103,9 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
           await inboxIssue.updateIssue(data);
         } catch (_error) {
           setToast({
-            title: "Không thể cập nhật mục công việc",
+            title: t("issue_could_not_be_updated"),
             type: "error",
-            message: "Không thể cập nhật mục công việc",
+            message: t("issue_could_not_be_updated"),
           });
         }
       },
@@ -178,7 +181,7 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
                 createdAt: issue.created_at ? new Date(issue.created_at) : new Date(),
                 createdByDisplayName:
                   inboxIssue.source === EInboxIssueSource.FORMS
-                    ? "Intake Form user"
+                    ? t("inbox_issue.source.intake_form_user")
                     : (getUserDetails(issue.created_by ?? "")?.display_name ?? ""),
                 id: issue.id,
                 isRestoreDisabled: !isEditable,

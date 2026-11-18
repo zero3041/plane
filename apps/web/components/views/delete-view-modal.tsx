@@ -46,14 +46,14 @@ export const DeleteProjectViewModal = observer(function DeleteProjectViewModal(p
       router.push(`/${workspaceSlug}/projects/${projectId}/views`);
       setToast({
         type: "success",
-        title: "Thành công!",
-        message: "Đã xóa chế độ xem.",
+        title: t("toast.success"),
+        message: t("home.personal_dashboard.view_deleted"),
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: "Không thể xóa chế độ xem. Vui lòng thử lại.",
+        title: t("toast.error"),
+        message: t("view.delete.error"),
       });
     }
     setIsDeleteLoading(false);

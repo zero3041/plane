@@ -5,6 +5,7 @@
  */
 
 import { ModuleOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import type { TPaginatedResponse } from "@plane/types";
 import { Select } from "../select/select";
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
@@ -48,10 +49,15 @@ export type ModuleSelectProps =
       variant: SelectVariant;
     });
 
-function triggerLabel(selected: ModuleOption[], showCountOnMultiple: boolean, placeholder?: string): string {
+function triggerLabel(
+  selected: ModuleOption[],
+  showCountOnMultiple: boolean,
+  countLabel: (count: number) => string,
+  placeholder?: string
+): string {
   if (selected.length === 0) return placeholder ?? "";
   if (selected.length === 1) return selected[0]?.name ?? "";
-  if (showCountOnMultiple) return `${selected.length} modules`;
+  if (showCountOnMultiple) return countLabel(selected.length);
   return selected.map((module) => module.name).join(", ");
 }
 
@@ -61,6 +67,11 @@ function triggerLabel(selected: ModuleOption[], showCountOnMultiple: boolean, pl
  * single-select (breadcrumb navigation, inline picker).
  */
 export function ModuleSelect(props: ModuleSelectProps) {
+  // translation
+  const { t } = useTranslation();
+  const defaultSearchPlaceholder = t("module.search_placeholder");
+  const countLabel = (count: number) => t("module.selected_count", { count });
+
   if (!props.multiple) {
     const {
       getValues,
@@ -69,7 +80,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
       variant,
       disabled = false,
       placeholder = "",
-      searchPlaceholder = "Search modules...",
+      searchPlaceholder = defaultSearchPlaceholder,
       onClose,
       className,
       showIdentifier = false,
@@ -123,7 +134,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
     variant,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search modules...",
+    searchPlaceholder = defaultSearchPlaceholder,
     onClose,
     className,
     showIdentifier = false,
@@ -161,7 +172,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
         tabIndex={tabIndex}
         className={className}
         prependIcon={(modules) => (!showCountOnMultiple && modules.length > 0 ? undefined : <ModuleOutline />)}
-        label={(modules) => triggerLabel(modules, showCountOnMultiple, placeholder)}
+        label={(modules) => triggerLabel(modules, showCountOnMultiple, countLabel, placeholder)}
         tooltip={tooltip}
       >
         {(modules) => {
@@ -181,7 +192,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
           ) : (
             (modules.length > 0 || !!placeholder) && (
               <span className="min-w-0 grow truncate text-left">
-                {triggerLabel(modules, showCountOnMultiple, placeholder)}
+                {triggerLabel(modules, showCountOnMultiple, countLabel, placeholder)}
               </span>
             )
           );

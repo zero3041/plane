@@ -7,6 +7,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import type { EditorRefApi } from "@plane/editor";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem } from "@makeplane/propel/components/menu";
 import {
@@ -28,6 +29,31 @@ type Props = {
   editorRef: EditorRefApi;
 };
 
+// i18n keys for toolbar item names coming from @plane/editor, keyed by renderKey
+const TOOLBAR_ITEM_I18N_KEYS: Record<string, string> = {
+  text: "page_actions.toolbar.text",
+  h1: "page_actions.toolbar.heading_1",
+  h2: "page_actions.toolbar.heading_2",
+  h3: "page_actions.toolbar.heading_3",
+  h4: "page_actions.toolbar.heading_4",
+  h5: "page_actions.toolbar.heading_5",
+  h6: "page_actions.toolbar.heading_6",
+  "text-align-left": "page_actions.toolbar.left_align",
+  "text-align-center": "page_actions.toolbar.center_align",
+  "text-align-right": "page_actions.toolbar.right_align",
+  bold: "page_actions.toolbar.bold",
+  italic: "page_actions.toolbar.italic",
+  underline: "page_actions.toolbar.underline",
+  strikethrough: "page_actions.toolbar.strikethrough",
+  "bulleted-list": "page_actions.toolbar.bulleted_list",
+  "numbered-list": "page_actions.toolbar.numbered_list",
+  "to-do-list": "page_actions.toolbar.to_do_list",
+  quote: "page_actions.toolbar.quote",
+  code: "page_actions.toolbar.code",
+  table: "page_actions.toolbar.table",
+  image: "page_actions.toolbar.image",
+};
+
 type ToolbarItemProps = {
   item: ToolbarMenuItem;
   isActive: boolean;
@@ -36,8 +62,16 @@ type ToolbarItemProps = {
   executeCommand: EditorRefApi["executeMenuItemCommand"];
 };
 
+const getToolbarItemLabel = (item: Pick<ToolbarMenuItem, "renderKey" | "name">, t: (key: string) => string) => {
+  const i18nKey = TOOLBAR_ITEM_I18N_KEYS[item.renderKey];
+  return i18nKey ? t(i18nKey) : item.name;
+};
+
 const ToolbarItem = React.memo(function ToolbarItem(props: ToolbarItemProps) {
   const { item, isActive, isInsertAction, executeCommand } = props;
+  // plane hooks
+  const { t } = useTranslation();
+  const itemLabel = getToolbarItemLabel(item, t);
 
   const handleClick = () =>
     // TODO: update this while toolbar homogenization
@@ -49,11 +83,11 @@ const ToolbarItem = React.memo(function ToolbarItem(props: ToolbarItemProps) {
   const icon = <Icon icon={item.icon} />;
 
   return (
-    <Tooltip label={item.name} shortcut={item.shortcut?.join(" + ")}>
+    <Tooltip label={itemLabel} shortcut={item.shortcut?.join(" + ")}>
       {isInsertAction ? (
-        <ToolbarButton aria-label={item.name} icon={icon} onClick={handleClick} />
+        <ToolbarButton aria-label={itemLabel} icon={icon} onClick={handleClick} />
       ) : (
-        <ToolbarToggle aria-label={item.name} icon={icon} pressed={!!isActive} onPressedChange={handleClick} />
+        <ToolbarToggle aria-label={itemLabel} icon={icon} pressed={!!isActive} onPressedChange={handleClick} />
       )}
     </Tooltip>
   );
@@ -65,6 +99,8 @@ const toolbarItems = TOOLBAR_ITEMS.document;
 
 export function PageToolbar(props: Props) {
   const { editorRef } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [activeStates, setActiveStates] = useState<Record<string, boolean>>(() => {
     const initialStates: Record<string, boolean> = {};
@@ -113,12 +149,14 @@ export function PageToolbar(props: Props) {
       <div className="animate-in fade-in flex items-center overflow-x-auto duration-200">
         <Toolbar size="md" elevation="flat" aria-label="Thanh công cụ định dạng">
           <Menu>
-            <ToolbarMenuTrigger label={activeTypography?.name || "Text"} />
+            <ToolbarMenuTrigger
+              label={activeTypography ? getToolbarItemLabel(activeTypography, t) : t("page_actions.toolbar.text")}
+            />
             <MenuContent side="bottom" align="start">
               {TYPOGRAPHY_ITEMS.map((item) => (
                 <MenuItem
                   key={item.renderKey}
-                  label={item.name}
+                  label={getToolbarItemLabel(item, t)}
                   icon={<Icon icon={item.icon} />}
                   selected={activeTypography?.itemKey === item.itemKey}
                   onClick={() => {

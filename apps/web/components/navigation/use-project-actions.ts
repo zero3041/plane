@@ -38,8 +38,8 @@ export const useProjectActions = ({ workspaceSlug, projectId, activeItem }: UseP
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Sao chép thất bại",
-        message: "Không thể sao chép liên kết. Vui lòng thử lại.",
+        title: t("common.copy_link_failed.title"),
+        message: t("common.copy_link_failed.message"),
       });
     }
   }, [activeItem, projectId, workspaceSlug, t]);

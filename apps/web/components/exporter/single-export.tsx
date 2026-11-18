@@ -7,6 +7,7 @@
 import { useState } from "react";
 // ui
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 import type { IExportData } from "@plane/types";
 // helpers
 import { getDate, renderFormattedDate } from "@plane/utils";
@@ -19,9 +20,12 @@ type Props = {
 
 export function SingleExport({ service, refreshing }: Props) {
   const provider = service.provider;
+  const { t } = useTranslation();
 
   const [isLoading] = useState(false);
-  const downloadLabel = isLoading ? "Downloading..." : "Download";
+  const downloadLabel = isLoading
+    ? `${t("wiki.upgrade_flow.download_button.loading")}...`
+    : t("page_navigation_pane.tabs.assets.download_button");
 
   const checkExpiry = (inputDateString: string) => {
     const currentDate = new Date();
@@ -36,7 +40,7 @@ export function SingleExport({ service, refreshing }: Props) {
       <div>
         <h4 className="flex items-center gap-2 text-13">
           <span>
-            Export to{" "}
+            {t("workspace_settings.settings.exports.modal.title")}{" "}
             <span className="font-medium">
               {provider === "csv" ? "CSV" : provider === "xlsx" ? "Excel" : provider === "json" ? "JSON" : ""}
             </span>{" "}
@@ -54,12 +58,16 @@ export function SingleExport({ service, refreshing }: Props) {
                       : ""
             }`}
           >
-            {refreshing ? "Refreshing..." : service.status}
+            {refreshing ? `${t("refreshing")}...` : service.status}
           </span>
         </h4>
         <div className="mt-2 flex items-center gap-2 text-11 text-secondary">
           <span>{renderFormattedDate(service.created_at)}</span>|
-          <span>Exported by {service?.initiated_by_detail?.display_name}</span>
+          <span>
+            {t("workspace_settings.settings.exports.exported_by", {
+              name: service?.initiated_by_detail?.display_name ?? "",
+            })}
+          </span>
         </div>
       </div>
       {checkExpiry(service.created_at) ? (
@@ -82,7 +90,7 @@ export function SingleExport({ service, refreshing }: Props) {
           )}
         </>
       ) : (
-        <div className="text-11 text-danger-primary">Đã hết hạn</div>
+        <div className="text-11 text-danger-primary">{t("workspace_settings.settings.exports.expired")}</div>
       )}
     </div>
   );

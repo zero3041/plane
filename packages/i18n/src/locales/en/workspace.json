@@ -21,7 +21,8 @@
       "creation_disabled": {
         "title": "Only your instance admin can create workspaces",
         "description": "If you know your instance admin's email address, click the button below to get in touch with them.",
-        "request_button": "Request instance admin"
+        "request_button": "Request instance admin",
+        "image_alt": "Workspace creation disabled"
       },
       "validation": {
         "name_alphanumeric": "Workspaces names can contain only (' '), ('-'), ('_') and alphanumeric characters.",
@@ -48,7 +49,8 @@
         "title": "Error",
         "message": "Workspace could not be created. Please try again."
       }
-    }
+    },
+    "creation_disabled_message": "You don't seem to have any invites to a workspace and your instance admin has restricted creation of new workspaces. Please ask a workspace owner or admin to invite you to a workspace first and come back to this screen to join."
   },
   "workspace_dashboard": {
     "empty_state": {
@@ -260,6 +262,9 @@
       "search": {
         "description": "No projects detected with the matching criteria.\nCreate a new project instead"
       }
+    },
+    "filters": {
+      "access": "Access"
     }
   },
   "workspace_views": {
@@ -410,6 +415,9 @@
           "message": "Something went wrong."
         }
       }
+    },
+    "not_a_member": {
+      "description": "You're not a member of this workspace. Please contact the workspace admin to get an invitation or check your pending invitations."
     }
   }
 }

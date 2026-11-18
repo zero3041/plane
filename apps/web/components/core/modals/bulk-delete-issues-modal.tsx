@@ -211,7 +211,7 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
                 variant="danger"
                 size="md"
                 stretch="auto"
-                label={isSubmitting ? "Deleting..." : "Delete selected work items"}
+                label={isSubmitting ? `${t("common.deleting")}...` : t("issue.select.delete_selected")}
                 onClick={() => void handleSubmit(handleDelete)()}
                 loading={isSubmitting}
               />

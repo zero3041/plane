@@ -24,6 +24,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { UserOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import { EFileAssetType } from "@plane/types";
 import { getAssetIdFromUrl, getFileURL, checkURLValidity } from "@plane/utils";
 // hooks
@@ -44,6 +45,8 @@ const fileService = new FileService();
 
 export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadModal(props: Props) {
   const { handleRemove, isOpen, onClose, onSuccess, value } = props;
+  // translation
+  const { t } = useTranslation();
   // states
   const [image, setImage] = useState<File | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -90,7 +93,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
       setToast({
         type: "error",
         title: "Lỗi",
-        message: error.error || "Something went wrong",
+        message: error.error || t("something_went_wrong"),
       });
     } finally {
       setIsImageUploading(false);
@@ -160,7 +163,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                       <div>
                         <UserOutline className="mx-auto h-16 w-16 text-secondary" />
                         <span className="mt-2 block text-13 font-medium text-secondary">
-                          {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+                          {isDragActive ? t("common.image_upload.drop_here") : t("common.image_upload.drag_and_drop")}
                         </span>
                       </div>
                     )}
@@ -171,8 +174,8 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                 {fileRejections.length > 0 && (
                   <p className="text-13 text-danger-primary">
                     {fileRejections[0].errors[0].code === "file-too-large"
-                      ? "The image size cannot exceed 5 MB."
-                      : "Please upload a file in a valid format."}
+                      ? t("common.image_upload.size_exceeded")
+                      : t("common.image_upload.invalid_format")}
                   </p>
                 )}
               </div>
@@ -186,7 +189,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
               variant="danger"
               size="md"
               stretch="auto"
-              label={isRemoving ? "Removing" : "Remove"}
+              label={isRemoving ? t("removing") : t("remove")}
               onClick={handleImageRemove}
               disabled={!value}
               loading={isRemoving}
@@ -197,7 +200,11 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
             variant="primary"
             size="md"
             stretch="auto"
-            label={isImageUploading ? "Uploading" : "Upload & Save"}
+            label={
+              isImageUploading
+                ? t("templates.settings.form.publish.cover_image.uploading")
+                : t("workspace_settings.settings.applications.upload_and_save")
+            }
             onClick={handleSubmit}
             disabled={!image}
             loading={isImageUploading}

@@ -37,6 +37,12 @@
             "required": "Quy mô công ty là bắt buộc",
             "select_a_range": "Chọn quy mô tổ chức"
           }
+        },
+        "toast": {
+          "update_success": "Đã cập nhật không gian làm việc thành công",
+          "logo_removed": "Đã xóa ảnh không gian làm việc.",
+          "logo_remove_error": "Không thể xóa ảnh không gian làm việc. Vui lòng thử lại.",
+          "url_copied": "Đã sao chép URL không gian làm việc vào bảng tạm."
         }
       },
       "members": {
@@ -63,6 +69,16 @@
             "required": "Chúng tôi cần một địa chỉ email để mời họ.",
             "invalid": "Email không hợp lệ"
           }
+        },
+        "errors": {
+          "update_role_failed": "Đã xảy ra lỗi khi cập nhật vai trò thành viên. Vui lòng thử lại.",
+          "role_required": "Vui lòng chọn vai trò."
+        },
+        "remove_confirmation": {
+          "leave_title": "Rời khỏi không gian làm việc?",
+          "remove_title": "Xóa {name}?",
+          "content_before": "Bạn có chắc chắn muốn xóa thành viên",
+          "content_after": "? Họ sẽ không còn quyền truy cập vào không gian làm việc này. Bạn không thể hoàn tác hành động này."
         }
       },
       "billing_and_plans": {
@@ -71,7 +87,165 @@
         "title": "Thanh toán và Kế hoạch",
         "current_plan": "Kế hoạch hiện tại",
         "free_plan": "Bạn đang sử dụng kế hoạch miễn phí",
-        "view_plans": "Xem kế hoạch"
+        "view_plans": "Xem kế hoạch",
+        "free_plan_price": "$0 cho mỗi người dùng mỗi tháng",
+        "price_per_user_per_month": "cho mỗi người dùng mỗi tháng",
+        "monthly": "Hàng tháng",
+        "yearly": "Hàng năm",
+        "compare_all_features": "So sánh tất cả tính năng",
+        "collapse_comparison": "Thu gọn bảng so sánh",
+        "comparison": {
+          "sections": {
+            "project_work_tracking": "Theo dõi dự án và công việc",
+            "project_work_management": "Quản lý dự án và công việc",
+            "visualization": "Trực quan hóa",
+            "analytics_reports": "Phân tích và báo cáo",
+            "navigation": "Điều hướng",
+            "workspace_user_management": "Quản lý không gian làm việc và người dùng",
+            "automations_workflows": "Tự động hóa và quy trình",
+            "knowledge_management": "Quản lý tri thức",
+            "importers": "Công cụ nhập dữ liệu",
+            "storage": "Lưu trữ",
+            "self_hosted": "Tự lưu trữ"
+          },
+          "features": {
+            "bulk_ops": "Thao tác hàng loạt",
+            "time_tracking_worklogs": "Theo dõi thời gian và nhật ký công việc",
+            "dependencies_in_gantt": "Phụ thuộc trên biểu đồ Gantt",
+            "work_item_transfers": "Chuyển mục công việc",
+            "auto_transfer_cycle_work_items": "Tự động chuyển mục công việc của chu kỳ",
+            "initiatives": "Sáng kiến",
+            "checkpoints": "Mốc kiểm tra",
+            "module_overview": "Tổng quan mô-đun",
+            "auto_assignment_in_modules": "Tự động giao việc trong mô-đun",
+            "project_visibility": "Dự án công khai, riêng tư và bí mật",
+            "state_of_projects": "Trạng thái dự án",
+            "predefined_work_item_templates": "Mẫu mục công việc có sẵn",
+            "teamspace_cycles": "Chu kỳ không gian nhóm",
+            "baselines_and_deviations": "Kế hoạch gốc và sai lệch",
+            "scheduled_comms": "Gửi thông báo theo lịch",
+            "intake_assignees": "Người phụ trách Intake",
+            "custom_slas": "SLA tùy chỉnh",
+            "intake_forms": "Biểu mẫu Intake",
+            "emails_for_intake": "Email cho Intake",
+            "layouts": "Bố cục",
+            "shared_views": "Chế độ xem được chia sẻ",
+            "publish_views": "Xuất bản chế độ xem",
+            "dashboards_and_widgets": "Bảng điều khiển và tiện ích",
+            "progress_charts": "Biểu đồ tiến độ",
+            "cycle_reports": "Báo cáo chu kỳ",
+            "insights": "Thông tin chuyên sâu",
+            "advanced_pages_analytics": "Phân tích trang nâng cao",
+            "custom_reports": "Báo cáo tùy chỉnh",
+            "member_limit": "Giới hạn thành viên",
+            "roles": "Vai trò",
+            "approvals": "Phê duyệt",
+            "admin_interface": "Giao diện quản trị",
+            "workspace_activity_logs": "Nhật ký hoạt động không gian làm việc",
+            "api_audit_logs": "Nhật ký kiểm toán hỗ trợ API",
+            "trigger_and_action": "Điều kiện kích hoạt và hành động",
+            "decisions_and_loops": "Tự động hóa có nhánh và vòng lặp",
+            "number_of_automations": "Số luồng tự động hóa",
+            "realtime_collab": "Cộng tác thời gian thực",
+            "work_item_embeds": "Nhúng mục công việc",
+            "link_to_work_items": "Liên kết tới mục công việc",
+            "versions": "Phiên bản",
+            "databases_formulas": "Cơ sở dữ liệu và công thức",
+            "space": "Dung lượng",
+            "max_file_size": "Kích thước tệp tối đa",
+            "domain_security": "Bảo mật tên miền",
+            "two_factor_and_passkeys": "Xác thực hai yếu tố và khóa truy cập",
+            "password_policy": "Chính sách mật khẩu",
+            "god_mode": "Chế độ quản trị (God Mode)",
+            "one_click_deployment": "Triển khai bằng một cú nhấp",
+            "digital_ocean_app": "Ứng dụng trên DigitalOcean Marketplace",
+            "heroku_app": "Ứng dụng Heroku Platform",
+            "private_deployments": "Triển khai riêng",
+            "channels": "Kênh hỗ trợ"
+          },
+          "values": {
+            "basic": "Cơ bản",
+            "advanced": "Nâng cao",
+            "limited_props": "Giới hạn thuộc tính",
+            "all_props": "Tất cả thuộc tính",
+            "work_item_transfers_conversions": "Chuyển và đổi loại mục công việc",
+            "historical_timesheets": "Bảng chấm công lịch sử",
+            "historical_timesheets_approvals": "Bảng chấm công lịch sử\nvà phê duyệt",
+            "project_level_custom_properties": "Thuộc tính tùy chỉnh\ncấp dự án",
+            "workspace_level_properties_rollups": "Thuộc tính và tổng hợp\ncấp không gian làm việc",
+            "linear": "Tuần tự",
+            "round_robin_capacity": "Luân phiên và theo năng lực",
+            "unlimited": "Không giới hạn",
+            "predefined_roles": "Vai trò định sẵn",
+            "five_per_paid_member": "5 cho mỗi thành viên trả phí",
+            "one_download_at_a_time": "Mỗi lần\nmột lượt tải xuống",
+            "queued_downloads": "Tải xuống theo hàng đợi",
+            "two_days": "2 ngày",
+            "three_months": "3 tháng",
+            "word_compatible_other_formats": "Tải xuống định dạng tương thích Word và định dạng khác",
+            "without_custom_props": "Không gồm thuộc tính tùy chỉnh",
+            "with_custom_props": "Gồm thuộc tính tùy chỉnh",
+            "custom": "Tùy chỉnh",
+            "full_suite_services": "Trọn gói\ndịch vụ chuyên nghiệp"
+          },
+          "per_workspace": "mỗi không gian làm việc",
+          "billed_monthly": "thanh toán hằng tháng",
+          "billed_yearly": "thanh toán hằng năm",
+          "popular": "Phổ biến",
+          "quote_on_request": "Báo giá theo yêu cầu",
+          "upgrade_to_plan": "Nâng cấp lên {plan}",
+          "highlights": {
+            "title": "Điểm nổi bật",
+            "up_to_users": "Tối đa {count} người dùng",
+            "unlimited_projects": "Không giới hạn dự án",
+            "unlimited_cycles_modules": "Không giới hạn chu kỳ và mô-đun",
+            "oidc_saml": "OIDC và SAML",
+            "limited_time_tracking": "Theo dõi thời gian có giới hạn",
+            "unlimited_users": "Không giới hạn người dùng",
+            "custom_work_items_properties": "Mục công việc và thuộc tính tùy chỉnh",
+            "full_time_tracking": "Theo dõi thời gian đầy đủ",
+            "private_managed_deployments": "Triển khai riêng tư và được quản lý",
+            "ldap_support": "Hỗ trợ LDAP"
+          }
+        },
+        "community": {
+          "title": "Cộng đồng",
+          "description": "Không giới hạn dự án, mục công việc, chu kỳ, mô-đun, trang và dung lượng lưu trữ"
+        },
+        "all_plans": "Tất cả gói",
+        "redirecting_to_stripe": "Đang chuyển hướng đến Stripe",
+        "upgrade_to_plan": "Nâng cấp lên {plan}",
+        "everything_in_plan": "Mọi tính năng của {plan} +",
+        "upgrade_modal_description": "Bảng điều khiển, quy trình làm việc, phê duyệt, quản lý thời gian và nhiều tính năng mạnh mẽ khác chỉ cách bạn một cú nhấp chuột. Nâng cấp ngay hôm nay để mở khóa những tính năng mà nhóm của bạn đang cần.",
+        "plan_features": {
+          "private_managed_deployments": "Triển khai riêng tư + được quản lý",
+          "gac": "GAC",
+          "ldap_support": "Hỗ trợ LDAP",
+          "databases_formulas": "Cơ sở dữ liệu + Công thức",
+          "unlimited_automation_flows": "Luồng tự động hóa đầy đủ, không giới hạn",
+          "full_suite_professional_services": "Dịch vụ chuyên nghiệp trọn gói",
+          "project_templates": "Mẫu dự án",
+          "workflows_approvals": "Quy trình làm việc + Phê duyệt",
+          "decision_loops_automation": "Tự động hóa điều kiện + vòng lặp",
+          "custom_reports": "Báo cáo tùy chỉnh",
+          "nested_pages": "Trang lồng nhau",
+          "intake_forms": "Biểu mẫu Intake",
+          "dashboards_reports": "Bảng điều khiển + Báo cáo",
+          "full_time_tracking_bulk_ops": "Theo dõi thời gian đầy đủ + Thao tác hàng loạt",
+          "teamspaces": "Không gian nhóm",
+          "trigger_and_action": "Điều kiện kích hoạt và hành động",
+          "wikis": "Wiki",
+          "popular_integrations": "Các tích hợp phổ biến",
+          "oidc_saml_sso": "OIDC + SAML cho SSO",
+          "active_cycles": "Active Cycles",
+          "realtime_collab_public_views_pages": "Cộng tác thời gian thực + chế độ xem và trang công khai",
+          "link_pages_in_work_items": "Liên kết trang trong mục công việc và ngược lại",
+          "time_tracking_limited_bulk_ops": "Theo dõi thời gian + thao tác hàng loạt có giới hạn",
+          "docker_kubernetes_and_more": "Docker, Kubernetes và nhiều hơn nữa",
+          "time_tracking_bulk_ops": "Theo dõi thời gian và thao tác hàng loạt",
+          "integrations": "Tích hợp",
+          "public_views_pages": "Chế độ xem và trang công khai"
+        }
       },
       "exports": {
         "heading": "Xuất",
@@ -95,7 +269,24 @@
               "message": "Xuất không thành công. Vui lòng thử lại."
             }
           }
-        }
+        },
+        "columns": {
+          "exported_by": "Người xuất",
+          "exported_on": "Ngày xuất",
+          "exported_projects": "Dự án đã xuất",
+          "projects_count": "{count, plural, other {# dự án}}",
+          "status": "Trạng thái",
+          "download": "Tải xuống"
+        },
+        "statuses": {
+          "queued": "Đang chờ",
+          "processing": "Đang xử lý",
+          "completed": "Đã hoàn thành",
+          "failed": "Thất bại",
+          "expired": "Đã hết hạn"
+        },
+        "exported_by": "Được xuất bởi {name}",
+        "expired": "Đã hết hạn"
       },
       "webhooks": {
         "heading": "Webhook",
@@ -148,6 +339,9 @@
           "secret_key_not_copied": {
             "message": "Đã xảy ra lỗi khi sao chép khóa bí mật."
           }
+        },
+        "delete_modal": {
+          "content": "Bạn có chắc chắn muốn xóa webhook này không? Các sự kiện sau này sẽ không được gửi đến webhook này nữa. Bạn không thể hoàn tác thao tác này."
         }
       },
       "api_tokens": {
@@ -170,7 +364,10 @@
             "title": "Lỗi!",
             "message": "Không thể xóa token API"
           }
-        }
+        },
+        "expired": "Đã hết hạn",
+        "expires_on": "Hết hạn ngày {date} lúc {time}",
+        "expired_ago": "Đã hết hạn {time}"
       },
       "integrations": {
         "title": "Tích hợp",

@@ -2,6 +2,10 @@
   "module": {
     "label": "{count, plural, one {mô-đun} other {mô-đun}}",
     "no_module": "Không có mô-đun",
-    "select": "Thêm mô-đun"
+    "select": "Thêm mô-đun",
+    "work_items_count_tooltip": "Có {count} mục công việc trong mô-đun này",
+    "view_other_modules": "Xem các mô-đun khác",
+    "search_placeholder": "Tìm kiếm mô-đun...",
+    "selected_count": "{count} mô-đun"
   }
 }

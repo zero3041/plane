@@ -8,6 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { IWebhook } from "@plane/types";
 // ui
@@ -27,6 +28,8 @@ import { WebhookDetailsWorkspaceSettingsHeader } from "./header";
 function WebhookDetailsPage({ params }: Route.ComponentProps) {
   // states
   const [deleteWebhookModal, setDeleteWebhookModal] = useState(false);
+  // i18n
+  const { t } = useTranslation();
   // router
   const { workspaceSlug, webhookId } = params;
   // mobx store
@@ -72,7 +75,7 @@ function WebhookDetailsPage({ params }: Route.ComponentProps) {
       setToast({
         type: "error",
         title: "Lỗi!",
-        message: error?.error ?? "Something went wrong. Please try again.",
+        message: error?.error ?? t("something_went_wrong_please_try_again"),
       });
     }
   };

@@ -7,7 +7,8 @@
 import { useState } from "react";
 import { concat, uniq } from "lodash-es";
 import { observer } from "mobx-react";
-import { PAST_DURATION_FILTER_OPTIONS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
+import { EPastDurationFilters, PAST_DURATION_FILTER_OPTIONS } from "@plane/constants";
 import type { TInboxIssueFilterDateKeys } from "@plane/types";
 // components
 import { DateFilterModal } from "@/components/core/filters/date-filter-modal";
@@ -22,6 +23,13 @@ type Props = {
   searchQuery: string;
 };
 
+const PAST_DURATION_I18N_KEYS: Record<string, string> = {
+  [EPastDurationFilters.TODAY]: "common.today",
+  [EPastDurationFilters.YESTERDAY]: "workspace_analytics.filters.duration.yesterday",
+  [EPastDurationFilters.LAST_7_DAYS]: "workspace_analytics.filters.duration.last_7_days",
+  [EPastDurationFilters.LAST_30_DAYS]: "workspace_analytics.filters.duration.last_30_days",
+};
+
 const isDate = (date: string) => {
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   return datePattern.test(date);
@@ -29,6 +37,7 @@ const isDate = (date: string) => {
 
 export const FilterDate = observer(function FilterDate(props: Props) {
   const { filterKey, label, searchQuery } = props;
+  const { t } = useTranslation();
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   // state
@@ -64,11 +73,11 @@ export const FilterDate = observer(function FilterDate(props: Props) {
           handleClose={() => setIsDateFilterModalOpen(false)}
           isOpen={isDateFilterModalOpen}
           onSelect={(val) => handleInboxIssueFilters(filterKey, val)}
-          title="Ngày tạo"
+          title={t("project_modules.order_by.created_at")}
         />
       )}
       <FilterHeader
-        title={`${label || "Created date"}${appliedFiltersCount > 0 ? ` (${appliedFiltersCount})` : ""}`}
+        title={`${label || t("project_modules.order_by.created_at")}${appliedFiltersCount > 0 ? ` (${appliedFiltersCount})` : ""}`}
         isPreviewEnabled={previewEnabled}
         handleIsPreviewEnabled={() => setPreviewEnabled(!previewEnabled)}
       />
@@ -81,19 +90,19 @@ export const FilterDate = observer(function FilterDate(props: Props) {
                   key={option.value}
                   isChecked={filterValue?.includes(option.value) ? true : false}
                   onClick={() => handleInboxIssueFilters(filterKey, handleFilterValue(option.value))}
-                  title={option.name}
+                  title={PAST_DURATION_I18N_KEYS[option.value] ? t(PAST_DURATION_I18N_KEYS[option.value]) : option.name}
                   multiple={false}
                 />
               ))}
               <FilterOption
                 isChecked={isCustomDateSelected()}
                 onClick={handleCustomDate}
-                title="Tùy chỉnh"
+                title={t("project_settings.estimates.create.custom")}
                 multiple={false}
               />
             </>
           ) : (
-            <p className="text-11 text-placeholder italic">Không tìm thấy kết quả</p>
+            <p className="text-11 text-placeholder italic">{t("power_k.search_menu.no_results")}</p>
           )}
         </div>
       )}

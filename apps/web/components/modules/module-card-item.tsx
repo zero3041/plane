@@ -7,6 +7,7 @@
 import type { SyntheticEvent } from "react";
 import React, { useRef } from "react";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import Link from "next/link";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { CalendarOutline, InfoOutline, UserAltOutline, WorkItemsOutline } from "@makeplane/propel/icons";
@@ -51,6 +52,7 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
   const { getModuleById, addModuleToFavorites, removeModuleFromFavorites, updateModuleDetails } = useModule();
   const { getUserDetails } = useMember();
   const { data: userProfile } = useUserProfile();
+  const { t } = useTranslation();
   // local storage
   const { setValue: toggleFavoriteMenu, storedValue } = useLocalStorage<boolean>(IS_FAVORITE_MENU_OPEN, false);
   // derived values
@@ -75,14 +77,14 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     );
 
     setPromiseToast(addToFavoritePromise, {
-      loading: "Adding module to favorites...",
+      loading: t("project_module.action.favorite.loading"),
       success: {
         title: "Thành công!",
-        message: () => "Module added to favorites.",
+        message: () => t("project_module.action.favorite.success"),
       },
       error: {
         title: "Lỗi!",
-        message: () => "Couldn't add the module to favorites. Please try again.",
+        message: () => t("project_module.action.favorite.failed"),
       },
     });
   };
@@ -99,14 +101,14 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     );
 
     setPromiseToast(removeFromFavoritePromise, {
-      loading: "Removing module from favorites...",
+      loading: t("project_module.action.unfavorite.loading"),
       success: {
         title: "Thành công!",
-        message: () => "Module removed from favorites.",
+        message: () => t("project_module.action.unfavorite.success"),
       },
       error: {
         title: "Lỗi!",
-        message: () => "Couldn't remove the module from favorites. Please try again.",
+        message: () => t("project_module.action.unfavorite.failed"),
       },
     });
   };
@@ -123,15 +125,15 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã cập nhật nhóm công việc.",
+          title: t("toast.success"),
+          message: t("project_module.toast.update.success"),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
           title: "Lỗi!",
-          message: err?.detail ?? "Module could not be updated. Please try again.",
+          message: err?.detail ?? t("project_module.toast.update.error"),
         });
       });
   };
@@ -165,11 +167,11 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
 
   const issueCount = moduleDetails
     ? !moduleTotalIssues || moduleTotalIssues === 0
-      ? `0 work items`
+      ? t("project_module.zero_work_items")
       : moduleTotalIssues === moduleCompletedIssues
-        ? `${moduleTotalIssues} Work item${moduleTotalIssues > 1 ? `s` : ``}`
-        : `${moduleCompletedIssues}/${moduleTotalIssues} Work items`
-    : `0 work items`;
+        ? `${moduleTotalIssues} ${t("issue.label", { count: moduleTotalIssues })}`
+        : `${moduleCompletedIssues}/${moduleTotalIssues} ${t("common.work_items")}`
+    : t("project_module.zero_work_items");
 
   const moduleLeadDetails = moduleDetails.lead_id ? getUserDetails(moduleDetails.lead_id) : undefined;
   const progressValue = moduleTotalIssues > 0 ? (moduleCompletedIssues / moduleTotalIssues) * 100 : 0;
@@ -224,7 +226,7 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
               size="md"
               variant="brand"
               showValue={false}
-              aria-label="Tiến độ nhóm công việc"
+              aria-label={t("project_module.progress_aria_label")}
             />
             {/* Ruling 38: the whole card is a `Link`, so the trigger's click and keyboard
                 activation must not reach it. */}

@@ -12,6 +12,7 @@ import { ChevronLeftOutline, ChevronRightOutline } from "@makeplane/propel/icons
 // constants
 import { getDate } from "@plane/utils";
 import { MONTHS_LIST } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { useCalendarView } from "@/hooks/store/use-calendar-view";
 import type { ICycleIssuesFilter } from "@/store/issue/cycle";
 import type { IModuleIssuesFilter } from "@/store/issue/module";
@@ -26,6 +27,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
   const { issuesFilterStore } = props;
 
   const issueCalendarView = useCalendarView();
+  const { t } = useTranslation();
 
   const calendarLayout = issuesFilterStore.issueFilters?.displayFilters?.calendar?.layout ?? "month";
 
@@ -34,26 +36,26 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
   const getWeekLayoutHeader = (): string => {
     const allDaysOfActiveWeek = issueCalendarView.allDaysOfActiveWeek;
 
-    if (!allDaysOfActiveWeek) return "Week view";
+    if (!allDaysOfActiveWeek) return t("common.calendar.week_view");
 
     const daysList = Object.keys(allDaysOfActiveWeek);
 
     const firstDay = getDate(daysList[0]);
     const lastDay = getDate(daysList[daysList.length - 1]);
 
-    if (!firstDay || !lastDay) return "Week view";
+    if (!firstDay || !lastDay) return t("common.calendar.week_view");
 
     if (firstDay.getMonth() === lastDay.getMonth() && firstDay.getFullYear() === lastDay.getFullYear())
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].title} ${firstDay.getFullYear()}`;
+      return `${t(MONTHS_LIST[firstDay.getMonth() + 1].i18n_title)} ${firstDay.getFullYear()}`;
 
     if (firstDay.getFullYear() !== lastDay.getFullYear()) {
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} ${firstDay.getFullYear()} - ${
-        MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
+      return `${t(MONTHS_LIST[firstDay.getMonth() + 1].i18n_short_title)} ${firstDay.getFullYear()} - ${t(
+        MONTHS_LIST[lastDay.getMonth() + 1].i18n_short_title
+      )} ${lastDay.getFullYear()}`;
     } else
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} - ${
-        MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
+      return `${t(MONTHS_LIST[firstDay.getMonth() + 1].i18n_short_title)} - ${t(
+        MONTHS_LIST[lastDay.getMonth() + 1].i18n_short_title
+      )} ${lastDay.getFullYear()}`;
   };
 
   const handleDateChange = (date: Date) => {
@@ -69,7 +71,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
         render={
           <button type="button" className="text-18 font-semibold outline-none">
             {calendarLayout === "month"
-              ? `${MONTHS_LIST[activeMonthDate.getMonth() + 1].title} ${activeMonthDate.getFullYear()}`
+              ? `${t(MONTHS_LIST[activeMonthDate.getMonth() + 1].i18n_title)} ${activeMonthDate.getFullYear()}`
               : getWeekLayoutHeader()}
           </button>
         }
@@ -110,7 +112,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
                   handleDateChange(newDate);
                 }}
               >
-                {month.shortTitle}
+                {t(month.i18n_short_title)}
               </button>
             ))}
           </div>

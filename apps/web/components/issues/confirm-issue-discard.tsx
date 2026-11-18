@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -28,6 +29,7 @@ type Props = {
 
 export function ConfirmIssueDiscard(props: Props) {
   const { isOpen, handleClose, onDiscard, onConfirm } = props;
+  const { t } = useTranslation();
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -56,23 +58,23 @@ export function ConfirmIssueDiscard(props: Props) {
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Lưu bản nháp này?</DialogTitle>
-              <DialogDescription>Bạn có thể lưu mục công việc vào bản nháp để tiếp tục sau.</DialogDescription>
+              <DialogTitle>{t("issue.discard_draft_modal.title")}</DialogTitle>
+              <DialogDescription>{t("issue.discard_draft_modal.description")}</DialogDescription>
             </DialogHeading>
           </DialogHeader>
         </DialogMain>
         <DialogActions>
           <DialogInfo>
-            <Button variant="secondary" size="sm" stretch="auto" onClick={onDiscard} label="Bỏ" />
+            <Button variant="secondary" size="sm" stretch="auto" onClick={onDiscard} label={t("common.discard")} />
           </DialogInfo>
-          <Button variant="secondary" size="sm" stretch="auto" onClick={onClose} label="Hủy" />
+          <Button variant="secondary" size="sm" stretch="auto" onClick={onClose} label={t("cancel")} />
           <Button
             variant="primary"
             size="sm"
             stretch="auto"
             onClick={() => void handleDeletion()}
             loading={isLoading}
-            label={isLoading ? "Saving" : "Save to Drafts"}
+            label={isLoading ? t("common.saving") : t("save_to_drafts")}
           />
         </DialogActions>
       </DialogContent>

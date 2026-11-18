@@ -62,10 +62,10 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
     } catch {
       setToast({
         type: "error",
-        title: "Some error occurred",
+        title: t("something_went_wrong"),
       });
     }
-  }, [addToFavorites, removePageFromFavorites, isFavorite]);
+  }, [addToFavorites, removePageFromFavorites, isFavorite, t]);
 
   const copyPageUrlToClipboard = useCallback(() => {
     const url = new URL(window.location.href);

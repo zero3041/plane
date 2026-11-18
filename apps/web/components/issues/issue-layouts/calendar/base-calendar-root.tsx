@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 // plane imports
 import { EIssueGroupByToServerOptions, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { TGroupedIssues } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 // hooks
@@ -56,6 +57,7 @@ export const BaseCalendarRoot = observer(function BaseCalendarRoot(props: IBaseC
   const { workspaceSlug } = useParams();
 
   // hooks
+  const { t } = useTranslation();
   const fallbackStoreType = useIssueStoreType() as CalendarStoreType;
   const storeType = isEpic ? EIssuesStoreType.EPIC : fallbackStoreType;
   const { allowPermissions } = useUserPermissions();
@@ -123,7 +125,7 @@ export const BaseCalendarRoot = observer(function BaseCalendarRoot(props: IBaseC
       setToast({
         title: "Lỗi!",
         type: "error",
-        message: err?.detail ?? "Failed to perform this action",
+        message: err?.detail ?? t("common.errors.failed_to_perform_action"),
       });
     });
   };

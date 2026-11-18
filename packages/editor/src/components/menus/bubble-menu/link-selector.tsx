@@ -63,7 +63,7 @@ export function BubbleMenuLinkSelector(props: Props) {
       getReferenceProps={getReferenceProps}
       menuButton={
         <>
-          Link
+          Liên kết
           <LinkOutline className="size-3 shrink-0" />
         </>
       }

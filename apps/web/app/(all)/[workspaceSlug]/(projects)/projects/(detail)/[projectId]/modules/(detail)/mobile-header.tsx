@@ -105,7 +105,7 @@ export const ModuleIssuesMobileHeader = observer(function ModuleIssuesMobileHead
             placement="bottom-end"
             menuButton={
               <span className="flex items-center text-13 text-secondary">
-                Display
+                {t("common.display")}
                 <ChevronDownOutline className="ml-2 h-4 w-4 text-secondary" />
               </span>
             }
@@ -129,7 +129,7 @@ export const ModuleIssuesMobileHeader = observer(function ModuleIssuesMobileHead
           onClick={() => setAnalyticsModal(true)}
           className="flex flex-grow justify-center border-l border-subtle text-13 text-secondary"
         >
-          Analytics
+          {t("common.analytics")}
         </button>
       </div>
     </div>

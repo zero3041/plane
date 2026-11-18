@@ -17,6 +17,7 @@ import {
 } from "@makeplane/propel/icons";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { TUserProfile } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
@@ -31,13 +32,13 @@ type Props = {
 };
 
 const ROLES = [
-  { id: "product-manager", label: "Product Manager", icon: CubeOutline },
-  { id: "engineering-manager", label: "Engineering Manager", icon: ViewsOutline },
-  { id: "designer", label: "Designer", icon: PenTool },
-  { id: "developer", label: "Developer", icon: MonitorOutline },
-  { id: "founder-executive", label: "Founder/Executive", icon: RocketOutline },
-  { id: "operations-manager", label: "Operations Manager", icon: RefreshOutline },
-  { id: "others", label: "Others", icon: CubeOutline },
+  { id: "product-manager", i18n_label: "common.onboarding.roles.product_manager", icon: CubeOutline },
+  { id: "engineering-manager", i18n_label: "common.onboarding.roles.engineering_manager", icon: ViewsOutline },
+  { id: "designer", i18n_label: "common.onboarding.roles.designer", icon: PenTool },
+  { id: "developer", i18n_label: "common.onboarding.roles.developer", icon: MonitorOutline },
+  { id: "founder-executive", i18n_label: "common.onboarding.roles.founder_executive", icon: RocketOutline },
+  { id: "operations-manager", i18n_label: "common.onboarding.roles.operations_manager", icon: RefreshOutline },
+  { id: "others", i18n_label: "common.onboarding.roles.others", icon: CubeOutline },
 ];
 
 const defaultValues = {
@@ -45,6 +46,8 @@ const defaultValues = {
 };
 
 export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange }: Props) {
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { data: profile, updateUserProfile } = useUserProfile();
   // form info
@@ -104,7 +107,7 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
           control={control}
           name="role"
           rules={{
-            required: "This field is required",
+            required: t("common.errors.required"),
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
@@ -128,7 +131,7 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
                   >
                     <div className="flex items-center space-x-3">
                       <Icon className="size-3.5" />
-                      <span className="text-body-sm-semibold">{role.label}</span>
+                      <span className="text-body-sm-semibold">{t(role.i18n_label)}</span>
                     </div>
                     {isSelected && (
                       <>

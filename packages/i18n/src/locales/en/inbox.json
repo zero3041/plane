@@ -30,13 +30,17 @@
       "delete": {
         "title": "Delete work item",
         "content": "Are you sure you want to delete work item {value}?",
-        "success": "Work item deleted successfully"
+        "success": "Work item deleted successfully",
+        "error": "Work item could not be deleted"
       }
     },
     "errors": {
       "snooze_permission": "Only project admins can snooze/Un-snooze work items",
       "accept_permission": "Only project admins can accept work items",
-      "decline_permission": "Only project admins can deny work items"
+      "decline_permission": "Only project admins can deny work items",
+      "duplicate_permission": "Only project admins can mark work items as duplicate",
+      "fetch_failed": "Error fetching the intake work items please try again later.",
+      "fetch_pagination_failed": "Error fetching the paginated intake work items please try again later."
     },
     "actions": {
       "accept": "Accept",
@@ -50,7 +54,8 @@
       "move": "Move {value} to project work items"
     },
     "source": {
-      "in-app": "in-app"
+      "in-app": "in-app",
+      "intake_form_user": "Intake Form user"
     },
     "order_by": {
       "created_at": "Created at",
@@ -82,6 +87,9 @@
       "detail": {
         "title": "Select a work item to view its details."
       }
+    },
+    "filters": {
+      "work_item_status": "Work item status"
     }
   }
 }

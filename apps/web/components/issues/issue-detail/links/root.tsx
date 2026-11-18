@@ -8,6 +8,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import { AddOutline } from "@makeplane/propel/icons";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { TIssueLink } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
@@ -33,6 +34,7 @@ export type TIssueLinkRoot = {
 export function IssueLinkRoot(props: TIssueLinkRoot) {
   // props
   const { workspaceSlug, projectId, issueId, disabled = false } = props;
+  const { t } = useTranslation();
   // hooks
   const { toggleIssueLinkModal: toggleIssueLinkModalStore, createLink, updateLink, removeLink } = useIssueDetail();
   // state
@@ -52,16 +54,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await createLink(workspaceSlug, projectId, issueId, data);
           setToast({
-            message: "Đã tạo liên kết",
+            message: t("links.toasts.created.message"),
             type: "success",
-            title: "Đã tạo liên kết",
+            title: t("links.toasts.created.title"),
           });
           toggleIssueLinkModal(false);
         } catch (error: any) {
           setToast({
-            message: error?.data?.error ?? "The link could not be created",
+            message: error?.data?.error ?? t("links.toasts.not_created.message"),
             type: "error",
-            title: "Không thể tạo liên kết",
+            title: t("links.toasts.not_created.title"),
           });
           throw error;
         }
@@ -71,16 +73,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await updateLink(workspaceSlug, projectId, issueId, linkId, data);
           setToast({
-            message: "Đã cập nhật liên kết",
+            message: t("links.toasts.updated.message"),
             type: "success",
-            title: "Đã cập nhật liên kết",
+            title: t("links.toasts.updated.title"),
           });
           toggleIssueLinkModal(false);
         } catch (error) {
           setToast({
-            message: "Không thể cập nhật liên kết",
+            message: t("links.toasts.not_updated.message"),
             type: "error",
-            title: "Không thể cập nhật liên kết",
+            title: t("links.toasts.not_updated.title"),
           });
           throw error;
         }
@@ -90,21 +92,21 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await removeLink(workspaceSlug, projectId, issueId, linkId);
           setToast({
-            message: "Đã xóa liên kết",
+            message: t("links.toasts.removed.message"),
             type: "success",
-            title: "Đã xóa liên kết",
+            title: t("links.toasts.removed.title"),
           });
           toggleIssueLinkModal(false);
         } catch {
           setToast({
-            message: "Không thể xóa liên kết",
+            message: t("links.toasts.not_removed.message"),
             type: "error",
-            title: "Không thể xóa liên kết",
+            title: t("links.toasts.not_removed.title"),
           });
         }
       },
     }),
-    [workspaceSlug, projectId, issueId, createLink, updateLink, removeLink, toggleIssueLinkModal]
+    [workspaceSlug, projectId, issueId, createLink, updateLink, removeLink, toggleIssueLinkModal, t]
   );
 
   const handleOnClose = () => {

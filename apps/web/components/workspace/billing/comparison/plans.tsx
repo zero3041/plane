@@ -5,8 +5,10 @@
  */
 
 import { ChatOutline, MailOutline } from "@makeplane/propel/icons";
-import { EProductSubscriptionEnum } from "@plane/types";
 // plane imports
+import { useTranslation } from "@plane/i18n";
+import type { TTranslationStore } from "@plane/i18n";
+import { EProductSubscriptionEnum } from "@plane/types";
 import { cn } from "@plane/utils";
 
 export type TPlanFeatureData = React.ReactNode | boolean | null;
@@ -44,6 +46,8 @@ type TPlansComparisonDetails = {
   features: TPlanFeatureDetails[];
 };
 
+type TTranslate = TTranslationStore["t"];
+
 type PlanePlans = {
   planDetails: Record<TPlanePlans, TPlanDetail>;
   planHighlights: Record<TPlanePlans, string[]>;
@@ -55,28 +59,29 @@ function ForumIcon({ className }: { className?: string }) {
 }
 
 export function ComingSoonBadge({ className }: { className?: string }) {
+  const { t } = useTranslation();
   return (
     <span
       className={cn(
-        "w-fit rounded-sm bg-accent-primary px-1.5 py-0.5 text-9 font-semibold whitespace-nowrap text-on-color",
+        "w-fit rounded-sm bg-accent-primary px-1.5 py-0.5 text-9 font-semibold whitespace-nowrap text-on-color uppercase",
         className
       )}
     >
-      SẮP RA MẮT
+      {t("common.coming_soon")}
     </span>
   );
 }
 
 export const PLANS_LIST: TPlanePlans[] = ["free", "one", "pro", "business", "enterprise"];
 
-export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
+export const getPlansComparisonList = (t: TTranslate): TPlansComparisonDetails[] => [
   {
     id: "project-work-tracking",
-    title: "Theo dõi dự án và công việc",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.project_work_tracking"),
     features: [
       {
-        title: "Dự án",
-        description: "Tạo dự án để quản lý mục công việc, chu kỳ và nhóm công việc.",
+        title: t("common.projects"),
+        description: "Tạo dự án để quản lý mục công việc, chu kỳ và mô-đun.",
         cloud: {
           free: true,
           one: true,
@@ -86,8 +91,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Mục công việc",
-        description: "Tạo mục công việc, đặt thuộc tính để theo dõi và thêm vào chu kỳ hoặc nhóm công việc.",
+        title: t("common.work_items"),
+        description: "Tạo mục công việc, đặt thuộc tính để theo dõi và thêm vào chu kỳ hoặc mô-đun.",
         cloud: {
           free: true,
           one: true,
@@ -97,7 +102,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Bình luận",
+        title: t("common.comments"),
         description: "Phản hồi mục công việc, nhắc tên thành viên và thảo luận ngay trong Plane.",
         cloud: {
           free: true,
@@ -108,7 +113,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Chu kỳ",
+        title: t("common.cycles"),
         description: "Theo dõi công việc theo các chu kỳ có độ dài khác nhau.",
         cloud: {
           free: true,
@@ -119,8 +124,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Nhóm công việc",
-        description: "Nhóm các công việc liên quan và chỉ định người phụ trách riêng.",
+        title: t("common.modules"),
+        description: "Nhóm các công việc liên quan vào mô-đun và chỉ định người phụ trách riêng.",
         cloud: {
           free: true,
           one: true,
@@ -130,8 +135,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Tiếp nhận",
-        description: "Xem đề xuất và phản hồi từ người xem hoặc khách trước khi đưa vào dự án.",
+        title: "Intake",
+        description: "Xem đề xuất và phản hồi từ người xem hoặc khách trong Intake trước khi đưa vào dự án.",
         cloud: {
           free: true,
           one: true,
@@ -141,56 +146,60 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Ước tính",
+        title: t("common.estimates"),
         description: "Ước lượng công sức bằng điểm theo hệ thống phù hợp với bạn.",
         cloud: {
-          free: "Basic",
-          one: "Basic",
-          pro: "Advanced",
-          business: "Advanced",
-          enterprise: "Advanced",
+          free: t("workspace_settings.settings.billing_and_plans.comparison.values.basic"),
+          one: t("workspace_settings.settings.billing_and_plans.comparison.values.basic"),
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.advanced"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.advanced"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.advanced"),
         },
       },
     ],
   },
   {
     id: "project-work-management",
-    title: "Quản lý dự án và công việc",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.project_work_management"),
     features: [
       {
-        title: "Thao tác hàng loạt",
-        description: "Thêm nhiều mục vào chu kỳ hoặc nhóm, chuyển chúng hoặc sửa thuộc tính cùng lúc.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.bulk_ops"),
+        description: "Thêm nhiều mục vào chu kỳ hoặc mô-đun, chuyển chúng hoặc sửa thuộc tính cùng lúc.",
         cloud: {
           free: false,
-          one: "Limited props",
-          pro: "All props",
+          one: t("workspace_settings.settings.billing_and_plans.comparison.values.limited_props"),
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.all_props"),
           business: (
             <span className="flex flex-col items-end gap-1 lg:items-center">
               <ComingSoonBadge />
-              Chuyển và đổi loại mục công việc
+              {t("workspace_settings.settings.billing_and_plans.comparison.values.work_item_transfers_conversions")}
             </span>
           ),
           enterprise: (
             <span className="flex flex-col items-end gap-1 lg:items-center">
               <ComingSoonBadge />
-              Chuyển và đổi loại mục công việc
+              {t("workspace_settings.settings.billing_and_plans.comparison.values.work_item_transfers_conversions")}
             </span>
           ),
         },
       },
       {
-        title: "Theo dõi thời gian và nhật ký công việc",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.time_tracking_worklogs"),
         description: "Ghi thời gian cho từng mục công việc, xem báo cáo tổng hợp và lọc theo nhu cầu.",
         cloud: {
           free: false,
-          one: "Basic",
-          pro: "Historical timesheets",
-          business: "Historical timesheets\nand approvals",
-          enterprise: "Historical timesheets\nand approvals",
+          one: t("workspace_settings.settings.billing_and_plans.comparison.values.basic"),
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.historical_timesheets"),
+          business: t(
+            "workspace_settings.settings.billing_and_plans.comparison.values.historical_timesheets_approvals"
+          ),
+          enterprise: t(
+            "workspace_settings.settings.billing_and_plans.comparison.values.historical_timesheets_approvals"
+          ),
         },
       },
       {
-        title: "Chu kỳ đang hoạt động",
+        title: "Active Cycles",
         description: "Xem mọi chu kỳ đang chạy trong tất cả dự án hoặc trong một dự án.",
         cloud: {
           free: false,
@@ -201,7 +210,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Loại mục công việc",
+        title: t("work_item_types.label"),
         description: "Tạo loại mục công việc và thuộc tính riêng.",
         cloud: {
           free: false,
@@ -212,18 +221,22 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Thuộc tính tùy chỉnh",
+        title: t("common.custom_properties"),
         description: "Tạo thuộc tính riêng và áp dụng cho không gian làm việc hoặc dự án.",
         cloud: {
           free: false,
           one: false,
-          pro: "Project-level\ncustom properties",
-          business: "Workspace-level\nproperties and roll-ups",
-          enterprise: "Workspace-level\nproperties and roll-ups",
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.project_level_custom_properties"),
+          business: t(
+            "workspace_settings.settings.billing_and_plans.comparison.values.workspace_level_properties_rollups"
+          ),
+          enterprise: t(
+            "workspace_settings.settings.billing_and_plans.comparison.values.workspace_level_properties_rollups"
+          ),
         },
       },
       {
-        title: "Phụ thuộc trên biểu đồ Gantt",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.dependencies_in_gantt"),
         description: "Điều chỉnh trực quan mốc thời gian của các mục phụ thuộc trên biểu đồ Gantt.",
         cloud: {
           free: false,
@@ -234,7 +247,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Chuyển mục công việc",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.work_item_transfers"),
         description: "Chuyển mục công việc sang dự án hoặc chu kỳ khác.",
         cloud: {
           free: false,
@@ -245,7 +258,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Tự động chuyển mục chưa hoàn thành",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.auto_transfer_cycle_work_items"),
         description: "Chuyển mục chưa hoàn thành sang chu kỳ tiếp theo hoặc trạng thái mặc định của dự án.",
         cloud: {
           free: false,
@@ -256,8 +269,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Nhóm công việc lớn",
-        description: "Tổ chức công việc dài hạn trong các nhóm lớn gồm mục công việc, chu kỳ và nhóm công việc.",
+        title: t("common.epics"),
+        description: "Tổ chức công việc dài hạn trong các Epic gồm mục công việc, chu kỳ và mô-đun.",
         cloud: {
           free: false,
           one: false,
@@ -267,8 +280,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Sáng kiến",
-        description: "Tạo sáng kiến để tập hợp nhiều nhóm công việc lớn.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.initiatives"),
+        description: "Tạo sáng kiến để tập hợp nhiều Epic.",
         comingSoon: true,
         cloud: {
           free: false,
@@ -279,8 +292,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Mốc kiểm tra",
-        description: "Đặt mốc cho dự án, nhóm công việc lớn và sáng kiến để theo dõi tiến độ.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.checkpoints"),
+        description: "Đặt mốc cho dự án, Epic và sáng kiến để theo dõi tiến độ.",
         comingSoon: true,
         cloud: {
           free: false,
@@ -291,8 +304,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Tổng quan nhóm công việc",
-        description: "Xem chi tiết và biểu đồ tiến độ của từng nhóm công việc.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.module_overview"),
+        description: "Xem chi tiết và biểu đồ tiến độ của từng mô-đun.",
         cloud: {
           free: false,
           one: false,
@@ -302,14 +315,14 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Tự động giao việc trong nhóm",
-        description: "Chọn quy tắc giao việc trong nhóm: tuần tự, luân phiên hoặc theo năng lực.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.auto_assignment_in_modules"),
+        description: "Chọn quy tắc giao việc trong mô-đun: tuần tự, luân phiên hoặc theo năng lực.",
         cloud: {
           free: false,
           one: false,
-          pro: "Linear",
-          business: "Round-robin and Capacity",
-          enterprise: "Round-robin and Capacity",
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.linear"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.round_robin_capacity"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.round_robin_capacity"),
         },
       },
       // {
@@ -325,7 +338,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
       //   },
       // },
       {
-        title: "Dự án công khai, riêng tư và bí mật",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.project_visibility"),
         description:
           "Dự án công khai cho mọi người truy cập. Dự án riêng tư cần được duyệt để tham gia. Dự án bí mật không hiển thị với người ngoài.",
         cloud: {
@@ -337,7 +350,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Trạng thái dự án",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.state_of_projects"),
         description: "Xem dự án theo trạng thái để nhận biết dự án cần chú ý và dự án đúng tiến độ.",
         cloud: {
           free: false,
@@ -361,7 +374,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
       //   },
       // },
       {
-        title: "Mẫu mục công việc có sẵn",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.predefined_work_item_templates"),
         description: "Chọn mẫu mục công việc có sẵn với loại và thuộc tính phù hợp từng nhu cầu.",
         comingSoon: true,
         cloud: {
@@ -373,7 +386,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Chu kỳ nhóm",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.teamspace_cycles"),
         description: "Xem nhiều chu kỳ của nhiều dự án cùng lúc.",
         cloud: {
           free: false,
@@ -384,7 +397,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Mẫu dự án",
+        title: t("templates.settings.options.project.label"),
         description: "Lưu trạng thái, quy trình, tự động hóa và cài đặt dự án thành mẫu.",
         cloud: {
           free: false,
@@ -395,7 +408,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Kế hoạch gốc và sai lệch",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.baselines_and_deviations"),
         description: "Đặt kế hoạch gốc cho tiến độ dự án và theo dõi sai lệch.",
         cloud: {
           free: false,
@@ -406,7 +419,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Giao tiếp theo lịch",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.scheduled_comms"),
         description: "Lên lịch gửi báo cáo, thông báo và tin nhắn đến công cụ bên ngoài.",
         cloud: {
           free: false,
@@ -417,8 +430,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Người xử lý mục tiếp nhận",
-        description: "Tự động giao mục tiếp nhận đã duyệt cho thành viên mặc định.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.intake_assignees"),
+        description: "Tự động giao mục Intake đã duyệt cho thành viên mặc định.",
         cloud: {
           free: false,
           one: false,
@@ -428,7 +441,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "SLA tùy chỉnh",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.custom_slas"),
         description: "Đặt cam kết thời gian xử lý cho các mục công việc cần gấp.",
         cloud: {
           free: false,
@@ -439,8 +452,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Biểu mẫu tiếp nhận",
-        description: "Tiếp nhận mục công việc từ biểu mẫu web bên ngoài.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.intake_forms"),
+        description: "Nhận mục công việc vào Intake từ biểu mẫu web bên ngoài.",
         cloud: {
           free: false,
           one: false,
@@ -450,8 +463,8 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Email tiếp nhận",
-        description: "Dùng địa chỉ email để gửi mục công việc trực tiếp vào phần tiếp nhận của dự án.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.emails_for_intake"),
+        description: "Dùng địa chỉ email để gửi mục công việc trực tiếp vào Intake của dự án.",
         comingSoon: true,
         cloud: {
           free: false,
@@ -465,10 +478,10 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "visualization",
-    title: "Trực quan hóa",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.visualization"),
     features: [
       {
-        title: "Bố cục",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.layouts"),
         description: "Chọn bố cục danh sách, bảng, lịch, Gantt hoặc bảng tính cho mục công việc.",
         cloud: {
           free: true,
@@ -479,7 +492,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Chế độ xem",
+        title: t("common.views"),
         description: "Lưu cách sắp xếp, bộ lọc và hiển thị thành một chế độ xem.",
         cloud: {
           free: true,
@@ -490,7 +503,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Chế độ xem được chia sẻ",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.shared_views"),
         description: "Chọn thành viên để chia sẻ chế độ xem.",
         cloud: {
           free: false,
@@ -501,7 +514,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Xuất bản chế độ xem",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.publish_views"),
         description: "Đưa chế độ xem lên Internet để khách hàng tương tác.",
         cloud: {
           free: false,
@@ -512,7 +525,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Bảng điều khiển và tiện ích",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.dashboards_and_widgets"),
         description: "Tạo bảng điều khiển riêng với tiện ích và loại dữ liệu tùy chỉnh.",
         cloud: {
           free: false,
@@ -526,11 +539,11 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "analytics-reports",
-    title: "Phân tích và báo cáo",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.analytics_reports"),
     features: [
       {
-        title: "Biểu đồ tiến độ",
-        description: "Theo dõi tiến độ chu kỳ và nhóm công việc ngay trong Plane mà không cần mở bảng phân tích.",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.progress_charts"),
+        description: "Theo dõi tiến độ chu kỳ và mô-đun ngay trong Plane mà không cần mở bảng phân tích.",
         cloud: {
           free: false,
           one: false,
@@ -540,7 +553,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Báo cáo chu kỳ",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.cycle_reports"),
         description: "Xem báo cáo trong và sau chu kỳ; mở lại bất kỳ lúc nào qua liên kết cố định.",
         cloud: {
           free: false,
@@ -551,7 +564,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Thông tin chuyên sâu",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.insights"),
         description: "Phân tích quá khứ, theo yêu cầu và dự báo.",
         comingSoon: true,
         cloud: {
@@ -575,7 +588,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
       //   },
       // },
       {
-        title: "Phân tích trang nâng cao",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.advanced_pages_analytics"),
         description: "Xem ai đã đọc, chia sẻ và bình luận trên trang cùng các thông tin hữu ích khác.",
         comingSoon: true,
         cloud: {
@@ -587,7 +600,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Báo cáo tùy chỉnh",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.custom_reports"),
         description: "Tạo báo cáo theo mọi chiều dữ liệu và chỉ số của dự án hoặc không gian làm việc.",
         comingSoon: true,
         cloud: {
@@ -602,7 +615,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "navigation",
-    title: "Điều hướng",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.navigation"),
     features: [
       {
         title: "Power K",
@@ -662,51 +675,51 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "workspace-user-management",
-    title: "Quản lý không gian làm việc và người dùng",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.workspace_user_management"),
     features: [
       {
-        title: "Giới hạn thành viên",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.member_limit"),
         description: "Số người có thể dùng tính năng quản lý dự án và công việc",
-        selfHostedDescription: "Number of users that our standard infra supports\nIncrease infra to get more users",
+        selfHostedDescription: "Số người dùng mà hạ tầng tiêu chuẩn hỗ trợ\nMở rộng hạ tầng để có thêm người dùng",
         cloud: {
           free: "12",
           one: "",
-          pro: "Unlimited",
-          business: "Unlimited",
-          enterprise: "Unlimited",
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.unlimited"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.unlimited"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.unlimited"),
         },
         "self-hosted": {
           free: "~50",
           one: "~50",
           pro: "~200",
           business: "~200",
-          enterprise: "Unlimited",
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.unlimited"),
         },
       },
       {
-        title: "Vai trò",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.roles"),
         description: "Chọn một trong bốn vai trò có sẵn hoặc tạo vai trò riêng với phân quyền RBAC.",
         cloud: {
-          free: "Basic",
-          one: "Basic",
-          pro: "Pre-defined roles",
+          free: t("workspace_settings.settings.billing_and_plans.comparison.values.basic"),
+          one: t("workspace_settings.settings.billing_and_plans.comparison.values.basic"),
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.predefined_roles"),
           business: "RBAC",
           enterprise: "GAC",
         },
       },
       {
-        title: "Khách",
+        title: t("common.guests"),
         description: "Cho phép một số người xem toàn bộ dự án hoặc chỉ mục công việc của họ.",
         cloud: {
           free: false,
-          one: "5 per paid member",
-          pro: "5 per paid member",
-          business: "5 per paid member",
-          enterprise: "5 per paid member",
+          one: t("workspace_settings.settings.billing_and_plans.comparison.values.five_per_paid_member"),
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.five_per_paid_member"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.five_per_paid_member"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.five_per_paid_member"),
         },
       },
       {
-        title: "Phê duyệt",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.approvals"),
         description: "Chỉ định quản trị viên phê duyệt không gian làm việc, dự án và loại mục công việc.",
         comingSoon: true,
         cloud: {
@@ -718,7 +731,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Giao diện quản trị",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.admin_interface"),
         description: "Xem tổng quan quản trị để quản lý cài đặt không gian làm việc và dự án.",
         cloud: {
           free: false,
@@ -729,7 +742,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Nhật ký hoạt động không gian làm việc",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.workspace_activity_logs"),
         description: "Xem và lọc nhật ký hoạt động của toàn bộ không gian làm việc.",
         cloud: {
           free: false,
@@ -740,7 +753,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Nhật ký kiểm toán qua API",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.api_audit_logs"),
         description: "Xem nhật ký kiểm toán toàn bộ không gian làm việc và dùng API cho hệ thống tuân thủ.",
         comingSoon: true,
         cloud: {
@@ -755,10 +768,10 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "automations-workflows",
-    title: "Tự động hóa và quy trình",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.automations_workflows"),
     features: [
       {
-        title: "Điều kiện kích hoạt và hành động",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.trigger_and_action"),
         description: "Chọn điều kiện kích hoạt và hành động cho mỗi luồng tự động hóa.",
         cloud: {
           free: false,
@@ -769,7 +782,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Tự động hóa có nhánh và vòng lặp",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.decisions_and_loops"),
         description: "Dùng hành động làm điều kiện kích hoạt tiếp theo trong luồng tự động hóa.",
         comingSoon: true,
         cloud: {
@@ -781,24 +794,24 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Số luồng tự động hóa",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.number_of_automations"),
         description: "Tổng số luồng tự động hóa trong không gian làm việc",
         cloud: {
           free: false,
           one: false,
           pro: "5,000",
           business: "10,000",
-          enterprise: "Unlimited",
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.unlimited"),
         },
       },
     ],
   },
   {
     id: "knowledge-management",
-    title: "Quản lý tri thức",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.knowledge_management"),
     features: [
       {
-        title: "Trang",
+        title: t("common.pages"),
         description: "Xây dựng kho tri thức dễ truy cập và chia sẻ cho nhóm.",
         cloud: {
           free: true,
@@ -809,7 +822,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Cộng tác thời gian thực",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.realtime_collab"),
         description: "Cùng thành viên trong dự án, nhóm hoặc không gian làm việc chỉnh sửa trang.",
         cloud: {
           free: false,
@@ -820,7 +833,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Nhúng mục công việc",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.work_item_embeds"),
         description: "Nhúng mục công việc từ dự án mà bạn là thành viên.",
         cloud: {
           free: false,
@@ -831,7 +844,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Liên kết tới mục công việc",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.link_to_work_items"),
         description: "Liên kết trang vào phần riêng trong chi tiết mục công việc.",
         cloud: {
           free: false,
@@ -842,7 +855,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Xuất bản",
+        title: t("publish"),
         description: "Xuất bản trang cho người ngoài xem và bình luận mà không cần đăng nhập.",
         cloud: {
           free: false,
@@ -864,18 +877,18 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Xuất dữ liệu",
+        title: t("workspace_settings.settings.exports.title"),
         description: "Xuất nội dung trang thành PDF hoặc tài liệu tương thích Word.",
         cloud: {
           free: false,
           one: false,
-          pro: "One download\nat a time",
-          business: "Queued downloads",
-          enterprise: "Queued downloads",
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.one_download_at_a_time"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.queued_downloads"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.queued_downloads"),
         },
       },
       {
-        title: "Mẫu",
+        title: t("common.templates"),
         description: "Dùng trang làm mẫu cho dự án, nhóm hoặc không gian làm việc.",
         cloud: {
           free: false,
@@ -886,18 +899,18 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Phiên bản",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.versions"),
         description: "Xem và khôi phục các phiên bản đã chỉnh sửa của trang.",
         cloud: {
           free: false,
           one: false,
-          pro: "2 days",
-          business: "3 months",
-          enterprise: "Unlimited",
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.two_days"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.three_months"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.unlimited"),
         },
       },
       {
-        title: "Cơ sở dữ liệu và công thức",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.databases_formulas"),
         description: "Thêm cơ sở dữ liệu và công thức vào trang cùng văn bản, hình ảnh và nội dung khác.",
         comingSoon: true,
         cloud: {
@@ -909,50 +922,52 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Trang lồng nhau",
+        title: t("wiki.upgrade_flow.tabs.nested_pages"),
         description: "Tổ chức các trang con trong trang cha để hiển thị thông tin theo từng lớp.",
         comingSoon: true,
         cloud: {
           free: false,
           one: false,
           pro: false,
-          business: "Word-compatible + other format downloads",
-          enterprise: "Word-compatible + other format downloads",
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.word_compatible_other_formats"),
+          enterprise: t(
+            "workspace_settings.settings.billing_and_plans.comparison.values.word_compatible_other_formats"
+          ),
         },
       },
     ],
   },
   {
     id: "importers",
-    title: "Công cụ nhập dữ liệu",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.importers"),
     features: [
       {
         title: "Jira",
         description: "Nhập mục công việc và thành viên từ Jira.",
         cloud: {
-          free: "Without custom props",
-          one: "Without custom props",
-          pro: "With custom props",
-          business: "With custom props",
-          enterprise: "With custom props",
+          free: t("workspace_settings.settings.billing_and_plans.comparison.values.without_custom_props"),
+          one: t("workspace_settings.settings.billing_and_plans.comparison.values.without_custom_props"),
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.with_custom_props"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.with_custom_props"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.with_custom_props"),
         },
       },
       {
         title: "GitHub",
         description: "Nhập mục công việc và thành viên từ GitHub.",
         cloud: {
-          free: "Without custom props",
-          one: "Without custom props",
-          pro: "With custom props",
-          business: "With custom props",
-          enterprise: "With custom props",
+          free: t("workspace_settings.settings.billing_and_plans.comparison.values.without_custom_props"),
+          one: t("workspace_settings.settings.billing_and_plans.comparison.values.without_custom_props"),
+          pro: t("workspace_settings.settings.billing_and_plans.comparison.values.with_custom_props"),
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.with_custom_props"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.with_custom_props"),
         },
       },
     ],
   },
   {
     id: "integrations",
-    title: "Tích hợp",
+    title: t("integrations.integrations"),
     comingSoon: true,
     features: [
       {
@@ -1014,36 +1029,36 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "storage",
-    title: "Lưu trữ",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.storage"),
     cloudOnly: true,
     features: [
       {
-        title: "Dung lượng",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.space"),
         description: "Tổng dung lượng lưu trữ cho mỗi không gian làm việc",
         cloud: {
           free: "5GB",
           one: false,
           pro: "1 TB",
           business: "5 TB",
-          enterprise: "Custom",
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.custom"),
         },
       },
       {
-        title: "Kích thước tệp tối đa",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.max_file_size"),
         description: "Giới hạn tải tệp lên không gian làm việc",
         cloud: {
           free: "5 MB",
           one: false,
           pro: "100 MB",
           business: "200 MB",
-          enterprise: "Custom",
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.custom"),
         },
       },
     ],
   },
   {
     id: "security",
-    title: "Bảo mật",
+    title: t("security"),
     features: [
       {
         title: "SAML",
@@ -1069,7 +1084,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Bảo mật tên miền",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.domain_security"),
         description: "Chọn các tên miền được phép đăng nhập vào Plane hoặc chỉ cho phép một tên miền.",
         cloud: {
           free: false,
@@ -1080,7 +1095,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Xác thực hai yếu tố và khóa truy cập",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.two_factor_and_passkeys"),
         description: "Bảo vệ không gian làm việc bằng xác thực hai yếu tố và khóa truy cập.",
         cloud: {
           free: false,
@@ -1091,7 +1106,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Chính sách mật khẩu",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.password_policy"),
         description: "Đặt chính sách mật khẩu phù hợp yêu cầu tuân thủ.",
         cloud: {
           free: false,
@@ -1117,11 +1132,11 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "self-hosted",
-    title: "Tự lưu trữ",
+    title: t("workspace_settings.settings.billing_and_plans.comparison.sections.self_hosted"),
     selfHostedOnly: true,
     features: [
       {
-        title: "Chế độ quản trị",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.god_mode"),
         description: "Quản lý máy chủ Plane tự lưu trữ qua giao diện quản trị.",
         cloud: {
           free: true,
@@ -1132,7 +1147,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Triển khai một bước",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.one_click_deployment"),
         description: "Cài đặt và triển khai Plane trên đám mây riêng bằng một lệnh.",
         cloud: {
           free: false,
@@ -1143,7 +1158,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Ứng dụng DigitalOcean Marketplace",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.digital_ocean_app"),
         description: "Cài ứng dụng Plane tương thích DigitalOcean từ Marketplace.",
         cloud: {
           free: false,
@@ -1154,7 +1169,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Ứng dụng Heroku",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.heroku_app"),
         description: "Cài ứng dụng Plane tương thích Heroku và triển khai dễ dàng.",
         cloud: {
           free: false,
@@ -1176,7 +1191,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Triển khai riêng",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.private_deployments"),
         description: "Sử dụng Plane Cloud trên đám mây riêng do Plane quản lý.",
         comingSoon: true,
         cloud: {
@@ -1191,10 +1206,10 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "support",
-    title: "Hỗ trợ",
+    title: t("support"),
     features: [
       {
-        title: "Kênh hỗ trợ",
+        title: t("workspace_settings.settings.billing_and_plans.comparison.features.channels"),
         description: "Truy cập các kênh hỗ trợ theo gói của bạn.",
         cloud: {
           free: (
@@ -1215,17 +1230,18 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
               <ChatOutline className="size-4 flex-shrink-0" />
             </div>
           ),
-          business: "Full-suite\nprofessional services",
-          enterprise: "Full-suite\nprofessional services",
+          business: t("workspace_settings.settings.billing_and_plans.comparison.values.full_suite_services"),
+          enterprise: t("workspace_settings.settings.billing_and_plans.comparison.values.full_suite_services"),
         },
       },
       {
         title: "SLA",
         description: (
           <>
-            Get business-friendly SLAs with higher plans. SLAs are by priority of work item and tiers{" "}
+            Nhận SLA phù hợp cho doanh nghiệp với các gói cao hơn. SLA được áp dụng theo mức ưu tiên của mục công việc
+            và cấp gói, có thể{" "}
             <a href="https://plane.so/talk-to-sales" target="_blank" rel="noopener noreferrer" className="underline">
-              can be requested
+              gửi yêu cầu
             </a>
             .
           </>
@@ -1242,7 +1258,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
 ];
 
-export const PLANE_PLANS: PlanePlans = {
+export const getPlanePlans = (t: TTranslate): PlanePlans => ({
   planDetails: {
     free: {
       id: EProductSubscriptionEnum.FREE,
@@ -1256,9 +1272,9 @@ export const PLANE_PLANS: PlanePlans = {
       name: "One",
       monthlyPrice: 799,
       yearlyPrice: 799,
-      monthlyPriceSecondaryDescription: "per workspace",
-      yearlyPriceSecondaryDescription: "per workspace",
-      buttonCTA: "Upgrade",
+      monthlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.per_workspace"),
+      yearlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.per_workspace"),
+      buttonCTA: t("common.upgrade"),
       isActive: false,
     },
     pro: {
@@ -1266,34 +1282,59 @@ export const PLANE_PLANS: PlanePlans = {
       name: "Pro",
       monthlyPrice: 8,
       yearlyPrice: 6,
-      monthlyPriceSecondaryDescription: "billed monthly",
-      yearlyPriceSecondaryDescription: "billed yearly",
-      buttonCTA: "Upgrade",
+      monthlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.billed_monthly"),
+      yearlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.billed_yearly"),
+      buttonCTA: t("common.upgrade"),
       isActive: true,
     },
     business: {
       id: EProductSubscriptionEnum.BUSINESS,
       name: "Business",
-      monthlyPriceSecondaryDescription: "billed monthly",
-      yearlyPriceSecondaryDescription: "billed yearly",
-      buttonCTA: "Talk to Sales",
+      monthlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.billed_monthly"),
+      yearlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.billed_yearly"),
+      buttonCTA: t("common.upgrade_cta.talk_to_sales"),
       isActive: false,
     },
     enterprise: {
       id: EProductSubscriptionEnum.ENTERPRISE,
       name: "Enterprise",
-      monthlyPriceSecondaryDescription: "billed monthly",
-      yearlyPriceSecondaryDescription: "billed yearly",
-      buttonCTA: "Talk to Sales",
+      monthlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.billed_monthly"),
+      yearlyPriceSecondaryDescription: t("workspace_settings.settings.billing_and_plans.comparison.billed_yearly"),
+      buttonCTA: t("common.upgrade_cta.talk_to_sales"),
       isActive: false,
     },
   },
   planHighlights: {
-    free: ["Upto 12 users", "Pages", "Unlimited projects", "Unlimited cycles and modules"],
-    one: ["Upto 50 users", "OIDC and SAML", "Active cycles", "Limited time tracking"],
-    pro: ["Unlimited users", "Custom work items + Properties", "Work item templates", "Full Time Tracking"],
-    business: ["RBAC", "Project Templates", "Baselines And Deviations", "Custom Reports"],
-    enterprise: ["Private + managed deployments", "GAC", "LDAP support", "Databases + Formulas"],
+    free: [
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.up_to_users", { count: 12 }),
+      t("common.pages"),
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.unlimited_projects"),
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.unlimited_cycles_modules"),
+    ],
+    one: [
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.up_to_users", { count: 50 }),
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.oidc_saml"),
+      "Active Cycles",
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.limited_time_tracking"),
+    ],
+    pro: [
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.unlimited_users"),
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.custom_work_items_properties"),
+      t("templates.settings.options.work_item.label"),
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.full_time_tracking"),
+    ],
+    business: [
+      "RBAC",
+      t("templates.settings.options.project.label"),
+      t("workspace_settings.settings.billing_and_plans.comparison.features.baselines_and_deviations"),
+      t("workspace_settings.settings.billing_and_plans.comparison.features.custom_reports"),
+    ],
+    enterprise: [
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.private_managed_deployments"),
+      "GAC",
+      t("workspace_settings.settings.billing_and_plans.comparison.highlights.ldap_support"),
+      t("workspace_settings.settings.billing_and_plans.comparison.features.databases_formulas"),
+    ],
   },
-  planComparison: PLANS_COMPARISON_LIST,
-};
+  planComparison: getPlansComparisonList(t),
+});

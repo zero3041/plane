@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // types
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { IProjectView } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 // ui
@@ -38,6 +39,7 @@ export const CreateUpdateProjectViewModal = observer(function CreateUpdateProjec
     issuesFilter: { mutateFilters },
   } = useIssues(EIssuesStoreType.PROJECT_VIEW);
   const { resetExpression } = useWorkItemFilters();
+  const { t } = useTranslation();
 
   const handleClose = () => {
     onClose();
@@ -50,14 +52,14 @@ export const CreateUpdateProjectViewModal = observer(function CreateUpdateProjec
       router.push(`/${workspaceSlug}/projects/${projectId}/views/${res.id}`);
       setToast({
         type: "success",
-        title: "Thành công!",
-        message: "Đã tạo chế độ xem.",
+        title: t("toast.success"),
+        message: t("view.create.success"),
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: "Không thể tạo chế độ xem. Vui lòng thử lại.",
+        title: t("toast.error"),
+        message: t("view.create.error"),
       });
     }
   };
@@ -71,8 +73,8 @@ export const CreateUpdateProjectViewModal = observer(function CreateUpdateProjec
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: "Không thể cập nhật chế độ xem. Vui lòng thử lại.",
+        title: t("toast.error"),
+        message: t("view.update.error"),
       });
     }
   };

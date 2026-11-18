@@ -52,7 +52,17 @@
       "5_days": "5 ngày",
       "1_week": "1 tuần",
       "2_weeks": "2 tuần",
-      "custom": "Tùy chỉnh"
+      "custom": "Tùy chỉnh",
+      "custom_modal": {
+        "date_required": "Vui lòng chọn ngày",
+        "time_required": "Vui lòng chọn thời gian",
+        "no_time_available": "Không có khung giờ khả dụng cho ngày này.",
+        "submitting": "Đang gửi...",
+        "title": "Tùy chỉnh thời gian tạm hoãn",
+        "pick_date": "Chọn ngày",
+        "pick_time": "Chọn giờ",
+        "select_time": "Chọn thời gian"
+      }
     }
   }
 }

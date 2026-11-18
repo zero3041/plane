@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 import { WarningTriangleOutline } from "@makeplane/propel/icons";
 // types
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 import type { IUserLite } from "@plane/types";
 // ui
 import {
@@ -35,6 +36,7 @@ type Props = {
 
 export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMemberRemove(props: Props) {
   const { data, onSubmit, isOpen, onClose } = props;
+  const { t } = useTranslation();
   // router
   const { projectId } = useParams();
   // states
@@ -77,7 +79,11 @@ export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMember
               </div>
               <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
                 <DialogHeading>
-                  <DialogTitle>{isCurrentUser ? "Leave project?" : `Remove ${data?.display_name}?`}</DialogTitle>
+                  <DialogTitle>
+                    {isCurrentUser
+                      ? t("project_members.leave_project_confirm_title")
+                      : t("project_members.remove_member_confirm_title", { name: data?.display_name ?? "" })}
+                  </DialogTitle>
                 </DialogHeading>
               </div>
             </div>
@@ -105,7 +111,13 @@ export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMember
             size="md"
             stretch="auto"
             label={
-              isCurrentUser ? (isDeleteLoading ? "Leaving..." : "Leave") : isDeleteLoading ? "Removing..." : "Remove"
+              isCurrentUser
+                ? isDeleteLoading
+                  ? `${t("leaving")}...`
+                  : t("leave")
+                : isDeleteLoading
+                  ? `${t("removing")}...`
+                  : t("remove")
             }
             onClick={handleDeletion}
             loading={isDeleteLoading}

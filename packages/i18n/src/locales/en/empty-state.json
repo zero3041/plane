@@ -104,6 +104,10 @@
       "title": "You haven't added work items to this epic yet.",
       "description": "Start by adding some work items to this epic and track them here.",
       "cta_secondary": "Add work items"
+    },
+    "view_work_items": {
+      "title": "Work items in this view will appear here",
+      "description": "Work items help you track each task, who owns it, and how far along it is."
     }
   },
   "workspace_empty_state": {

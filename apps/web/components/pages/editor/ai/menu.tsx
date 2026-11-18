@@ -15,12 +15,13 @@ import {
 // plane editor
 import type { EditorRefApi } from "@plane/editor";
 // plane ui
+import { useTranslation } from "@plane/i18n";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 // components
 import { cn } from "@plane/utils";
 import { RichTextEditor } from "@/components/editor/rich-text";
 // plane web constants
-import { AI_EDITOR_TASKS, LOADING_TEXTS } from "@plane/constants";
+import { AI_EDITOR_TASKS } from "@plane/constants";
 // plane web services
 import type { TTaskPayload } from "@/services/ai.service";
 import { AIService } from "@/services/ai.service";
@@ -38,31 +39,35 @@ type Props = {
 const MENU_ITEMS: {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   key: AI_EDITOR_TASKS;
-  label: string;
+  i18n_label: string;
 }[] = [
   {
     key: AI_EDITOR_TASKS.ASK_ANYTHING,
     icon: AiStar1Outline,
-    label: "Ask Pi",
+    i18n_label: "page_actions.ai_menu.ask_pi",
   },
 ];
+
+const LOADING_TEXT_I18N_KEYS: { [key in AI_EDITOR_TASKS]: string } = {
+  [AI_EDITOR_TASKS.ASK_ANYTHING]: "page_actions.ai_menu.generating_response",
+};
 
 const TONES_LIST = [
   {
     key: "default",
-    label: "Default",
+    i18n_label: "common.default",
     casual_score: 5,
     formal_score: 5,
   },
   {
     key: "professional",
-    label: "💼 Professional",
+    i18n_label: "page_actions.ai_menu.tones.professional",
     casual_score: 0,
     formal_score: 10,
   },
   {
     key: "casual",
-    label: "😃 Casual",
+    i18n_label: "page_actions.ai_menu.tones.casual",
     casual_score: 10,
     formal_score: 0,
   },
@@ -70,6 +75,8 @@ const TONES_LIST = [
 
 export function EditorAIMenu(props: Props) {
   const { editorRef, isOpen, onClose, workspaceId, workspaceSlug } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [activeTask, setActiveTask] = useState<AI_EDITOR_TASKS | null>(null);
   const [response, setResponse] = useState<string | undefined>(undefined);
@@ -113,7 +120,7 @@ export function EditorAIMenu(props: Props) {
   };
   // handle re-generate response
   const handleToneChange = async (key: string) => {
-    const selectedTone = TONES_LIST.find((t) => t.key === key);
+    const selectedTone = TONES_LIST.find((tone) => tone.key === key);
     const selection = editorRef?.getSelectedText();
     if (!selectedTone || !selection || !activeTask) return;
     setResponse(undefined);
@@ -181,7 +188,7 @@ export function EditorAIMenu(props: Props) {
               >
                 <span className="flex flex-shrink-0 items-center gap-2 truncate">
                   <item.icon className="size-3 flex-shrink-0" />
-                  {item.label}
+                  {t(item.i18n_label)}
                 </span>
                 <ChevronRightOutline
                   className={cn("pointer-events-none size-3 flex-shrink-0 opacity-0 transition-opacity", {
@@ -269,7 +276,7 @@ export function EditorAIMenu(props: Props) {
                   </div>
                 ) : (
                   <p className="text-13 text-secondary">
-                    {activeTask ? LOADING_TEXTS[activeTask] : "Pi is writing"}...
+                    {activeTask ? t(LOADING_TEXT_I18N_KEYS[activeTask]) : t("page_actions.ai_menu.pi_is_writing")}...
                   </p>
                 )}
               </div>
@@ -290,7 +297,7 @@ export function EditorAIMenu(props: Props) {
                       handleToneChange(tone.key);
                     }}
                   >
-                    {tone.label}
+                    {t(tone.i18n_label)}
                   </button>
                 ))}
               </div>

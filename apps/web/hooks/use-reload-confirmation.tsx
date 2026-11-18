@@ -5,12 +5,15 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "@plane/i18n";
 
 //TODO: remove temp flag isActive later and use showAlert as the source of truth
 const useReloadConfirmations = (isActive = true, message?: string, defaultShowAlert = false, onLeave?: () => void) => {
   const [showAlert, setShowAlert] = useState(defaultShowAlert);
+  // translation
+  const { t } = useTranslation();
 
-  const alertMessage = message ?? "Are you sure you want to leave? Changes you made may not be saved.";
+  const alertMessage = message ?? t("common.leave_page_confirmation");
 
   const handleBeforeUnload = useCallback(
     (event: BeforeUnloadEvent) => {
@@ -44,7 +47,7 @@ const useReloadConfirmations = (isActive = true, message?: string, defaultShowAl
         event.stopPropagation();
       }
     },
-    [isActive, showAlert]
+    [isActive, showAlert, alertMessage]
   );
 
   useEffect(() => {

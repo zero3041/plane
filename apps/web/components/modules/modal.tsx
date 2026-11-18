@@ -64,15 +64,15 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
         handleClose();
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã tạo nhóm công việc.",
+          title: t("toast.success"),
+          message: t("project_module.toast.create.success"),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
           title: "Lỗi!",
-          message: err?.detail ?? err?.error ?? "Module could not be created. Please try again.",
+          message: err?.detail ?? err?.error ?? t("project_module.toast.create.error"),
         });
       });
   };
@@ -87,15 +87,15 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
 
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã cập nhật nhóm công việc.",
+          title: t("toast.success"),
+          message: t("project_module.toast.update.success"),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
           title: "Lỗi!",
-          message: err?.detail ?? err?.error ?? "Module could not be updated. Please try again.",
+          message: err?.detail ?? err?.error ?? t("project_module.toast.update.error"),
         });
       });
   };

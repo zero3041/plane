@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import { useParams } from "next/navigation";
 // PLane
 import { GANTT_TIMELINE_TYPE } from "@plane/types";
@@ -23,6 +24,7 @@ export const ModulesListGanttChartView = observer(function ModulesListGanttChart
   const { workspaceSlug, projectId } = useParams();
   // store
   const { currentProjectDetails } = useProject();
+  const { t } = useTranslation();
   const { getFilteredModuleIds, updateModuleDetails } = useModule();
   const { currentProjectDisplayFilters: displayFilters } = useModuleFilter();
 
@@ -58,8 +60,8 @@ export const ModulesListGanttChartView = observer(function ModulesListGanttChart
   return (
     <TimeLineTypeContext.Provider value={GANTT_TIMELINE_TYPE.MODULE}>
       <GanttChartRoot
-        title="Nhóm công việc"
-        loaderTitle="Modules"
+        title={t("common.modules")}
+        loaderTitle={t("common.modules")}
         blockIds={filteredModuleIds}
         sidebarToRender={(props) => <ModuleGanttSidebar {...props} />}
         blockUpdateHandler={(block, payload) => handleModuleUpdate(block, payload)}

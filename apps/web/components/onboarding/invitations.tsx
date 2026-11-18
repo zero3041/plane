@@ -6,7 +6,8 @@
 
 import { useState } from "react";
 // plane imports
-import { ROLE } from "@plane/constants";
+import { ROLE_DETAILS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // types
 import { Button } from "@makeplane/propel/components/button";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
@@ -36,6 +37,8 @@ export function Invitations(props: Props) {
   // states
   const [isJoiningWorkspaces, setIsJoiningWorkspaces] = useState(false);
   const [invitationsRespond, setInvitationsRespond] = useState<string[]>([]);
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { fetchWorkspaces } = useWorkspace();
   const { fetchCurrentUserSettings } = useUserSettings();
@@ -66,8 +69,8 @@ export function Invitations(props: Props) {
   return invitations && invitations.length > 0 ? (
     <div className="space-y-4">
       <div className="mx-auto space-y-1 py-4 text-center">
-        <h3 className="text-24 font-bold text-primary">Bạn đã được mời!</h3>
-        <p className="font-medium text-placeholder">Chấp nhận lời mời để cộng tác với nhóm của bạn.</p>
+        <h3 className="text-24 font-bold text-primary">{t("common.onboarding.invited_title")}</h3>
+        <p className="font-medium text-placeholder">{t("common.onboarding.invited_description")}</p>
       </div>
       <div>
         {invitations &&
@@ -90,10 +93,13 @@ export function Invitations(props: Props) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-13 font-medium">{truncateText(invitedWorkspace?.name, 30)}</div>
-                  <p className="text-11 text-secondary">{ROLE[invitation.role]}</p>
+                  <p className="text-11 text-secondary">{t(ROLE_DETAILS[invitation.role].i18n_title)}</p>
                 </div>
                 <span className="pointer-events-none flex-shrink-0">
-                  <Checkbox checked={isSelected} aria-label={invitedWorkspace?.name ?? "Select workspace invitation"} />
+                  <Checkbox
+                    checked={isSelected}
+                    aria-label={invitedWorkspace?.name ?? t("common.onboarding.select_workspace_invitation")}
+                  />
                 </span>
               </div>
             );
@@ -107,11 +113,11 @@ export function Invitations(props: Props) {
         onClick={submitInvitations}
         disabled={isJoiningWorkspaces || !invitationsRespond.length}
       >
-        {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : "Continue to workspace"}
+        {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : t("common.onboarding.continue_to_workspace")}
       </ButtonElement>
       <div className="mx-auto mt-4 flex items-center sm:w-96">
         <hr className="w-full border-strong" />
-        <p className="mx-3 flex-shrink-0 text-center text-13 text-placeholder">or</p>
+        <p className="mx-3 flex-shrink-0 text-center text-13 text-placeholder">{t("common.or")}</p>
         <hr className="w-full border-strong" />
       </div>
       <Button
@@ -121,10 +127,10 @@ export function Invitations(props: Props) {
         render={<button type="button" className="bg-surface-2 text-14" />}
         onClick={handleCurrentViewChange}
         disabled={isJoiningWorkspaces}
-        label="Tạo không gian làm việc của bạn"
+        label={t("workspace_creation.heading")}
       />
     </div>
   ) : (
-    <div>Không tìm thấy lời mời</div>
+    <div>{t("common.onboarding.no_invitations_found")}</div>
   );
 }

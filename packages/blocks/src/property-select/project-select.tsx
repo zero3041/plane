@@ -7,6 +7,7 @@
 import type { ReactNode } from "react";
 import { Logo } from "../emoji-icon-picker/logo";
 import { ChevronDownOutline, ProjectsOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 import type { TLogoProps, TPaginatedResponse } from "@plane/types";
 import { Select } from "../select/select";
@@ -105,6 +106,8 @@ function TriggerLogos({ selected }: { selected: ProjectOption[] }) {
  */
 export function ProjectSelect(props: ProjectSelectProps) {
   const { variant } = props;
+  // translation
+  const { t } = useTranslation();
   const splitVariant = splitSelectVariant(variant);
   const isSelect = splitVariant.variant === "select";
   const showCountOnMultiple = !isSelect;
@@ -119,7 +122,7 @@ export function ProjectSelect(props: ProjectSelectProps) {
       onChange,
       disabled = false,
       placeholder = "",
-      searchPlaceholder = "Search projects...",
+      searchPlaceholder = t("project.search_projects"),
       onClose,
       className,
       tooltip,
@@ -197,7 +200,7 @@ export function ProjectSelect(props: ProjectSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search projects...",
+    searchPlaceholder = t("project.search_projects"),
     onClose,
     className,
     tooltip,

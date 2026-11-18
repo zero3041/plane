@@ -38,7 +38,7 @@ type TLoader =
 export interface IProjectInboxStore {
   currentTab: TInboxIssueCurrentTab;
   loader: TLoader;
-  error: { message: string; status: "init-error" | "pagination-error" } | undefined;
+  error: { message: string; status: "init-error" | "pagination-error" } | undefined; // message holds an i18n key
   currentInboxProjectId: string;
   filtersMap: Record<string, Partial<TInboxIssueFilter>>; // projectId -> Partial<TInboxIssueFilter>
   sortingMap: Record<string, Partial<TInboxIssueSorting>>; // projectId -> Partial<TInboxIssueSorting>
@@ -364,7 +364,7 @@ export class ProjectInboxStore implements IProjectInboxStore {
       console.error("Error fetching the intake issues", error);
       this.loader = undefined;
       this.error = {
-        message: "Error fetching the intake work items please try again later.",
+        message: "inbox_issue.errors.fetch_failed",
         status: "init-error",
       };
       throw error;
@@ -404,7 +404,7 @@ export class ProjectInboxStore implements IProjectInboxStore {
     } catch (error) {
       console.error("Error fetching the intake issues", error);
       this.error = {
-        message: "Error fetching the paginated intake work items please try again later.",
+        message: "inbox_issue.errors.fetch_pagination_failed",
         status: "pagination-error",
       };
       throw error;

@@ -67,7 +67,7 @@ export function LabelSelect(props: LabelSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search labels...",
+    searchPlaceholder,
     onClose,
     createLabel,
     className,
@@ -107,7 +107,7 @@ export function LabelSelect(props: LabelSelectProps) {
       onChange={onChange}
       disabled={disabled}
       placeholder={placeholder}
-      searchPlaceholder={searchPlaceholder}
+      searchPlaceholder={searchPlaceholder ?? t("label.search_placeholder")}
       emptyMessage={emptyMessage}
       onClose={onClose}
       getOptionValue={(label) => label.id}

@@ -12,6 +12,7 @@ import { InfoOutline, TickOutline } from "@makeplane/propel/icons";
 // ui
 import { CircularProgress } from "@makeplane/propel/components/circular-progress";
 // components
+import { useTranslation } from "@plane/i18n";
 import { generateQueryParams } from "@plane/utils";
 import { ListItem } from "@/components/core/list";
 import { ModuleListItemAction, ModuleQuickActions } from "@/components/modules";
@@ -37,6 +38,7 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
   // store hooks
   const { getModuleById } = useModule();
   const { isMobile } = usePlatformOS();
+  const { t } = useTranslation();
 
   // derived values
   const moduleDetails = getModuleById(moduleId);
@@ -81,7 +83,7 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
               value={progress}
               size="md"
               variant={progress === 100 ? "success" : "brand"}
-              aria-label="Tiến độ nhóm công việc"
+              aria-label={t("project_module.module_progress")}
             />
           </div>
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

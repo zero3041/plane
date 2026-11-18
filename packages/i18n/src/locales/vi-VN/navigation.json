@@ -31,6 +31,16 @@
     "epics": "Epic",
     "upgrade_plan": "Nâng cấp gói",
     "plane_pro": "Plane Pro",
-    "business": "Doanh nghiệp"
+    "business": "Doanh nghiệp",
+    "app_rail": {
+      "icon_only": "Chỉ biểu tượng",
+      "icon_with_label": "Biểu tượng và tên",
+      "dock": "Ghim thanh ứng dụng",
+      "undock": "Bỏ ghim thanh ứng dụng"
+    },
+    "tab_navigation": {
+      "clear_default": "Bỏ mặc định",
+      "set_as_default": "Đặt làm mặc định"
+    }
   }
 }

@@ -61,14 +61,14 @@ export const ThemeSwitcher = observer(function ThemeSwitcher(props: {
 
         const updatePromise = updateUserTheme({ theme: themeOption.value });
         setPromiseToast(updatePromise, {
-          loading: "Updating theme...",
+          loading: `${t("updating_theme")}...`,
           success: {
-            title: "Đã cập nhật giao diện",
-            message: () => "Reloading to apply changes...",
+            title: t("power_k.preferences_actions.toast.theme.updated_title"),
+            message: () => t("themes.reloading_to_apply_changes"),
           },
           error: {
-            title: "Lỗi!",
-            message: () => "Failed to update theme. Please try again.",
+            title: t("toast.error"),
+            message: () => t("power_k.preferences_actions.toast.theme.error"),
           },
         });
         // Wait for the promise to resolve, then reload after showing toast

@@ -37,11 +37,25 @@
         "states": {
           "sending": "Đang gửi…"
         }
+      },
+      "general_form": {
+        "cover_image_process_error": "Không thể xử lý ảnh bìa",
+        "update_success": "Đã cập nhật hồ sơ thành công.",
+        "update_error": "Đã xảy ra lỗi khi cập nhật hồ sơ của bạn. Vui lòng thử lại.",
+        "first_name_required": "Vui lòng nhập tên",
+        "display_name_required": "Vui lòng nhập tên hiển thị."
       }
     },
     "preferences": {
       "heading": "Tùy chọn",
-      "description": "Tùy chỉnh trải nghiệm ứng dụng theo cách bạn làm việc"
+      "description": "Tùy chỉnh trải nghiệm ứng dụng theo cách bạn làm việc",
+      "select_language": "Chọn ngôn ngữ",
+      "first_day_of_week": "Ngày đầu tuần",
+      "first_day_of_week_description": "Thay đổi này sẽ áp dụng cho tất cả lịch trong ứng dụng.",
+      "language_updated": "Đã cập nhật ngôn ngữ",
+      "language_update_failed": "Không thể cập nhật ngôn ngữ",
+      "timezone_updated": "Đã cập nhật múi giờ",
+      "timezone_update_failed": "Không thể cập nhật múi giờ"
     },
     "notifications": {
       "heading": "Thông báo qua email",
@@ -65,7 +79,8 @@
       "title": "Kết nối",
       "heading": "Kết nối",
       "description": "Quản lý cài đặt kết nối không gian làm việc của bạn."
-    }
+    },
+    "deactivate_account_success": "Đã vô hiệu hóa tài khoản."
   },
   "profile": {
     "label": "Hồ sơ",
@@ -94,7 +109,9 @@
         "empty": "Chúng tôi không tìm thấy dữ liệu. Vui lòng kiểm tra đầu vào của bạn",
         "button": "Tải xuống hoạt động hôm nay",
         "button_loading": "Đang tải xuống"
-      }
+      },
+      "workload_not_started": "Chưa bắt đầu",
+      "workload_working_on": "Đang thực hiện"
     },
     "actions": {
       "profile": "Hồ sơ",
@@ -151,6 +168,22 @@
       "custom": {
         "label": "Chủ đề tùy chỉnh"
       }
+    },
+    "reloading_to_apply_changes": "Đang tải lại để áp dụng thay đổi...",
+    "import_config": {
+      "errors": {
+        "missing_required_fields": "Thiếu các trường bắt buộc: primary và background",
+        "invalid_brand_color": "Mã màu hex của màu thương hiệu không hợp lệ",
+        "invalid_neutral_color": "Mã màu hex của màu trung tính không hợp lệ",
+        "invalid_theme_mode": "Chế độ chủ đề không hợp lệ. Giá trị phải là boolean",
+        "import_failed": "Không thể nhập cấu hình chủ đề"
+      },
+      "button": "Nhập cấu hình",
+      "success": "Đã nhập cấu hình chủ đề"
+    },
+    "custom_theme": {
+      "neutral_color_is_required": "Vui lòng nhập màu trung tính",
+      "brand_color_is_required": "Vui lòng nhập màu thương hiệu"
     }
   }
 }

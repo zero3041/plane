@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // components
 import { DataTable } from "@/components/common/data-table";
 // hooks
@@ -31,6 +32,7 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
   const { memberDetails, projectId, workspaceSlug } = props;
   // router
   const router = useAppRouter();
+  const { t } = useTranslation();
   // store hooks
   const { leaveProject } = useUserPermissions();
   const { data: currentUser } = useUser();
@@ -55,8 +57,8 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
         .catch((err) => {
           setToast({
             type: "error",
-            title: "You can’t leave this project yet.",
-            message: err?.error || "Something went wrong. Please try again.",
+            title: t("project_members.cannot_leave_project_yet"),
+            message: err?.error || t("something_went_wrong_please_try_again"),
           });
         });
     } else
@@ -64,7 +66,7 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
         setToast({
           type: "error",
           title: "Bạn chưa thể xóa thành viên này khỏi dự án.",
-          message: err?.error || "Something went wrong. Please try again.",
+          message: err?.error || t("something_went_wrong_please_try_again"),
         })
       );
   };

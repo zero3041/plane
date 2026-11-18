@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 // plane imports
-import { ROLE, EUserPermissions } from "@plane/constants";
+import { ROLE, ROLE_DETAILS, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { AddOutline, ChevronDownOutline, CloseOutline } from "@makeplane/propel/icons";
@@ -158,10 +158,15 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     );
   };
 
+  const getRoleLabel = (role: number): string | undefined => {
+    const roleDetails = ROLE_DETAILS[role as keyof typeof ROLE_DETAILS];
+    return roleDetails ? t(roleDetails.i18n_title) : ROLE[role as keyof typeof ROLE];
+  };
+
   const getRoleOptions = (memberId: string): TRoleOption[] =>
     Object.entries(checkCurrentOptionWorkspaceRole(memberId))
       .filter(([key]) => parseInt(key) <= (currentProjectRole ?? EUserPermissions.GUEST))
-      .map(([key, label]) => ({ key: parseInt(key) as EUserPermissions, label }));
+      .map(([key, label]) => ({ key: parseInt(key) as EUserPermissions, label: getRoleLabel(parseInt(key)) ?? label }));
 
   const handleMemberChange = (index: number, memberId: string, onChange: (val: string) => void) => {
     onChange(memberId);
@@ -196,7 +201,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                       <Controller
                         control={control}
                         name={`members.${index}.member_id`}
-                        rules={{ required: "Please select a member" }}
+                        rules={{ required: t("project_members.select_member_required") }}
                         render={({ field: { value, onChange } }) => (
                           <MemberSelect
                             value={value || null}
@@ -219,7 +224,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                         <Controller
                           name={`members.${index}.role`}
                           control={control}
-                          rules={{ required: "Select Role" }}
+                          rules={{ required: t("project_members.select_role") }}
                           render={({ field: { value, onChange } }) => {
                             const roleOptions = getRoleOptions(watch(`members.${index}.member_id`));
                             return (
@@ -237,10 +242,10 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                                   <Select.Trigger<TRoleOption>
                                     variant="pill-md"
                                     appendIcon={<ChevronDownOutline />}
-                                    tooltip={{ emptyContent: "Select role" }}
+                                    tooltip={{ emptyContent: t("project_members.select_role") }}
                                   >
                                     <span className="min-w-0 grow truncate text-left capitalize">
-                                      {value ? ROLE[value] : "Select role"}
+                                      {value ? getRoleLabel(value) : t("project_members.select_role")}
                                     </span>
                                   </Select.Trigger>
                                 </Select>

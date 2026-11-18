@@ -29,6 +29,7 @@ import {
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { EIconSize, ISSUE_PRIORITIES, STATE_GROUPS } from "@plane/constants";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
+import type { TTranslationStore } from "@plane/i18n";
 import type { ISvgIcons } from "@plane/blocks/icons";
 import { CycleGroupIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
 import type {
@@ -111,6 +112,31 @@ type TGetGroupByColumns = {
   isWorkspaceLevel: boolean;
   isEpic?: boolean;
   projectId?: string;
+  /** Optional translator; when provided, built-in group names (None, state groups, priorities) are localized. */
+  t?: TTranslationStore["t"];
+};
+
+/**
+ * Localizes the built-in (non user-defined) group names and messages of a group by column.
+ * User-defined names (states, labels, cycles, modules, members, projects) are left untouched.
+ */
+const localizeGroupByColumn = (
+  column: IGroupByColumn,
+  groupBy: GroupByColumnTypes,
+  t: TTranslationStore["t"]
+): IGroupByColumn => {
+  if (column.id === "None") return { ...column, name: t("common.none") };
+  if (groupBy === "state_detail.group") {
+    const stateGroup = STATE_GROUPS[column.id as keyof typeof STATE_GROUPS];
+    return stateGroup ? { ...column, name: t(stateGroup.i18n_label) } : column;
+  }
+  if (groupBy === "priority") {
+    return { ...column, name: column.id === "none" ? t("common.none") : t(`issue.priority.${column.id}`) };
+  }
+  if (groupBy === "cycle" && column.dropErrorMessage) {
+    return { ...column, dropErrorMessage: t("issue.cannot_move_to_completed_cycles") };
+  }
+  return column;
 };
 
 // NOTE: Type of groupBy is different compared to what's being passed from the components.
@@ -122,13 +148,16 @@ export const getGroupByColumns = ({
   isWorkspaceLevel,
   isEpic = false,
   projectId,
+  t,
 }: TGetGroupByColumns): IGroupByColumn[] | undefined => {
   // If no groupBy is specified and includeNone is true, return "All Issues" group
   if (!groupBy && includeNone) {
     return [
       {
         id: "All Issues",
-        name: `All ${isEpic ? "Epics" : "work items"}`,
+        name: t
+          ? t(isEpic ? "epic.all_epics" : "default_global_view.all_issues")
+          : `All ${isEpic ? "Epics" : "work items"}`,
         payload: {},
         icon: undefined,
       },
@@ -155,8 +184,11 @@ export const getGroupByColumns = ({
     team_project: getTeamProjectColumns,
   };
 
-  // Get and return the columns for the specified group by option
-  return groupByColumnMap[groupBy]?.({ isWorkspaceLevel, projectId });
+  // Get the columns for the specified group by option
+  const columns = groupByColumnMap[groupBy]?.({ isWorkspaceLevel, projectId });
+  if (!columns || !t) return columns;
+  // Localize built-in group names when a translator is provided
+  return columns.map((column) => localizeGroupByColumn(column, groupBy, t));
 };
 
 const getProjectColumns = (): IGroupByColumn[] | undefined => {

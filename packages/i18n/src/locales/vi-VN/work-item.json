@@ -81,6 +81,14 @@
         "calendar": "Bố cục lịch",
         "spreadsheet": "Bố cục bảng tính",
         "gantt": "Bố cục dòng thời gian"
+      },
+      "drag": {
+        "not_allowed": "Bạn không có quyền di chuyển mục công việc này",
+        "disabled_for_grouping": "Không thể kéo thả với cách nhóm hiện tại"
+      },
+      "link_copied": {
+        "work_items": "Đã sao chép liên kết danh sách mục công việc vào bảng tạm.",
+        "epics": "Đã sao chép liên kết danh sách Epic vào bảng tạm."
       }
     },
     "states": {
@@ -148,6 +156,9 @@
             }
           }
         }
+      },
+      "duplicate_asset": {
+        "error": "Không thể sao chép tệp đính kèm. Vui lòng thử lại sau."
       }
     },
     "empty_state": {
@@ -195,7 +206,8 @@
       "finish_before": "Kết thúc Trước",
       "finish_after": "Kết thúc Sau",
       "implements": "Thực hiện",
-      "implemented_by": "Được thực hiện bởi"
+      "implemented_by": "Được thực hiện bởi",
+      "add_related_work_items": "Thêm mục công việc liên quan"
     },
     "copy_link": "Sao chép liên kết mục công việc",
     "delete": {
@@ -213,7 +225,10 @@
       "empty": "Chưa chọn mục công việc",
       "add_selected": "Thêm mục công việc đã chọn",
       "select_all": "Chọn tất cả",
-      "deselect_all": "Bỏ chọn tất cả"
+      "deselect_all": "Bỏ chọn tất cả",
+      "delete_selected": "Xóa các mục công việc đã chọn",
+      "search_results_for": "Kết quả tìm kiếm cho",
+      "in_project": "trong dự án:"
     },
     "open_in_full_screen": "Mở mục công việc trong chế độ toàn màn hình",
     "duplicate": {
@@ -268,6 +283,83 @@
       "click_to_downvote": "Nhấp để bỏ phiếu chống",
       "click_to_view_upvotes": "Nhấp để xem phiếu thuận",
       "click_to_view_downvotes": "Nhấp để xem phiếu chống"
+    },
+    "discard_draft_modal": {
+      "title": "Lưu bản nháp này?",
+      "description": "Bạn có thể lưu mục công việc này vào bản nháp để tiếp tục sau."
+    },
+    "attachment": {
+      "invalid_file_type_or_size": "Loại tệp hoặc kích thước tệp không hợp lệ (tối đa {size} MB)",
+      "click_or_drag_file": "Nhấp hoặc kéo tệp vào đây"
+    },
+    "project_count_tooltip": "Có {count, plural, other {# mục công việc}} trong dự án này",
+    "activity_work_item_deleted": "Mục công việc này đã bị xóa",
+    "cannot_move_to_completed_cycles": "Không thể chuyển mục công việc vào chu kỳ đã hoàn thành",
+    "select_labels_placeholder": "Chọn nhãn",
+    "profile_activity": {
+      "deleted_tooltip": "Mục công việc này đã bị xóa",
+      "a_work_item": "một mục công việc",
+      "this_work_item": "mục công việc này",
+      "to": "vào",
+      "from": "khỏi",
+      "of": "của",
+      "for": "cho",
+      "declined_work_item": "đã từ chối mục công việc",
+      "declined_this_work_item": "đã từ chối mục công việc này từ Intake.",
+      "snoozed_work_item": "đã tạm hoãn mục công việc",
+      "snoozed_this_work_item": "đã tạm hoãn mục công việc này.",
+      "accepted_work_item": "đã chấp nhận mục công việc",
+      "accepted_this_work_item": "đã chấp nhận mục công việc này từ Intake.",
+      "declined_this_work_item_as_duplicate": "đã từ chối mục công việc này từ Intake bằng cách đánh dấu là mục công việc trùng lặp.",
+      "updated_intake_status": "đã cập nhật trạng thái mục công việc trong Intake.",
+      "from_intake_by_marking_duplicate": "từ Intake bằng cách đánh dấu là mục công việc trùng lặp.",
+      "added_new_assignee": "đã thêm người phụ trách mới",
+      "removed_assignee": "đã gỡ người phụ trách",
+      "restored": "đã khôi phục",
+      "archived": "đã lưu trữ",
+      "uploaded_attachment": "đã tải lên tệp đính kèm mới",
+      "removed_attachment": "đã xóa một tệp đính kèm",
+      "updated_description": "đã cập nhật mô tả",
+      "removed_estimate_point": "đã xóa điểm ước tính",
+      "set_estimate_point": "đã đặt điểm ước tính thành {value}",
+      "created": "đã tạo",
+      "converted": "đã chuyển",
+      "to_an_epic": "thành Epic",
+      "to_a_work_item": "thành mục công việc",
+      "deleted": "đã xóa",
+      "added_new_label": "đã thêm nhãn mới",
+      "removed_label": "đã gỡ nhãn",
+      "added_this": "đã thêm",
+      "updated_the": "đã cập nhật",
+      "removed_this": "đã xóa",
+      "link": "liên kết",
+      "added": "đã thêm",
+      "removed": "đã gỡ",
+      "to_the_cycle": "vào chu kỳ",
+      "set_cycle_to": "đã đặt chu kỳ thành",
+      "from_the_cycle": "khỏi chu kỳ",
+      "to_the_module": "vào mô-đun",
+      "set_module_to": "đã đặt mô-đun thành",
+      "from_the_module": "khỏi mô-đun",
+      "set_title_to": "đã đặt tiêu đề thành",
+      "removed_parent": "đã gỡ mục cha",
+      "set_parent_to": "đã đặt mục cha thành",
+      "set_priority_to": "đã đặt mức ưu tiên thành",
+      "marked_that": "đã đánh dấu",
+      "relates_to": "liên quan đến",
+      "removed_relation_from": "đã gỡ quan hệ với",
+      "marked": "đã đánh dấu",
+      "is_blocking_work_item": "đang chặn mục công việc",
+      "removed_blocking_work_item": "đã gỡ mục công việc đang chặn",
+      "is_being_blocked_by": "đang bị chặn bởi",
+      "being_blocked_by_work_item": "khỏi trạng thái bị chặn bởi mục công việc",
+      "as_duplicate_of": "là bản trùng lặp của",
+      "as_a_duplicate_of": "khỏi danh sách trùng lặp của",
+      "set_state_to": "đã đặt trạng thái thành",
+      "removed_start_date": "đã xóa ngày bắt đầu",
+      "set_start_date_to": "đã đặt ngày bắt đầu thành",
+      "removed_due_date": "đã xóa ngày hết hạn",
+      "set_due_date_to": "đã đặt ngày hết hạn thành"
     }
   },
   "sub_work_item": {
@@ -332,7 +424,8 @@
     "upgrade_banner": {
       "message": "Thay đổi trạng thái, mức ưu tiên và nhiều thứ khác cho nhiều mục công việc cùng lúc. Tiết kiệm trung bình ba phút cho mỗi thao tác.",
       "cta": "Nâng cấp lên One"
-    }
+    },
+    "leave_selection_confirmation": "Bạn có chắc chắn muốn rời đi không? Các lựa chọn thao tác hàng loạt hiện tại của bạn sẽ bị mất."
   },
   "recurring_work_items": {
     "settings": {
@@ -427,6 +520,7 @@
     "title": {
       "label": "Tiêu đề sử thi",
       "required": "Tiêu đề sử thi là bắt buộc"
-    }
+    },
+    "all_epics": "Tất cả Epic"
   }
 }

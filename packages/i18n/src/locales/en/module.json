@@ -2,6 +2,10 @@
   "module": {
     "label": "{count, plural, one {Module} other {Modules}}",
     "no_module": "No module",
-    "select": "Add modules"
+    "select": "Add modules",
+    "work_items_count_tooltip": "There are {count} {count, plural, one {work item} other {work items}} in this module",
+    "view_other_modules": "View other modules",
+    "search_placeholder": "Search modules...",
+    "selected_count": "{count} {count, plural, one {module} other {modules}}"
   }
 }

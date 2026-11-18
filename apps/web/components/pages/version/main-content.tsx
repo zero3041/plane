@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 import { ShowOutline, WarningTriangleOutline } from "@makeplane/propel/icons";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import type { TPageVersion } from "@plane/types";
@@ -43,6 +44,8 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
   // states
   const [isRestoring, setIsRestoring] = useState(false);
   const [isRetrying, setIsRetrying] = useState(false);
+  // plane hooks
+  const { t } = useTranslation();
 
   const {
     data: versionDetails,
@@ -110,7 +113,7 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
               <h6 className="text-14 font-medium">
                 {versionDetails
                   ? `${renderFormattedDate(versionDetails.last_saved_at)} ${renderFormattedTime(versionDetails.last_saved_at)}`
-                  : "Loading version details"}
+                  : t("description_versions.loading_version_details")}
               </h6>
               <span className="flex flex-shrink-0 items-center gap-1 rounded-sm bg-accent-primary/20 px-1.5 py-1 text-11 font-medium text-accent-primary">
                 <ShowOutline className="size-3 flex-shrink-0" />
@@ -122,7 +125,7 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
                 variant="primary"
                 size="sm"
                 stretch="auto"
-                label={isRestoring ? "Restoring" : "Restore"}
+                label={isRestoring ? t("common.restoring") : t("common.actions.restore")}
                 onClick={() => void handleRestoreVersion()}
                 loading={isRestoring}
               />

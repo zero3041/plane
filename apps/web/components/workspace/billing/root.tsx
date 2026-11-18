@@ -52,13 +52,13 @@ export const BillingRoot = observer(function BillingRoot() {
         />
         <div className="mt-6">
           <SettingsBoxedControlItem
-            title="Cộng đồng"
-            description="Không giới hạn dự án, mục công việc, chu kỳ, nhóm công việc, trang và dung lượng lưu trữ"
+            title={t("workspace_settings.settings.billing_and_plans.community.title")}
+            description={t("workspace_settings.settings.billing_and_plans.community.description")}
           />
         </div>
       </div>
       <div className="mt-10 flex flex-col gap-y-3">
-        <h4 className="text-h6-semibold">Tất cả gói</h4>
+        <h4 className="text-h6-semibold">{t("workspace_settings.settings.billing_and_plans.all_plans")}</h4>
         <PlansComparison
           isCompareAllFeaturesSectionOpen={isCompareAllFeaturesSectionOpen}
           getBillingFrequency={getBillingFrequency}

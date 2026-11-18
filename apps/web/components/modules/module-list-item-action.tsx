@@ -71,14 +71,14 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     );
 
     setPromiseToast(addToFavoritePromise, {
-      loading: "Adding module to favorites...",
+      loading: t("project_module.action.favorite.loading"),
       success: {
-        title: "Thành công!",
-        message: () => "Module added to favorites.",
+        title: t("toast.success"),
+        message: () => t("project_module.action.favorite.success"),
       },
       error: {
-        title: "Lỗi!",
-        message: () => "Couldn't add the module to favorites. Please try again.",
+        title: t("toast.error"),
+        message: () => t("project_module.action.favorite.failed"),
       },
     });
   };
@@ -95,14 +95,14 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     );
 
     setPromiseToast(removeFromFavoritePromise, {
-      loading: "Removing module from favorites...",
+      loading: t("project_module.action.unfavorite.loading"),
       success: {
-        title: "Thành công!",
-        message: () => "Module removed from favorites.",
+        title: t("toast.success"),
+        message: () => t("project_module.action.unfavorite.success"),
       },
       error: {
-        title: "Lỗi!",
-        message: () => "Couldn't remove the module from favorites. Please try again.",
+        title: t("toast.error"),
+        message: () => t("project_module.action.unfavorite.failed"),
       },
     });
   };
@@ -114,15 +114,15 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
       .then(() => {
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã cập nhật nhóm công việc.",
+          title: t("toast.success"),
+          message: t("project_module.toast.update.success"),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Lỗi!",
-          message: err?.detail ?? "Module could not be updated. Please try again.",
+          title: t("toast.error"),
+          message: err?.detail ?? t("project_module.toast.update.error"),
         });
       });
   };
@@ -166,7 +166,7 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
           <ButtonAvatars showTooltip={false} userIds={moduleLeadDetails?.id} />
         </span>
       ) : (
-        <Tooltip label="Chưa có người phụ trách">
+        <Tooltip label={t("project_module.no_lead")}>
           <UserAltOutline className="h-4 w-4 text-tertiary" />
         </Tooltip>
       )}

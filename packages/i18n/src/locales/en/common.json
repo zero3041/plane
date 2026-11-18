@@ -561,7 +561,8 @@
       },
       "required": "This field is required",
       "entity_required": "{entity} is required",
-      "restricted_entity": "{entity} is restricted"
+      "restricted_entity": "{entity} is restricted",
+      "failed_to_perform_action": "Failed to perform this action"
     },
     "update_link": "Update link",
     "attach": "Attach",
@@ -625,7 +626,9 @@
       "disable": "Disable",
       "copy_markdown": "Copy markdown",
       "reply": "Reply",
-      "add_reaction": "Add reaction"
+      "add_reaction": "Add reaction",
+      "remove_from_cycle": "Remove from cycle",
+      "remove_from_module": "Remove from module"
     },
     "name": "Name",
     "discard": "Discard",
@@ -723,7 +726,255 @@
     "developer": "Developer",
     "work_structure": "Work structure",
     "execution": "Execution",
-    "administration": "Administration"
+    "administration": "Administration",
+    "archived_work_items_count_tooltip": "There are {count} archived {count, plural, one {work item} other {work items}} in this project",
+    "page_access_denied": {
+      "description": "The page you are trying to access doesn't exist or you don't have permission to view it.",
+      "view_other_pages": "View other pages"
+    },
+    "submitting": "Submitting...",
+    "image_upload": {
+      "upload_failed": "The image could not be uploaded",
+      "select_image": "Select image",
+      "select_image_with_description": "Select image: {description}",
+      "select_cover_image": "Select cover image {index}",
+      "cover_image_alt": "Cover image {index}",
+      "drop_here": "Drop image here to upload",
+      "drag_and_drop": "Drag & drop image here",
+      "size_exceeded": "The image size cannot exceed 5 MB.",
+      "invalid_format": "Please upload a file in a valid format.",
+      "cover_image_process_failed": "Failed to process cover image",
+      "cover_image_upload_failed": "Failed to upload cover image"
+    },
+    "ai_assistant": {
+      "rate_limit_reached": "You have reached the maximum number of requests of 50 requests per month per user.",
+      "generating_response": "Generating response...",
+      "generate_response": "Generate response",
+      "generate_again": "Generate again",
+      "no_response": "No response could be generated. This may be due to insufficient content or task information. Please try again.",
+      "task_placeholder_with_content": "Tell AI what action to perform on this content...",
+      "task_placeholder": "Ask AI anything...",
+      "feeling_lucky": "I'm feeling lucky"
+    },
+    "product_updates": {
+      "go_to_changelog": "Go to changelog",
+      "fallback_description": "We couldn't load the updates. Check the changelog for the latest information."
+    },
+    "save_as": "Save as",
+    "favorite": "Favorite",
+    "updating_link": "Updating link",
+    "adding_link": "Adding link",
+    "onboarding": {
+      "select_workspace_invitation": "Select workspace invitation",
+      "continue_to_workspace": "Continue to workspace",
+      "invalid_email_hint": "That doesn't look like an email address.",
+      "first_name_required": "First name is required",
+      "last_name_required": "Last name is required",
+      "select_at_least_one_option": "Please select at least one option",
+      "passwords_match": "Passwords match",
+      "organization_size_just_myself": "Just myself",
+      "user_roles": {
+        "individual_contributor": "Individual contributor",
+        "senior_leader": "Senior Leader",
+        "manager": "Manager",
+        "executive": "Executive",
+        "freelancer": "Freelancer",
+        "student": "Student"
+      },
+      "user_domains": {
+        "engineering": "Engineering",
+        "product": "Product",
+        "marketing": "Marketing",
+        "sales": "Sales",
+        "operations": "Operations",
+        "legal": "Legal",
+        "finance": "Finance",
+        "human_resources": "Human Resources"
+      },
+      "roles": {
+        "product_manager": "Product Manager",
+        "engineering_manager": "Engineering Manager",
+        "designer": "Designer",
+        "developer": "Developer",
+        "founder_executive": "Founder/Executive",
+        "operations_manager": "Operations Manager",
+        "others": "Others"
+      },
+      "use_cases": {
+        "plan_and_track_roadmaps": "Plan and track product roadmaps",
+        "manage_engineering_sprints": "Manage engineering sprints",
+        "coordinate_cross_functional_projects": "Coordinate cross-functional projects",
+        "replace_current_tool": "Replace our current tool",
+        "just_exploring": "Just exploring"
+      },
+      "change_image": "Change image",
+      "upload_image": "Upload image",
+      "add_another": "Add another",
+      "invited_title": "You are invited!",
+      "invited_description": "Accept the invites to collaborate with your team.",
+      "invite_teammates_title": "Invite your teammates",
+      "invite_teammates_description": "Work in Plane happens best with your team. Invite them now to use Plane to its potential.",
+      "no_invitations_found": "No invitations found"
+    },
+    "restoring": "Restoring",
+    "project_card": {
+      "created_on": "Created on {date}",
+      "members_count": "Members: {count}",
+      "no_members": "No members"
+    },
+    "days_of_week": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    },
+    "rich_filters": {
+      "all_filters_applied": "All filters applied",
+      "invalid_condition_tooltip": "This filter condition is no longer valid. The property may have been deleted or your access to it may have changed."
+    },
+    "subscriber": "Subscriber",
+    "calendar": {
+      "week_view": "Week view",
+      "layouts": {
+        "month": "Month layout",
+        "week": "Week layout"
+      },
+      "months": {
+        "january": "January",
+        "february": "February",
+        "march": "March",
+        "april": "April",
+        "may": "May",
+        "june": "June",
+        "july": "July",
+        "august": "August",
+        "september": "September",
+        "october": "October",
+        "november": "November",
+        "december": "December"
+      },
+      "months_short": {
+        "january": "Jan",
+        "february": "Feb",
+        "march": "Mar",
+        "april": "Apr",
+        "may": "May",
+        "june": "Jun",
+        "july": "Jul",
+        "august": "Aug",
+        "september": "Sep",
+        "october": "Oct",
+        "november": "Nov",
+        "december": "Dec"
+      },
+      "days": {
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      },
+      "days_short": {
+        "sunday": "Sun",
+        "monday": "Mon",
+        "tuesday": "Tue",
+        "wednesday": "Wed",
+        "thursday": "Thu",
+        "friday": "Fri",
+        "saturday": "Sat"
+      }
+    },
+    "generating": "Generating",
+    "gantt_update_block_dates_failed": "Something went wrong while updating block dates",
+    "select_module": "Select module",
+    "latest_feature": {
+      "pages_facelift": "Pages gets a facelift! Write anything and use Galileo to help you start.",
+      "image_alt": "Plane work items"
+    },
+    "learn_more": "Learn more",
+    "emoji_icon_picker": {
+      "emoji_tab": "Emoji",
+      "icon_tab": "Icon"
+    },
+    "project_activity": {
+      "verbs": {
+        "added": "added",
+        "removed": "removed",
+        "created": "created",
+        "updated": "updated",
+        "deleted": "deleted",
+        "enabled": "enabled",
+        "disabled": "disabled"
+      },
+      "feature_views": {
+        "module_view": "{action} module view",
+        "cycle_view": "{action} cycle view",
+        "issue_views_view": "{action} issue views view",
+        "page_view": "{action} page view",
+        "intake_view": "{action} intake view"
+      },
+      "set_priority_to": "set the priority to",
+      "none_value": "none",
+      "restored_project": "restored the project",
+      "archived_project": "archived the project",
+      "renamed_project_to": "renamed the project to",
+      "updated_description": "updated the project description",
+      "removed_description": "removed the project description",
+      "set_start_date_to": "set the start date to",
+      "removed_start_date": "removed the start date",
+      "set_target_date_to": "set the target date to",
+      "removed_target_date": "removed the target date",
+      "set_state_to": "set the state to",
+      "set_estimate_point_to": "set the estimate point to",
+      "removed_estimate_point": "removed the estimate point",
+      "added_to_cycle": "{verb} this project to the cycle",
+      "removed_from_cycle": "{verb} this project from the cycle",
+      "added_to_module": "{verb} this project to the module",
+      "removed_from_module": "{verb} this project from the module",
+      "unknown_cycle": "Unknown cycle",
+      "unknown_module": "Unknown module",
+      "label_action": "{verb} the label",
+      "untitled_label": "Untitled label",
+      "inbox_toggle": "{action} inbox",
+      "project_page_action": "{verb} the project page",
+      "untitled_page": "Untitled page",
+      "network_toggle": "{action} network access",
+      "updated_identifier_to": "updated project identifier to",
+      "changed_timezone_to": "changed project timezone to",
+      "default_value": "default",
+      "project_updates_toggle": "{action} project updates",
+      "epics_toggle": "{action} epics",
+      "custom_workflow_toggle": "{action} custom workflow",
+      "time_tracking_toggle": "{action} time tracking",
+      "work_item_types_toggle": "{action} work item types"
+    },
+    "search_states_placeholder": "Search states...",
+    "rename_folder": "Rename folder",
+    "instance_not_ready": {
+      "title": "Welcome to Plane",
+      "description": "Set up your instance and create your first workspace to start managing projects and work."
+    },
+    "date_filter": {
+      "after": "After:",
+      "before": "Before:"
+    },
+    "copy_link_failed": {
+      "title": "Copy failed",
+      "message": "Could not copy the link. Please try again."
+    },
+    "tab_preferences": {
+      "default_tab_updated": "Default tab updated successfully.",
+      "default_tab_update_failed": "Failed to update default tab. Please try again later.",
+      "hide_tab_failed": "Failed to hide tab. Please try again later."
+    },
+    "leave_page_confirmation": "Are you sure you want to leave? Changes you made may not be saved.",
+    "search_members": "Search members",
+    "suspended": "Suspended"
   },
   "chart": {
     "x_axis": "X-axis",
@@ -768,7 +1019,26 @@
     "only_one_file_allowed": "Only one file can be uploaded at a time.",
     "file_size_limit": "File must be of {size}MB or less in size.",
     "drag_and_drop": "Drag and drop anywhere to upload",
-    "delete": "Delete attachment"
+    "delete": "Delete attachment",
+    "toasts": {
+      "uploading": "Uploading attachment...",
+      "uploaded": {
+        "title": "Attachment uploaded",
+        "message": "The attachment has been successfully uploaded"
+      },
+      "not_uploaded": {
+        "title": "Attachment not uploaded",
+        "message": "The attachment could not be uploaded"
+      },
+      "removed": {
+        "title": "Attachment removed",
+        "message": "The attachment has been successfully removed"
+      },
+      "not_removed": {
+        "title": "Attachment not removed",
+        "message": "The attachment could not be removed"
+      }
+    }
   },
   "label": {
     "select": "Add labels",
@@ -777,15 +1047,31 @@
       "failed": "Label creation failed",
       "already_exists": "Label already exists",
       "type": "Type to add a new label"
-    }
+    },
+    "delete": {
+      "error": "Label could not be deleted. Please try again.",
+      "confirm_prefix": "Are you sure you want to delete ",
+      "confirm_suffix": "? This will remove the label from all the work item and from any views where the label is being filtered upon.",
+      "action": "Delete label"
+    },
+    "search_placeholder": "Search labels...",
+    "edit": "Edit label",
+    "remove_from_group": "Remove from group"
   },
   "view": {
     "label": "{count, plural, one {View} other {Views}}",
     "create": {
-      "label": "Create View"
+      "label": "Create View",
+      "success": "View created successfully.",
+      "error": "View could not be created. Please try again."
     },
     "update": {
-      "label": "Update View"
+      "label": "Update View",
+      "error": "View could not be updated. Please try again."
+    },
+    "view_other_views": "View other views",
+    "delete": {
+      "error": "View could not be deleted. Please try again."
     }
   },
   "role_details": {
@@ -823,11 +1109,15 @@
   "description_versions": {
     "last_edited_by": "Last edited by",
     "previously_edited_by": "Previously edited by",
-    "edited_by": "Edited by"
+    "edited_by": "Edited by",
+    "loading_version_details": "Loading version details"
   },
   "self_hosted_maintenance_message": {
     "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Plane didn't start up. This could be because one or more Plane services failed to start.",
-    "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Choose View Logs from setup.sh and Docker logs to be sure."
+    "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Choose View Logs from setup.sh and Docker logs to be sure.",
+    "contact_support": "Contact support",
+    "didnt_start_correctly": "Looks like Plane didn't start up correctly!",
+    "check_container_logs": "Some services might have failed to start. Please check your container logs to identify and resolve the issue. If you're stuck, reach out to our support team for more help."
   },
   "customize_navigation": "Customize navigation",
   "personal": "Personal",

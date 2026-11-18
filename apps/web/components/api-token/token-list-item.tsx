@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { CloseCircleOutline } from "@makeplane/propel/icons";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IApiToken } from "@plane/types";
 import { renderFormattedDate, calculateTimeAgo, renderFormattedTime } from "@plane/utils";
@@ -25,6 +26,7 @@ export function ApiTokenListItem(props: Props) {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   // hooks
   const { isMobile } = usePlatformOS();
+  const { t } = useTranslation();
 
   return (
     <>
@@ -45,7 +47,7 @@ export function ApiTokenListItem(props: Props) {
               token.is_active ? "bg-success-subtle text-success-primary" : "bg-layer-1 text-placeholder"
             } ml-2 flex h-4 max-h-fit items-center rounded-xs px-2 text-11 font-medium`}
           >
-            {token.is_active ? "Active" : "Expired"}
+            {token.is_active ? t("common.active") : t("workspace_settings.settings.api_tokens.expired")}
           </span>
         </div>
         <div className="mt-1 flex w-full flex-col justify-center">
@@ -55,9 +57,12 @@ export function ApiTokenListItem(props: Props) {
           <p className="mb-1 text-11 leading-6 text-placeholder">
             {token.is_active
               ? token.expired_at
-                ? `Expires ${renderFormattedDate(token.expired_at)} at ${renderFormattedTime(token.expired_at)}`
-                : "Never expires"
-              : `Expired ${calculateTimeAgo(token.expired_at)}`}
+                ? t("workspace_settings.settings.api_tokens.expires_on", {
+                    date: renderFormattedDate(token.expired_at),
+                    time: renderFormattedTime(token.expired_at),
+                  })
+                : t("workspace_settings.settings.api_tokens.never_expires")
+              : t("workspace_settings.settings.api_tokens.expired_ago", { time: calculateTimeAgo(token.expired_at) })}
           </p>
         </div>
       </div>

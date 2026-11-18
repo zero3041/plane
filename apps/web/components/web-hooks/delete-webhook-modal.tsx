@@ -9,6 +9,7 @@ import { useParams } from "next/navigation";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // hooks
 import { useWebhook } from "@/hooks/store/use-webhook";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -20,6 +21,8 @@ interface IDeleteWebhook {
 
 export function DeleteWebhookModal(props: IDeleteWebhook) {
   const { isOpen, onClose } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [isDeleting, setIsDeleting] = useState(false);
   // router
@@ -61,12 +64,7 @@ export function DeleteWebhookModal(props: IDeleteWebhook) {
       isSubmitting={isDeleting}
       isOpen={isOpen}
       title="Xóa webhook"
-      content={
-        <>
-          Are you sure you want to delete this webhook? Future events will not be delivered to this webhook. This action
-          cannot be undone.
-        </>
-      }
+      content={<>{t("workspace_settings.settings.webhooks.delete_modal.content")}</>}
     />
   );
 }

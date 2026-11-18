@@ -63,8 +63,8 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
     copyUrlToClipboard(moduleLink).then(() => {
       setToast({
         type: "success",
-        title: "Đã sao chép liên kết!",
-        message: "Đã sao chép liên kết nhóm công việc vào bộ nhớ tạm.",
+        title: t("common.link_copied"),
+        message: t("project_module.toast.copy.success"),
       });
     });
   const handleOpenInNewTab = () => window.open(`/${moduleLink}`, "_blank");
@@ -74,15 +74,15 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
       await restoreModule(workspaceSlug, projectId, moduleId);
       setToast({
         type: "success",
-        title: "Đã khôi phục",
-        message: "Bạn có thể tìm nhóm công việc này trong dự án.",
+        title: t("project_module.toast.restore.success.title"),
+        message: t("project_module.toast.restore.success.message"),
       });
       router.push(`/${workspaceSlug}/projects/${projectId}/archives/modules`);
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: "Không thể khôi phục nhóm công việc. Vui lòng thử lại.",
+        title: t("toast.error"),
+        message: t("project_module.toast.restore.error"),
       });
     }
   };

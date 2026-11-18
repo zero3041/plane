@@ -61,7 +61,7 @@ export const EstimateDisableSwitch = observer(function EstimateDisableSwitch(pro
         void disableEstimate();
       }}
       disabled={!isAdmin}
-      aria-label="Bật hoặc tắt ước tính"
+      aria-label={t("project_settings.estimates.toggle_aria_label")}
     />
   );
 });

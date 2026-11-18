@@ -15,7 +15,16 @@
     "select_state": "Chọn trạng thái",
     "set_state": "Cập nhật trạng thái",
     "choose_project": "Chọn dự án...",
-    "skip_backward_state_movement": "Ngăn các vấn đề chuyển về trạng thái trước đó do cập nhật PR"
+    "skip_backward_state_movement": "Ngăn các vấn đề chuyển về trạng thái trước đó do cập nhật PR",
+    "legacy_card": {
+      "github_installed": "Kích hoạt GitHub trên từng dự án để đồng bộ với các kho lưu trữ cụ thể.",
+      "github_not_installed": "Kết nối GitHub với không gian làm việc Plane của bạn để đồng bộ các mục công việc của dự án.",
+      "slack_installed": "Kích hoạt Slack trên từng dự án để đồng bộ với các kênh cụ thể.",
+      "slack_not_installed": "Kết nối Slack với không gian làm việc Plane của bạn để đồng bộ các mục công việc của dự án.",
+      "delete_success_title": "Đã xóa!",
+      "delete_success_message": "Đã xóa tích hợp {name} thành công.",
+      "delete_error_message": "Không thể xóa tích hợp {name}. Vui lòng thử lại."
+    }
   },
   "github_integration": {
     "name": "GitHub",
@@ -62,7 +71,15 @@
     "ISSUE_CLOSED": "Issue Đóng",
     "save": "Lưu",
     "start_sync": "Bắt đầu đồng bộ",
-    "choose_repository": "Chọn kho lưu trữ..."
+    "choose_repository": "Chọn kho lưu trữ...",
+    "project_repo_sync": {
+      "select_repository": "Chọn kho lưu trữ",
+      "synced_message": "Đã đồng bộ kho lưu trữ {repository} với dự án thành công."
+    },
+    "select_repository": {
+      "loading": "Đang tải...",
+      "click_to_load_more": "Nhấp để tải thêm..."
+    }
   },
   "gitlab_integration": {
     "name": "Gitlab",

@@ -12,6 +12,7 @@ import { TickCircleOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IAppIntegration, IWorkspaceIntegration } from "@plane/types";
 // ui
@@ -36,13 +37,13 @@ type Props = {
 const integrationDetails: { [key: string]: any } = {
   github: {
     logo: GithubLogo,
-    installed: "Activate GitHub on individual projects to sync with specific repositories.",
-    notInstalled: "Connect with GitHub with your Plane workspace to sync project work items.",
+    installed: "integrations.legacy_card.github_installed",
+    notInstalled: "integrations.legacy_card.github_not_installed",
   },
   slack: {
     logo: SlackLogo,
-    installed: "Activate Slack on individual projects to sync with specific channels.",
-    notInstalled: "Connect with Slack with your Plane workspace to sync project work items.",
+    installed: "integrations.legacy_card.slack_installed",
+    notInstalled: "integrations.legacy_card.slack_not_installed",
   },
 };
 
@@ -54,6 +55,8 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
   const [deletingIntegration, setDeletingIntegration] = useState(false);
   // router
   const { workspaceSlug } = useParams();
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { config } = useInstance();
   const { allowPermissions } = useUserPermissions();
@@ -91,8 +94,8 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
 
         setToast({
           type: "success",
-          title: "Đã xóa!",
-          message: `${integration.title} integration deleted successfully.`,
+          title: t("integrations.legacy_card.delete_success_title"),
+          message: t("integrations.legacy_card.delete_success_message", { name: integration.title }),
         });
       })
       .catch(() => {
@@ -100,8 +103,8 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
 
         setToast({
           type: "error",
-          title: "Lỗi!",
-          message: `${integration.title} integration could not be deleted. Please try again.`,
+          title: t("toast.error"),
+          message: t("integrations.legacy_card.delete_error_message", { name: integration.title }),
         });
       });
   };
@@ -130,9 +133,9 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
           <p className="text-body-xs-regular text-secondary">
             {workspaceIntegrations
               ? isInstalled
-                ? integrationDetails[integration.provider].installed
-                : integrationDetails[integration.provider].notInstalled
-              : "Loading..."}
+                ? t(integrationDetails[integration.provider].installed)
+                : t(integrationDetails[integration.provider].notInstalled)
+              : `${t("loading")}...`}
           </p>
         </div>
       </div>
@@ -140,7 +143,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
       {workspaceIntegrations ? (
         isInstalled ? (
           <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
+            label={!isUserAdmin ? t("workspace_projects.error.permission") : ""}
             layout="stacked"
             disabled={isUserAdmin || isMobile}
           >
@@ -155,12 +158,16 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
               }}
               disabled={!isUserAdmin}
               loading={deletingIntegration}
-              label={deletingIntegration ? "Uninstalling..." : "Uninstall"}
+              label={
+                deletingIntegration
+                  ? t("oauth_bridge_integration.uninstalling")
+                  : t("oauth_bridge_integration.uninstall")
+              }
             />
           </Tooltip>
         ) : (
           <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
+            label={!isUserAdmin ? t("workspace_projects.error.permission") : ""}
             layout="stacked"
             disabled={isUserAdmin || isMobile}
           >
@@ -174,7 +181,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
                 startAuth();
               }}
               loading={isInstalling}
-              label={isInstalling ? "Installing..." : "Install"}
+              label={isInstalling ? `${t("common.installing")}...` : t("common.install")}
             />
           </Tooltip>
         )

@@ -8,7 +8,8 @@ import { useCallback } from "react";
 import { xor } from "lodash-es";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-// types
+// plane imports
+import { useTranslation } from "@plane/i18n";
 import type { TIssue } from "@plane/types";
 // components
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
@@ -26,6 +27,7 @@ export const SpreadsheetModuleColumn = observer(function SpreadsheetModuleColumn
   // router
   const { workspaceSlug } = useParams();
   // hooks
+  const { t } = useTranslation();
   const {
     issues: { changeModulesInIssue },
   } = useIssuesStore();
@@ -54,7 +56,7 @@ export const SpreadsheetModuleColumn = observer(function SpreadsheetModuleColumn
         value={issue?.module_ids ?? []}
         onChange={handleModule}
         disabled={disabled}
-        placeholder="Chọn nhóm công việc"
+        placeholder={t("common.select_module")}
         // `.clickable` is what the table's keyboard navigation clicks on Enter / Space in a focused cell.
         className="clickable"
         variant="table-cell"

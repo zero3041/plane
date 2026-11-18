@@ -82,7 +82,7 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
         setToast({
           type: "success",
           title: t("toast.success"),
-          message: "Đã cập nhật tab mặc định thành công.",
+          message: t("common.tab_preferences.default_tab_updated"),
         });
         return;
       })
@@ -90,7 +90,7 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
         setToast({
           type: "error",
           title: t("toast.error"),
-          message: "Không thể cập nhật tab mặc định. Vui lòng thử lại sau.",
+          message: t("common.tab_preferences.default_tab_update_failed"),
         });
       });
   };
@@ -110,7 +110,7 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: "Không thể ẩn tab. Vui lòng thử lại sau.",
+        message: t("common.tab_preferences.hide_tab_failed"),
       });
     }
   };

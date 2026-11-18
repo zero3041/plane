@@ -6,6 +6,7 @@
 
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "@plane/i18n";
 // plane types
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -37,6 +38,7 @@ const defaultValues: ModuleLink = {
 
 export function CreateUpdateModuleLinkModal(props: Props) {
   const { isOpen, handleClose, createLink, updateLink, data } = props;
+  const { t } = useTranslation();
   // form info
   const {
     formState: { errors, isSubmitting },
@@ -63,23 +65,23 @@ export function CreateUpdateModuleLinkModal(props: Props) {
         await createLink(payload);
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã tạo liên kết nhóm công việc.",
+          title: t("toast.success"),
+          message: t("project_module.toast.link.created"),
         });
       } else {
         await updateLink(payload, data.id);
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã cập nhật liên kết nhóm công việc.",
+          title: t("toast.success"),
+          message: t("project_module.toast.link.updated"),
         });
       }
       onClose();
     } catch (error: any) {
       setToast({
         type: "error",
-        title: "Lỗi!",
-        message: error?.data?.error ?? "Some error occurred. Please try again.",
+        title: t("toast.error"),
+        message: error?.data?.error ?? t("common.error.message"),
       });
     }
   };
@@ -103,7 +105,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>{data ? "Update" : "Add"} link</DialogTitle>
+                <DialogTitle>{data ? t("common.update_link") : t("common.add_link")}</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
@@ -112,7 +114,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                   control={control}
                   name="url"
                   rules={{
-                    required: "URL is required",
+                    required: t("workspace_settings.settings.webhooks.modal.error"),
                   }}
                   render={({ field: { value, onChange, ref } }) => (
                     <InputField
@@ -160,7 +162,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
               type="submit"
               loading={isSubmitting}
               label={
-                data ? (isSubmitting ? "Updating link" : "Update link") : isSubmitting ? "Adding link" : "Add link"
+                data
+                  ? isSubmitting
+                    ? t("common.updating_link")
+                    : t("common.update_link")
+                  : isSubmitting
+                    ? t("common.adding_link")
+                    : t("common.add_link")
               }
             />
           </DialogActions>

@@ -21,7 +21,8 @@
       "creation_disabled": {
         "title": "Chỉ quản trị viên hệ thống của bạn mới có thể tạo không gian làm việc",
         "description": "Nếu bạn biết địa chỉ email của quản trị viên hệ thống, hãy nhấp vào nút bên dưới để liên hệ với họ.",
-        "request_button": "Yêu cầu quản trị viên hệ thống"
+        "request_button": "Yêu cầu quản trị viên hệ thống",
+        "image_alt": "Tính năng tạo không gian làm việc đã bị tắt"
       },
       "validation": {
         "name_alphanumeric": "Tên không gian làm việc chỉ có thể chứa (' '), ('-'), ('_') và các ký tự chữ số.",
@@ -48,7 +49,8 @@
         "title": "Lỗi",
         "message": "Tạo không gian làm việc thất bại. Vui lòng thử lại."
       }
-    }
+    },
+    "creation_disabled_message": "Có vẻ bạn chưa có lời mời nào vào không gian làm việc và quản trị viên phiên bản đã hạn chế việc tạo không gian làm việc mới. Hãy nhờ chủ sở hữu hoặc quản trị viên không gian làm việc mời bạn trước, rồi quay lại màn hình này để tham gia."
   },
   "workspace_dashboard": {
     "empty_state": {
@@ -260,6 +262,9 @@
       "search": {
         "description": "Không phát hiện dự án nào phù hợp với điều kiện tìm kiếm.\nTạo dự án mới"
       }
+    },
+    "filters": {
+      "access": "Quyền truy cập"
     }
   },
   "workspace_views": {
@@ -410,6 +415,9 @@
           "message": "Đã xảy ra lỗi."
         }
       }
+    },
+    "not_a_member": {
+      "description": "Bạn không phải là thành viên của không gian làm việc này. Vui lòng liên hệ quản trị viên không gian làm việc để nhận lời mời hoặc kiểm tra các lời mời đang chờ của bạn."
     }
   }
 }

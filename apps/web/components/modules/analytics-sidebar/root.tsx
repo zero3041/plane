@@ -188,8 +188,8 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
         await deleteModuleLink(workspaceSlug.toString(), projectId.toString(), moduleId.toString(), linkId);
         setToast({
           type: "success",
-          title: "Thành công!",
-          message: "Đã xóa liên kết nhóm công việc.",
+          title: t("toast.success"),
+          message: t("project_module.toast.link_delete.success"),
         });
       } catch (_error) {
         setToast({
@@ -199,7 +199,7 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
         });
       }
     },
-    [workspaceSlug, projectId, moduleId, deleteModuleLink]
+    [workspaceSlug, projectId, moduleId, deleteModuleLink, t]
   );
 
   const handleDateChange = async (startDate: Date | undefined, targetDate: Date | undefined) => {
@@ -209,8 +209,8 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
     });
     setToast({
       type: "success",
-      title: "Thành công!",
-      message: "Đã cập nhật nhóm công việc.",
+      title: t("toast.success"),
+      message: t("project_module.toast.update.success"),
     });
   };
 
@@ -245,12 +245,12 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
 
   const issueCount =
     moduleDetails.total_issues === 0
-      ? "0 work items"
+      ? t("project_module.zero_work_items")
       : `${moduleDetails.completed_issues}/${moduleDetails.total_issues}`;
 
   const issueEstimatePointCount =
     moduleDetails.total_estimate_points === 0
-      ? "0 work items"
+      ? t("project_module.zero_work_items")
       : `${moduleDetails.completed_estimate_points}/${moduleDetails.total_estimate_points}`;
 
   const isEditingAllowed = allowPermissions(

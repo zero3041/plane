@@ -11,6 +11,7 @@ import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
 import { Tab as TabElement } from "@makeplane/propel/elements/tabs";
 import { TickCircleOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 // helpers
 import type { EProductSubscriptionEnum, TBillingFrequency, TSubscriptionPrice } from "@plane/types";
 import { cn, getBaseSubscriptionName, getSubscriptionName } from "@plane/utils";
@@ -36,6 +37,7 @@ export const BasePaidPlanCard = observer(function BasePaidPlanCard(props: TBaseP
     renderPriceContent,
     renderActionButton,
   } = props;
+  const { t } = useTranslation();
   // states
   const [selectedPlan, setSelectedPlan] = useState<TBillingFrequency>("month");
   const basePlan = getBaseSubscriptionName(planVariant);
@@ -74,7 +76,9 @@ export const BasePaidPlanCard = observer(function BasePaidPlanCard(props: TBaseP
               {renderActionButton(price)}
             </div>
             <div className="px-2 pt-6 pb-2">
-              <div className="p-2 text-caption-md-semibold">{`Everything in ${basePlan} +`}</div>
+              <div className="p-2 text-caption-md-semibold">
+                {t("workspace_settings.settings.billing_and_plans.everything_in_plan", { plan: basePlan })}
+              </div>
               <ul className="grid grid-cols-12 gap-x-4">
                 {features.map((feature) => (
                   <li
@@ -85,7 +89,7 @@ export const BasePaidPlanCard = observer(function BasePaidPlanCard(props: TBaseP
                   >
                     <p className="line-clamp-1 flex w-full items-center text-caption-md-medium leading-5">
                       <TickCircleOutline className="mr-2 size-4 flex-shrink-0 text-tertiary" />
-                      <span className="truncate text-secondary">{feature}</span>
+                      <span className="truncate text-secondary">{t(feature)}</span>
                     </p>
                   </li>
                 ))}

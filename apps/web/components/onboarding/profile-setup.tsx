@@ -62,6 +62,15 @@ enum EProfileSetupSteps {
 
 const USER_ROLE = ["Individual contributor", "Senior Leader", "Manager", "Executive", "Freelancer", "Student"];
 
+const USER_ROLE_I18N_KEYS: Record<string, string> = {
+  "Individual contributor": "common.onboarding.user_roles.individual_contributor",
+  "Senior Leader": "common.onboarding.user_roles.senior_leader",
+  Manager: "common.onboarding.user_roles.manager",
+  Executive: "common.onboarding.user_roles.executive",
+  Freelancer: "common.onboarding.user_roles.freelancer",
+  Student: "common.onboarding.user_roles.student",
+};
+
 const USER_DOMAIN = [
   "Engineering",
   "Product",
@@ -74,6 +83,19 @@ const USER_DOMAIN = [
   "Project",
   "Other",
 ];
+
+const USER_DOMAIN_I18N_KEYS: Record<string, string> = {
+  Engineering: "common.onboarding.user_domains.engineering",
+  Product: "common.onboarding.user_domains.product",
+  Marketing: "common.onboarding.user_domains.marketing",
+  Sales: "common.onboarding.user_domains.sales",
+  Operations: "common.onboarding.user_domains.operations",
+  Legal: "common.onboarding.user_domains.legal",
+  Finance: "common.onboarding.user_domains.finance",
+  "Human Resources": "common.onboarding.user_domains.human_resources",
+  Project: "common.project",
+  Other: "user_roles.other",
+};
 
 const authService = new AuthService();
 
@@ -305,7 +327,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     control={control}
                     name="first_name"
                     rules={{
-                      required: "First name is required",
+                      required: t("common.onboarding.first_name_required"),
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
@@ -346,7 +368,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     control={control}
                     name="last_name"
                     rules={{
-                      required: "Last name is required",
+                      required: t("common.onboarding.last_name_required"),
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
@@ -380,7 +402,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                 <>
                   <div className="space-y-1">
                     <label className="text-13 font-medium text-tertiary" htmlFor="password">
-                      Set a password ({t("common.optional")})
+                      {t("auth.common.password.set_password")} ({t("common.optional")})
                     </label>
                     <Controller
                       control={control}
@@ -431,7 +453,11 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                       rules={{
                         required: watch("password") ? true : false,
                         validate: (value) =>
-                          watch("password") ? (value === watch("password") ? true : "Passwords don't match") : true,
+                          watch("password")
+                            ? value === watch("password")
+                              ? true
+                              : t("auth.common.password.errors.match")
+                            : true,
                       }}
                       render={({ field: { value, onChange, ref } }) => (
                         <Field name="confirm_password" invalid={Boolean(errors.confirm_password)}>
@@ -485,7 +511,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   control={control}
                   name="role"
                   rules={{
-                    required: "This field is required",
+                    required: t("common.errors.required"),
                   }}
                   render={({ field: { value, onChange } }) => (
                     <div className="flex flex-wrap gap-2 overflow-auto py-2 break-all">
@@ -501,7 +527,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                           )}
                           onClick={() => onChange(userRole)}
                         >
-                          {userRole}
+                          {t(USER_ROLE_I18N_KEYS[userRole] ?? userRole)}
                         </div>
                       ))}
                     </div>
@@ -520,8 +546,9 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   control={control}
                   name="use_case"
                   rules={{
-                    required: "Please select at least one option",
-                    validate: (value) => (value && value.length > 0) || "Please select at least one option",
+                    required: t("common.onboarding.select_at_least_one_option"),
+                    validate: (value) =>
+                      (value && value.length > 0) || t("common.onboarding.select_at_least_one_option"),
                   }}
                   render={({ field: { value, onChange } }) => (
                     <div className="flex flex-wrap gap-2 overflow-auto py-2 break-all">
@@ -542,7 +569,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                               }
                             }}
                           >
-                            {userDomain}
+                            {t(USER_DOMAIN_I18N_KEYS[userDomain] ?? userDomain)}
                           </div>
                         );
                       })}
@@ -554,7 +581,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
             </>
           )}
           <Button variant="primary" type="submit" size="lg" stretch="full" disabled={isButtonDisabled}>
-            {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continue"}
+            {isSubmitting ? <Spinner height="20px" width="20px" /> : t("common.continue")}
           </Button>
         </form>
       </div>

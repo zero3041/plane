@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import { ChevronDownOutline, FilterOutline } from "@makeplane/propel/icons";
 // components
 import { Row } from "@plane/blocks/layout";
+import { useTranslation } from "@plane/i18n";
 import { FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 import { ViewFiltersSelection } from "@/components/views/filters/filter-selection";
 import { ViewOrderByDropdown } from "@/components/views/filters/order-by";
@@ -17,6 +18,8 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProjectView } from "@/hooks/store/use-project-view";
 
 export const ViewMobileHeader = observer(function ViewMobileHeader() {
+  // i18n
+  const { t } = useTranslation();
   // store hooks
   const { filters, updateFilters } = useProjectView();
   const {
@@ -45,7 +48,7 @@ export const ViewMobileHeader = observer(function ViewMobileHeader() {
             isFiltersApplied={false}
             menuButton={
               <Row className="flex items-center text-13 text-secondary">
-                Filters
+                {t("common.filters")}
                 <ChevronDownOutline className="ml-2 h-4 w-4 text-secondary" />
               </Row>
             }

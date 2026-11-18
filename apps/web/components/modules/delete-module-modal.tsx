@@ -51,8 +51,8 @@ export const DeleteModuleModal = observer(function DeleteModuleModal(props: Prop
       if (moduleId || peekModule) router.push(`/${workspaceSlug}/projects/${data.project_id}/modules`);
       setToast({
         type: "success",
-        title: "Thành công!",
-        message: "Đã xóa nhóm công việc.",
+        title: t("toast.success"),
+        message: t("project_module.toast.delete.success"),
       });
     } catch (errors) {
       const isPermissionError =
@@ -77,12 +77,12 @@ export const DeleteModuleModal = observer(function DeleteModuleModal(props: Prop
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Xóa nhóm công việc"
+      title={t("project_module.delete_module")}
       content={
         <>
-          Are you sure you want to delete module-{" "}
-          <span className="font-medium break-all text-primary">{data?.name}</span>? All of the data related to the
-          module will be permanently removed. This action cannot be undone.
+          {t("project_module.delete_modal.confirm_prefix")}
+          <span className="font-medium break-all text-primary">{data?.name}</span>
+          {t("project_module.delete_modal.confirm_suffix")}
         </>
       }
     />

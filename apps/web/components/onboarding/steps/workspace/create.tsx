@@ -118,11 +118,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
   if (isWorkspaceCreationDisabled) {
     return (
       <div className="flex flex-col gap-10">
-        <span className="text-center text-14 text-tertiary">
-          You don&apos;t seem to have any invites to a workspace and your instance admin has restricted creation of new
-          workspaces. Please ask a workspace owner or admin to invite you to a workspace first and come back to this
-          screen to join.
-        </span>
+        <span className="text-center text-14 text-tertiary">{t("workspace_creation.creation_disabled_message")}</span>
       </div>
     );
   }
@@ -277,7 +273,9 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
                       >
                         <TickCircleOutline className={cn("size-4 text-placeholder", isSelected && "text-secondary")} />
 
-                        <span className="font-medium">{size}</span>
+                        <span className="font-medium">
+                          {size === "Just myself" ? t("common.onboarding.organization_size_just_myself") : size}
+                        </span>
                       </button>
                     );
                   })}

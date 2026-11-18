@@ -133,11 +133,7 @@ export function PageForm(props: Props) {
                 value={formData.name}
                 onChange={(e) => handleFormData("name", e.target.value)}
                 placeholder="Tiêu đề"
-                error={
-                  isTitleLengthMoreThan255Character
-                    ? "Max length of the name should be less than 255 characters"
-                    : undefined
-                }
+                error={isTitleLengthMoreThan255Character ? t("page_actions.create_form.name_max_length") : undefined}
                 tabIndex={getIndex("name")}
                 required
                 // the title is the dialog's only field; focus it on open as the legacy form did
@@ -173,7 +169,7 @@ export function PageForm(props: Props) {
           size="md"
           stretch="auto"
           type="submit"
-          label={isSubmitting ? "Creating" : "Create Page"}
+          label={isSubmitting ? t("common.creating") : t("page_actions.create_form.create_page")}
           loading={isSubmitting}
           disabled={isTitleLengthMoreThan255Character}
           tabIndex={getIndex("submit")}

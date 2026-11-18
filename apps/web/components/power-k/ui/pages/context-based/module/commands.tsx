@@ -47,13 +47,13 @@ export const usePowerKModuleContextBasedActions = (): TPowerKCommandConfig[] => 
         () => {
           setToast({
             type: "error",
-            title: "Lỗi!",
-            message: "Không thể cập nhật nhóm công việc. Vui lòng thử lại.",
+            title: t("toast.error"),
+            message: t("project_module.toast.update.error"),
           });
         }
       );
     },
-    [moduleDetails, projectId, updateModuleDetails, workspaceSlug]
+    [moduleDetails, projectId, updateModuleDetails, workspaceSlug, t]
   );
 
   const handleUpdateMember = useCallback(

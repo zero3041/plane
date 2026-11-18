@@ -150,6 +150,36 @@
     "seed_data": {
       "title": "Here is your demo project",
       "description": "Projects let you manage your teams, tasks, and everything you need to get things done within your workspace."
+    },
+    "onboarding_tour": {
+      "lets_get_started": "Let's get started!",
+      "welcome_title": "Welcome to Plane, {name}",
+      "welcome_description": "We're glad that you decided to try out Plane. You can now manage your projects with ease. Get started by creating a project.",
+      "steps": {
+        "work_items": {
+          "title": "Plan with work items",
+          "description": "The work item is the building block of the Plane. Most concepts in Plane are either associated with work items and their properties."
+        },
+        "cycles": {
+          "title": "Move with cycles",
+          "description": "Cycles help you and your team to progress faster, similar to the sprints commonly used in agile development."
+        },
+        "modules": {
+          "title": "Break into modules",
+          "description": "Modules break your big thing into Projects or Features, to help you organize better."
+        },
+        "views": {
+          "title": "Views",
+          "description": "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks."
+        },
+        "pages": {
+          "title": "Document with pages",
+          "description": "Use Pages to quickly jot down work items when you're in a meeting or starting a day."
+        }
+      },
+      "take_product_tour": "Take a product tour",
+      "explore_myself": "No, I think I'll explore it myself",
+      "create_first_project": "Create my first project"
     }
   },
   "get_started": {

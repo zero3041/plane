@@ -11,6 +11,7 @@ import { Controller, useForm } from "react-hook-form";
 
 // types
 import { SPACE_BASE_PATH, SPACE_BASE_URL } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { GlobeOutline, NewTabOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
@@ -55,16 +56,17 @@ const defaultValues: Partial<TProjectPublishSettings> = {
 
 type TViewOption = {
   key: TProjectPublishLayouts;
-  label: string;
+  i18n_label: string;
 };
 
 const VIEW_OPTIONS: TViewOption[] = [
-  { key: "list", label: "List" },
-  { key: "kanban", label: "Kanban" },
+  { key: "list", i18n_label: "issue.layouts.list" },
+  { key: "kanban", i18n_label: "issue.layouts.kanban" },
 ];
 
 export const PublishProjectModal = observer(function PublishProjectModal(props: Props) {
   const { isOpen, onClose, projectId } = props;
+  const { t } = useTranslation();
   // states
   const [isUnPublishing, setIsUnPublishing] = useState(false);
   // router
@@ -214,7 +216,9 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                     variant="danger"
                     size="md"
                     stretch="auto"
-                    label={isUnPublishing ? "Unpublishing" : "Unpublish"}
+                    label={
+                      isUnPublishing ? t("project.publish_modal.unpublishing") : t("project.publish_modal.unpublish")
+                    }
                     onClick={() => void handleUnPublishProject(watch("id") ?? "")}
                     loading={isUnPublishing}
                   />
@@ -296,14 +300,14 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                                 });
                               }}
                               getOptionValue={(option) => option.key}
-                              getOptionLabel={(option) => option.label}
+                              getOptionLabel={(option) => t(option.i18n_label)}
                               showSearch={false}
                               pinSelected={false}
                             >
                               <Select.Trigger<TViewOption> variant="select-ghost-md">
                                 {(options) => (
                                   <span className="min-w-0 grow truncate text-left">
-                                    {options.map((o) => o.label).join(", ")}
+                                    {options.map((o) => t(o.i18n_label)).join(", ")}
                                   </span>
                                 )}
                               </Select.Trigger>
@@ -381,7 +385,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                       size="md"
                       stretch="auto"
                       type="submit"
-                      label={isSubmitting ? "Updating" : "Update settings"}
+                      label={isSubmitting ? t("common.updating") : t("project.publish_modal.update_settings")}
                       loading={isSubmitting}
                     />
                   )
@@ -391,7 +395,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                     size="md"
                     stretch="auto"
                     type="submit"
-                    label={isSubmitting ? "Publishing" : "Publish"}
+                    label={isSubmitting ? t("project.publish_modal.publishing") : t("publish")}
                     loading={isSubmitting}
                   />
                 )}

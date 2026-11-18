@@ -74,7 +74,11 @@ export function TabNavigationOverflowMenu({ overflowItems, isActive, tabPreferen
                       <PinOutline className="size-3" />
                     </button>
                   )}
-                  <Tooltip label={isDefault ? "Clear default" : "Set as default"}>
+                  <Tooltip
+                    label={
+                      isDefault ? t("sidebar.tab_navigation.clear_default") : t("sidebar.tab_navigation.set_as_default")
+                    }
+                  >
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -87,7 +91,11 @@ export function TabNavigationOverflowMenu({ overflowItems, isActive, tabPreferen
                           visible: isDefault,
                         }
                       )}
-                      title={isDefault ? "Clear default" : "Set as default"}
+                      title={
+                        isDefault
+                          ? t("sidebar.tab_navigation.clear_default")
+                          : t("sidebar.tab_navigation.set_as_default")
+                      }
                     >
                       <DefaultTabOutline className="size-3" />
                     </button>

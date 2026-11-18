@@ -110,6 +110,87 @@
       "label": "Xóa khỏi bộ sưu tập",
       "success_message": "Đã xóa trang khỏi bộ sưu tập.",
       "error_message": "Không thể xóa trang khỏi bộ sưu tập. Vui lòng thử lại."
+    },
+    "ai_menu": {
+      "ask_pi": "Hỏi Pi",
+      "tones": {
+        "professional": "💼 Chuyên nghiệp",
+        "casual": "😃 Thân thiện"
+      },
+      "generating_response": "Pi đang tạo câu trả lời",
+      "pi_is_writing": "Pi đang viết"
+    },
+    "toolbar": {
+      "text": "Văn bản",
+      "heading_1": "Tiêu đề 1",
+      "heading_2": "Tiêu đề 2",
+      "heading_3": "Tiêu đề 3",
+      "heading_4": "Tiêu đề 4",
+      "heading_5": "Tiêu đề 5",
+      "heading_6": "Tiêu đề 6",
+      "left_align": "Căn trái",
+      "center_align": "Căn giữa",
+      "right_align": "Căn phải",
+      "bold": "In đậm",
+      "italic": "In nghiêng",
+      "underline": "Gạch chân",
+      "strikethrough": "Gạch ngang",
+      "bulleted_list": "Danh sách dấu đầu dòng",
+      "numbered_list": "Danh sách đánh số",
+      "to_do_list": "Danh sách việc cần làm",
+      "quote": "Trích dẫn",
+      "code": "Mã",
+      "table": "Bảng",
+      "image": "Hình ảnh"
+    },
+    "delete_modal": {
+      "content_prefix": "Bạn có chắc chắn muốn xóa trang",
+      "content_suffix": " không? Trang sẽ bị xóa vĩnh viễn. Bạn không thể hoàn tác thao tác này."
+    },
+    "export_modal": {
+      "content_variety": {
+        "everything": "Toàn bộ",
+        "no_images": "Không gồm hình ảnh"
+      }
+    },
+    "create_form": {
+      "name_max_length": "Tên phải ít hơn 255 ký tự",
+      "create_page": "Tạo trang"
+    },
+    "operation_toasts": {
+      "duplicate_success": "Đã nhân bản trang thành công.",
+      "duplicate_error": "Không thể nhân bản trang. Vui lòng thử lại sau.",
+      "make_private_success": "Trang đã được chuyển thành riêng tư và chuyển sang mục Riêng tư.",
+      "make_public_success": "Trang đã được chuyển thành công khai và chuyển sang mục Công khai.",
+      "make_private_error": "Không thể chuyển trang thành riêng tư. Vui lòng thử lại.",
+      "make_public_error": "Không thể chuyển trang thành công khai. Vui lòng thử lại.",
+      "restore_success": "Đã khôi phục trang thành công.",
+      "restore_error": "Không thể khôi phục trang. Vui lòng thử lại sau.",
+      "archive_success": "Đã lưu trữ trang thành công.",
+      "archive_error": "Không thể lưu trữ trang. Vui lòng thử lại sau.",
+      "remove_favorite_success": "Đã xóa trang khỏi mục yêu thích.",
+      "remove_favorite_error": "Không thể xóa trang khỏi mục yêu thích. Vui lòng thử lại sau.",
+      "add_favorite_success": "Đã thêm trang vào mục yêu thích.",
+      "add_favorite_error": "Không thể thêm trang vào mục yêu thích. Vui lòng thử lại sau.",
+      "unlock_success": "Đã mở khóa trang thành công.",
+      "unlock_error": "Không thể mở khóa trang. Vui lòng thử lại sau.",
+      "lock_success": "Đã khóa trang thành công.",
+      "lock_error": "Không thể khóa trang. Vui lòng thử lại sau."
+    },
+    "realtime": {
+      "deleted": "Trang đã bị xóa",
+      "deleted_by": "Trang đã bị {name} xóa",
+      "error_occurred": "Đã xảy ra lỗi",
+      "failed_to_load": "Không thể tải trang",
+      "failed_to_save": "Không thể lưu trang"
+    },
+    "collaborative_errors": {
+      "lock": "Không thể khóa trang. Vui lòng thử lại sau.",
+      "unlock": "Không thể mở khóa trang. Vui lòng thử lại sau.",
+      "archive": "Không thể lưu trữ trang. Vui lòng thử lại sau.",
+      "restore": "Không thể khôi phục trang. Vui lòng thử lại sau.",
+      "make_public": "Không thể chuyển trang sang công khai. Vui lòng thử lại sau.",
+      "make_private": "Không thể chuyển trang sang riêng tư. Vui lòng thử lại sau."
     }
   },
   "page_content_limit_banner": {

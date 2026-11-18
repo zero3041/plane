@@ -27,7 +27,9 @@
         "copy_title_toast_error": "Đã xảy ra lỗi khi sao chép tiêu đề mục công việc vào bảng tạm.",
         "copy_url": "Sao chép URL",
         "copy_url_toast_success": "Đã sao chép URL mục công việc vào bảng tạm.",
-        "copy_url_toast_error": "Đã xảy ra lỗi khi sao chép URL mục công việc vào bảng tạm."
+        "copy_url_toast_error": "Đã xảy ra lỗi khi sao chép URL mục công việc vào bảng tạm.",
+        "update_error": "Không thể cập nhật mục công việc. Vui lòng thử lại.",
+        "epic_update_error": "Không thể cập nhật Epic. Vui lòng thử lại."
       },
       "cycle": {
         "title": "Hành động chu kỳ",
@@ -126,7 +128,9 @@
       "toast": {
         "theme": {
           "success": "Đã cập nhật chủ đề thành công.",
-          "error": "Không thể cập nhật chủ đề. Vui lòng thử lại."
+          "error": "Không thể cập nhật chủ đề. Vui lòng thử lại.",
+          "updated_title": "Đã cập nhật chủ đề",
+          "reloading_message": "Đang tải lại để áp dụng thay đổi..."
         },
         "timezone": {
           "success": "Đã cập nhật múi giờ thành công.",
@@ -171,7 +175,8 @@
     "search_menu": {
       "no_results": "Không tìm thấy kết quả",
       "clear_search": "Xóa tìm kiếm",
-      "go_to_advanced_search": "Đi đến tìm kiếm nâng cao"
+      "go_to_advanced_search": "Đi đến tìm kiếm nâng cao",
+      "no_projects_found": "Không tìm thấy dự án nào"
     },
     "footer": {
       "workspace_level": "Cấp không gian làm việc"
@@ -192,6 +197,24 @@
       "miscellaneous": "Khác",
       "preferences": "Tùy chọn",
       "help": "Trợ giúp"
+    },
+    "modules_menu": {
+      "no_modules_found": "Không tìm thấy mô-đun nào"
+    },
+    "labels_menu": {
+      "no_labels_found": "Không tìm thấy nhãn nào"
+    },
+    "cycles_menu": {
+      "no_cycles_found": "Không tìm thấy chu kỳ nào"
+    },
+    "workspaces_menu": {
+      "no_workspaces_found": "Không tìm thấy không gian làm việc nào"
+    },
+    "views_menu": {
+      "no_views_found": "Không tìm thấy chế độ xem nào"
+    },
+    "settings_menu": {
+      "no_settings_found": "Không tìm thấy cài đặt nào"
     }
   }
 }

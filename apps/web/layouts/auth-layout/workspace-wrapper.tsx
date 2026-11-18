@@ -197,7 +197,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
               )}
               {allWorkspaces && allWorkspaces.length === 0 && (
                 <ButtonElement variant="secondary" size="sm" stretch="auto" render={<Link href="/create-workspace/" />}>
-                  Create new workspace
+                  Tạo không gian làm việc mới
                 </ButtonElement>
               )}
             </div>

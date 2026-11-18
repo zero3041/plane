@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 // assets
 import AllFiltersImage from "@/app/assets/empty-state/module/all-filters.svg?url";
 import NameFilterImage from "@/app/assets/empty-state/module/name-filter.svg?url";
@@ -26,6 +27,7 @@ export const ArchivedModulesView = observer(function ArchivedModulesView(props: 
   // store hooks
   const { getFilteredArchivedModuleIds, loader } = useModule();
   const { archivedModulesSearchQuery } = useModuleFilter();
+  const { t } = useTranslation();
   // derived values
   const filteredArchivedModuleIds = getFilteredArchivedModuleIds(projectId);
 
@@ -38,13 +40,13 @@ export const ArchivedModulesView = observer(function ArchivedModulesView(props: 
           <img
             src={archivedModulesSearchQuery.trim() === "" ? AllFiltersImage : NameFilterImage}
             className="mx-auto h-36 w-36 sm:h-48 sm:w-48"
-            alt="No matching modules"
+            alt={t("project_module.no_matching_modules")}
           />
           <h5 className="mt-7 mb-1 text-18 font-medium">Không có nhóm công việc phù hợp</h5>
           <p className="text-14 text-placeholder">
             {archivedModulesSearchQuery.trim() === ""
-              ? "Remove the filters to see all modules"
-              : "Remove the search criteria to see all modules"}
+              ? t("project_module.remove_filters_to_see_all_modules")
+              : t("project_module.remove_search_criteria_to_see_all_modules")}
           </p>
         </div>
       </div>

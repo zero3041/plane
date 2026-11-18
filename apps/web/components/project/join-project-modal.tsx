@@ -7,6 +7,7 @@
 import { useState } from "react";
 // types
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 import type { IProject } from "@plane/types";
 // ui
 import {
@@ -39,6 +40,7 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
   const { joinProject } = useUserPermissions();
   // router
   const router = useAppRouter();
+  const { t } = useTranslation();
 
   const handleJoin = async () => {
     setIsJoiningLoading(true);
@@ -73,9 +75,9 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
           </DialogHeader>
           <DialogBody>
             <p>
-              Are you sure you want to join the project{" "}
-              <span className="font-semibold break-words">{project?.name}</span>? Please click the &apos;Join
-              Project&apos; button below to continue.
+              {t("project.join_modal.confirm_prefix")}{" "}
+              <span className="font-semibold break-words">{project?.name}</span>
+              {t("project.join_modal.confirm_suffix")}
             </p>
           </DialogBody>
         </DialogMain>
@@ -85,7 +87,11 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
             variant="primary"
             size="md"
             stretch="auto"
-            label={isJoiningLoading ? "Joining..." : "Join Project"}
+            label={
+              isJoiningLoading
+                ? t("project_empty_state.no_access.cta_loading")
+                : t("project_empty_state.no_access.cta_primary")
+            }
             onClick={handleJoin}
             loading={isJoiningLoading}
           />

@@ -81,6 +81,14 @@
         "calendar": "Calendar Layout",
         "spreadsheet": "Table Layout",
         "gantt": "Timeline Layout"
+      },
+      "drag": {
+        "not_allowed": "You are not allowed to move this work item",
+        "disabled_for_grouping": "Drag and drop is disabled for the current grouping"
+      },
+      "link_copied": {
+        "work_items": "Work items link copied to clipboard.",
+        "epics": "Epics link copied to clipboard."
       }
     },
     "states": {
@@ -148,6 +156,9 @@
             }
           }
         }
+      },
+      "duplicate_asset": {
+        "error": "Asset duplication failed. Please try again later."
       }
     },
     "empty_state": {
@@ -195,7 +206,8 @@
       "finish_before": "Finishes Before",
       "finish_after": "Finishes After",
       "implements": "Implements",
-      "implemented_by": "Implemented By"
+      "implemented_by": "Implemented By",
+      "add_related_work_items": "Add related work items"
     },
     "copy_link": "Copy work item link",
     "delete": {
@@ -213,7 +225,10 @@
       "empty": "No work items selected",
       "add_selected": "Add selected work items",
       "select_all": "Select all",
-      "deselect_all": "Deselect all"
+      "deselect_all": "Deselect all",
+      "delete_selected": "Delete selected work items",
+      "search_results_for": "Search results for",
+      "in_project": "in project:"
     },
     "open_in_full_screen": "Open work item in full screen",
     "duplicate": {
@@ -268,6 +283,83 @@
       "click_to_downvote": "Click to downvote",
       "click_to_view_upvotes": "Click to view upvotes",
       "click_to_view_downvotes": "Click to view downvotes"
+    },
+    "discard_draft_modal": {
+      "title": "Save this draft?",
+      "description": "You can save this work item to drafts and continue later."
+    },
+    "attachment": {
+      "invalid_file_type_or_size": "Invalid file type or size (max {size} MB)",
+      "click_or_drag_file": "Click or drag a file here"
+    },
+    "project_count_tooltip": "{count, plural, one {There is # work item} other {There are # work items}} in this project",
+    "activity_work_item_deleted": "This work item has been deleted",
+    "cannot_move_to_completed_cycles": "Work item cannot be moved to completed cycles",
+    "select_labels_placeholder": "Select labels",
+    "profile_activity": {
+      "deleted_tooltip": "This work item has been deleted",
+      "a_work_item": "a work item",
+      "this_work_item": "this work item",
+      "to": "to",
+      "from": "from",
+      "of": "of",
+      "for": "for",
+      "declined_work_item": "declined work item",
+      "declined_this_work_item": "declined this work item from intake.",
+      "snoozed_work_item": "snoozed work item",
+      "snoozed_this_work_item": "snoozed this work item.",
+      "accepted_work_item": "accepted work item",
+      "accepted_this_work_item": "accepted this work item from intake.",
+      "declined_this_work_item_as_duplicate": "declined this work item from intake by marking a duplicate work item.",
+      "updated_intake_status": "updated intake work item status.",
+      "from_intake_by_marking_duplicate": "from intake by marking a duplicate work item.",
+      "added_new_assignee": "added a new assignee",
+      "removed_assignee": "removed the assignee",
+      "restored": "restored",
+      "archived": "archived",
+      "uploaded_attachment": "uploaded a new attachment",
+      "removed_attachment": "removed an attachment",
+      "updated_description": "updated the description",
+      "removed_estimate_point": "removed the estimate point",
+      "set_estimate_point": "set the estimate point to {value}",
+      "created": "created",
+      "converted": "converted",
+      "to_an_epic": "to an epic",
+      "to_a_work_item": "to a work item",
+      "deleted": "deleted",
+      "added_new_label": "added a new label",
+      "removed_label": "removed the label",
+      "added_this": "added this",
+      "updated_the": "updated the",
+      "removed_this": "removed this",
+      "link": "link",
+      "added": "added",
+      "removed": "removed",
+      "to_the_cycle": "to the cycle",
+      "set_cycle_to": "set the cycle to",
+      "from_the_cycle": "from the cycle",
+      "to_the_module": "to the module",
+      "set_module_to": "set the module to",
+      "from_the_module": "from the module",
+      "set_title_to": "set the title to",
+      "removed_parent": "removed the parent",
+      "set_parent_to": "set the parent to",
+      "set_priority_to": "set the priority to",
+      "marked_that": "marked that",
+      "relates_to": "relates to",
+      "removed_relation_from": "removed the relation from",
+      "marked": "marked",
+      "is_blocking_work_item": "is blocking work item",
+      "removed_blocking_work_item": "removed the blocking work item",
+      "is_being_blocked_by": "is being blocked by",
+      "being_blocked_by_work_item": "being blocked by work item",
+      "as_duplicate_of": "as duplicate of",
+      "as_a_duplicate_of": "as a duplicate of",
+      "set_state_to": "set the state to",
+      "removed_start_date": "removed the start date",
+      "set_start_date_to": "set the start date to",
+      "removed_due_date": "removed the due date",
+      "set_due_date_to": "set the due date to"
     }
   },
   "sub_work_item": {
@@ -332,7 +424,8 @@
     "upgrade_banner": {
       "message": "Change state, priority, and more for several work items at once. Save three minutes on an average per operation.",
       "cta": "Upgrade to One"
-    }
+    },
+    "leave_selection_confirmation": "Are you sure you want to leave? Your current bulk operation selections will be lost."
   },
   "recurring_work_items": {
     "settings": {
@@ -427,6 +520,7 @@
     "title": {
       "label": "Epic Title",
       "required": "Epic title is required."
-    }
+    },
+    "all_epics": "All Epics"
   }
 }

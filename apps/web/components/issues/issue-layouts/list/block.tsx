@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import { useParams } from "next/navigation";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
 // types
@@ -80,6 +81,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   // hooks
   const { sidebarCollapsed: isSidebarCollapsed } = useAppTheme();
   const { getProjectIdentifierById, currentProjectNextSequenceId } = useProject();
+  const { t } = useTranslation();
   const {
     getIsIssuePeeked,
     peekIssue,
@@ -197,8 +199,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
               type: "warning",
               title: "Không thể di chuyển mục công việc",
               message: !canEditIssueProperties
-                ? "You are not allowed to move this work item"
-                : "Drag and drop is disabled for the current grouping",
+                ? t("issue.layouts.drag.not_allowed")
+                : t("issue.layouts.drag.disabled_for_grouping"),
             });
           }
         }}

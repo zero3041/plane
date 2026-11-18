@@ -128,6 +128,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     workspace: { updateMember },
   } = useMember();
   const { data: currentUser } = useUser();
+  const { t } = useTranslation();
 
   // derived values
   const isCurrentUser = currentUser?.id === rowData.member.id;
@@ -149,7 +150,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         <Controller
           name="role"
           control={control}
-          rules={{ required: "Role is required." }}
+          rules={{ required: t("workspace_settings.settings.members.errors.role_required") }}
           render={() => (
             <div className="w-32">
               <Select<TRoleOption>
@@ -165,7 +166,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
                     setToast({
                       type: "error",
                       title: "Lỗi!",
-                      message: errorString ?? "An error occurred while updating member role. Please try again.",
+                      message: errorString ?? t("workspace_settings.settings.members.errors.update_role_failed"),
                     });
                   });
                 }}

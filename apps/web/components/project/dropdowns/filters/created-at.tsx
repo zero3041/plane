@@ -6,6 +6,7 @@
 
 import React, { useState } from "react";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 // plane constants
 import { PROJECT_CREATED_AT_FILTER_OPTIONS } from "@plane/constants";
 // components
@@ -15,6 +16,13 @@ import { FilterHeader, FilterOption } from "@/components/issues/issue-layouts/fi
 
 // helpers
 
+const CREATED_AT_OPTION_I18N_KEYS: Record<string, string> = {
+  "today;custom;custom": "common.today",
+  "yesterday;custom;custom": "workspace_analytics.filters.duration.yesterday",
+  "last_7_days;custom;custom": "workspace_analytics.filters.duration.last_7_days",
+  "last_30_days;custom;custom": "workspace_analytics.filters.duration.last_30_days",
+};
+
 type Props = {
   appliedFilters: string[] | null;
   handleUpdate: (val: string | string[]) => void;
@@ -23,13 +31,18 @@ type Props = {
 
 export const FilterCreatedDate = observer(function FilterCreatedDate(props: Props) {
   const { appliedFilters, handleUpdate, searchQuery } = props;
+  const { t } = useTranslation();
   // state
   const [previewEnabled, setPreviewEnabled] = useState(true);
   const [isDateFilterModalOpen, setIsDateFilterModalOpen] = useState(false);
   // derived values
   const appliedFiltersCount = appliedFilters?.length ?? 0;
+  const getOptionLabel = (option: { name: string; value: string }) => {
+    const i18nKey = CREATED_AT_OPTION_I18N_KEYS[option.value];
+    return i18nKey ? t(i18nKey) : option.name;
+  };
   const filteredOptions = PROJECT_CREATED_AT_FILTER_OPTIONS.filter((d) =>
-    d.name.toLowerCase().includes(searchQuery.toLowerCase())
+    getOptionLabel(d).toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const isCustomDateSelected = () => {
@@ -54,7 +67,7 @@ export const FilterCreatedDate = observer(function FilterCreatedDate(props: Prop
         />
       )}
       <FilterHeader
-        title={`Created date${appliedFiltersCount > 0 ? ` (${appliedFiltersCount})` : ""}`}
+        title={`${t("workspace_projects.sort.created_at")}${appliedFiltersCount > 0 ? ` (${appliedFiltersCount})` : ""}`}
         isPreviewEnabled={previewEnabled}
         handleIsPreviewEnabled={() => setPreviewEnabled(!previewEnabled)}
       />
@@ -67,7 +80,7 @@ export const FilterCreatedDate = observer(function FilterCreatedDate(props: Prop
                   key={option.value}
                   isChecked={appliedFilters?.includes(option.value) ? true : false}
                   onClick={() => handleUpdate(option.value)}
-                  title={option.name}
+                  title={getOptionLabel(option)}
                   multiple={false}
                 />
               ))}

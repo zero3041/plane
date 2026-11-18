@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
+import { useTranslation } from "@plane/i18n";
 import type { IProject } from "@plane/types";
 
 // types
@@ -32,6 +33,7 @@ type Props = {
 
 export function SelectMonthModal({ type, initialValues, isOpen, handleClose, handleChange }: Props) {
   const { workspaceSlug, projectId } = useParams();
+  const { t } = useTranslation();
 
   const {
     formState: { errors, isSubmitting },
@@ -58,7 +60,7 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
       control={control}
       name={name}
       rules={{
-        required: "Select a month between 1 and 12.",
+        required: t("project_settings.automations.select_month_between_1_and_12"),
         min: 1,
         max: 12,
       }}
@@ -76,7 +78,7 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
           min={1}
           max={12}
           endIcon={<span className="text-13 text-secondary">Tháng</span>}
-          error={errors[name] ? "Select a month between 1 and 12." : undefined}
+          error={errors[name] ? t("project_settings.automations.select_month_between_1_and_12") : undefined}
         />
       )}
     />
@@ -110,7 +112,7 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
               size="md"
               stretch="auto"
               type="submit"
-              label={isSubmitting ? "Submitting..." : "Submit"}
+              label={isSubmitting ? t("common.submitting") : t("submit")}
               loading={isSubmitting}
             />
           </DialogActions>

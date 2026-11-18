@@ -104,6 +104,10 @@
       "title": "Bạn chưa thêm mục công việc vào câu chuyện sử thi này.",
       "description": "Bắt đầu bằng cách thêm một số mục công việc vào câu chuyện sử thi này và theo dõi chúng ở đây.",
       "cta_secondary": "Thêm mục công việc"
+    },
+    "view_work_items": {
+      "title": "Mục công việc của chế độ xem này sẽ hiển thị ở đây",
+      "description": "Mục công việc giúp bạn theo dõi từng việc, người phụ trách và tiến độ hoàn thành."
     }
   },
   "workspace_empty_state": {

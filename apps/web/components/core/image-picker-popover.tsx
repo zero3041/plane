@@ -16,6 +16,7 @@ import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { Popover, PopoverBody, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
 import { ACCEPTED_COVER_IMAGE_MIME_TYPES_FOR_REACT_DROPZONE, MAX_FILE_SIZE } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
 import { setToast } from "@plane/blocks/toast";
@@ -65,6 +66,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
   const { workspaceSlug } = useParams();
   // store hooks
   const { config } = useInstance();
+  const { t } = useTranslation();
   // derived values
   const hasUnsplashConfigured = config?.has_unsplash_configured || false;
   const tabOptions: TTabOption[] = useMemo(
@@ -141,7 +143,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           console.error("Error uploading user cover image:", error);
           setIsImageUploading(false);
           setToast({
-            message: error?.error ?? "The image could not be uploaded",
+            message: error?.error ?? t("common.image_upload.upload_failed"),
             type: "error",
             title: "Không thể tải ảnh lên",
           });
@@ -162,7 +164,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           console.error("Error uploading project cover image:", error);
           setIsImageUploading(false);
           setToast({
-            message: error?.error ?? "The image could not be uploaded",
+            message: error?.error ?? t("common.image_upload.upload_failed"),
             type: "error",
             title: "Không thể tải ảnh lên",
           });
@@ -259,8 +261,10 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                                         className="relative col-span-2 aspect-video md:col-span-1"
                                         aria-label={
                                           image.alt_description
-                                            ? `Select image: ${image.alt_description}`
-                                            : "Select image"
+                                            ? t("common.image_upload.select_image_with_description", {
+                                                description: image.alt_description,
+                                              })
+                                            : t("common.image_upload.select_image")
                                         }
                                         onClick={() => {
                                           setIsOpen(false);
@@ -301,12 +305,12 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               type="button"
                               key={imageUrl}
                               className="relative col-span-2 aspect-video md:col-span-1"
-                              aria-label={`Select cover image ${index + 1}`}
+                              aria-label={t("common.image_upload.select_cover_image", { index: index + 1 })}
                               onClick={() => handleStaticImageSelect(imageUrl)}
                             >
                               <img
                                 src={imageUrl}
-                                alt={`Cover image ${index + 1}`}
+                                alt={t("common.image_upload.cover_image_alt", { index: index + 1 })}
                                 className="absolute top-0 left-0 h-full w-full cursor-pointer rounded-sm object-cover transition-opacity hover:opacity-80"
                               />
                             </button>
@@ -328,7 +332,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                                 type="button"
                                 className="absolute top-0 right-0 z-40 -translate-y-1/2 rounded-sm bg-surface-2 px-2 py-0.5 text-11 font-medium text-secondary"
                               >
-                                Edit
+                                {t("common.edit")}
                               </button>
                               {image !== null || (value && value !== "") ? (
                                 <>
@@ -341,7 +345,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               ) : (
                                 <div>
                                   <span className="mt-2 block text-13 font-medium text-secondary">
-                                    {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+                                    {isDragActive
+                                      ? t("common.image_upload.drop_here")
+                                      : t("common.image_upload.drag_and_drop")}
                                   </span>
                                 </div>
                               )}
@@ -352,8 +358,8 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                           {fileRejections.length > 0 && (
                             <p className="text-13 text-danger-primary">
                               {fileRejections[0].errors[0].code === "file-too-large"
-                                ? "The image size cannot exceed 5 MB."
-                                : "Please upload a file in a valid format."}
+                                ? t("common.image_upload.size_exceeded")
+                                : t("common.image_upload.invalid_format")}
                             </p>
                           )}
 
@@ -374,7 +380,11 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               variant="primary"
                               size="sm"
                               stretch="full"
-                              label={isImageUploading ? "Uploading" : "Upload & Save"}
+                              label={
+                                isImageUploading
+                                  ? t("templates.settings.form.publish.cover_image.uploading")
+                                  : t("workspace_settings.settings.applications.upload_and_save")
+                              }
                               onClick={handleSubmit}
                               disabled={!image}
                               loading={isImageUploading}

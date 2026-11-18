@@ -14,6 +14,7 @@ import { Popover, PopoverBody, PopoverContent, PopoverTrigger } from "@makeplane
 import type { EditorRefApi } from "@plane/editor";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import { toSideAndAlign } from "@plane/blocks/common";
 import type { TPopoverMenuPlacement } from "@plane/blocks/common";
 import { cn } from "@plane/utils";
@@ -57,6 +58,8 @@ export function GptAssistantPopover(props: Props) {
     workspaceSlug,
     projectId,
   } = props;
+  // translation
+  const { t } = useTranslation();
   // states
   const [response, setResponse] = useState("");
   const [invalidResponse, setInvalidResponse] = useState(false);
@@ -89,9 +92,7 @@ export function GptAssistantPopover(props: Props) {
   const handleServiceError = (err: any) => {
     const error = err?.data?.error;
     const errorMessage =
-      err?.status === 429
-        ? error || "You have reached the maximum number of requests of 50 requests per month per user."
-        : error || "Some error occurred. Please try again.";
+      err?.status === 429 ? error || t("common.ai_assistant.rate_limit_reached") : error || t("common.error.message");
 
     setToast({
       type: "error",
@@ -183,10 +184,10 @@ export function GptAssistantPopover(props: Props) {
   );
 
   const generateResponseButtonText = isSubmitting
-    ? "Generating response..."
+    ? t("common.ai_assistant.generating_response")
     : response === ""
-      ? "Generate response"
-      : "Generate again";
+      ? t("common.ai_assistant.generate_response")
+      : t("common.ai_assistant.generate_again");
 
   return (
     <div className="relative w-min text-left">
@@ -245,10 +246,7 @@ export function GptAssistantPopover(props: Props) {
                   </div>
                 )}
                 {invalidResponse && (
-                  <div className="text-13 text-danger-primary">
-                    No response could be generated. This may be due to insufficient content or task information. Please
-                    try again.
-                  </div>
+                  <div className="text-13 text-danger-primary">{t("common.ai_assistant.no_response")}</div>
                 )}
               </div>
             </PopoverBody>
@@ -267,8 +265,8 @@ export function GptAssistantPopover(props: Props) {
                     ref={ref}
                     placeholder={`${
                       prompt && prompt !== ""
-                        ? "Tell AI what action to perform on this content..."
-                        : "Ask AI anything..."
+                        ? t("common.ai_assistant.task_placeholder_with_content")
+                        : t("common.ai_assistant.task_placeholder")
                     }`}
                     autoFocus
                   />

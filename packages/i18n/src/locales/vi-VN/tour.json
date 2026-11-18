@@ -150,6 +150,36 @@
     "seed_data": {
       "title": "Đây là dự án demo của bạn",
       "description": "Dự án cho phép bạn quản lý nhóm, nhiệm vụ và mọi thứ bạn cần để hoàn thành công việc trong không gian làm việc của bạn."
+    },
+    "onboarding_tour": {
+      "lets_get_started": "Hãy bắt đầu nào!",
+      "welcome_title": "Chào mừng bạn đến với Plane, {name}",
+      "welcome_description": "Rất vui vì bạn đã chọn dùng thử Plane. Giờ đây bạn có thể quản lý dự án của mình thật dễ dàng. Hãy bắt đầu bằng cách tạo một dự án.",
+      "steps": {
+        "work_items": {
+          "title": "Lập kế hoạch bằng mục công việc",
+          "description": "Mục công việc là thành phần cơ bản của Plane. Hầu hết tính năng đều liên quan đến mục công việc và thuộc tính của chúng."
+        },
+        "cycles": {
+          "title": "Tiến hành theo chu kỳ",
+          "description": "Chu kỳ giúp bạn và nhóm tiến nhanh hơn, tương tự sprint trong phát triển Agile."
+        },
+        "modules": {
+          "title": "Chia nhỏ thành các mô-đun",
+          "description": "Mô-đun chia mục tiêu lớn thành các dự án hoặc tính năng nhỏ hơn, giúp bạn tổ chức tốt hơn."
+        },
+        "views": {
+          "title": "Chế độ xem",
+          "description": "Tạo bộ lọc tùy chỉnh để chỉ hiển thị những mục công việc quan trọng với bạn. Lưu và chia sẻ bộ lọc chỉ bằng vài cú nhấp."
+        },
+        "pages": {
+          "title": "Ghi chép bằng trang",
+          "description": "Dùng trang để ghi nhanh công việc khi bạn đang họp hoặc bắt đầu ngày mới."
+        }
+      },
+      "take_product_tour": "Xem hướng dẫn sản phẩm",
+      "explore_myself": "Không, tôi sẽ tự khám phá",
+      "create_first_project": "Tạo dự án đầu tiên của tôi"
     }
   },
   "get_started": {

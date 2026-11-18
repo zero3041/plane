@@ -12,6 +12,7 @@ import { useParams } from "react-router";
 // plane editor
 import type { EditorRefApi } from "@plane/editor";
 // plane ui
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import {
   Dialog,
@@ -93,15 +94,15 @@ const PAGE_FORMATS: {
 
 const CONTENT_VARIETY: {
   key: TContentVariety;
-  label: string;
+  i18n_label: string;
 }[] = [
   {
     key: "everything",
-    label: "Everything",
+    i18n_label: "page_actions.export_modal.content_variety.everything",
   },
   {
     key: "no-assets",
-    label: "No images",
+    i18n_label: "page_actions.export_modal.content_variety.no_images",
   },
 ];
 
@@ -118,6 +119,8 @@ export function ExportPageModal(props: Props) {
   const { editorRef, isOpen, onClose, pageTitle } = props;
   // states
   const [isExporting, setIsExporting] = useState(false);
+  // plane hooks
+  const { t } = useTranslation();
   // params
   const { workspaceSlug, projectId } = useParams();
   // form info
@@ -252,7 +255,7 @@ export function ExportPageModal(props: Props) {
                   name="content_variety"
                   render={({ field: { onChange, value } }) => (
                     <ExportOptionSelect
-                      options={CONTENT_VARIETY}
+                      options={CONTENT_VARIETY.map((option) => ({ key: option.key, label: t(option.i18n_label) }))}
                       value={value}
                       onChange={(val) => onChange(val as TContentVariety)}
                     />
@@ -284,7 +287,7 @@ export function ExportPageModal(props: Props) {
             variant="primary"
             size="md"
             stretch="auto"
-            label={isExporting ? "Exporting" : "Export"}
+            label={isExporting ? t("workspace_settings.settings.exports.exporting") : t("export")}
             loading={isExporting}
             onClick={handleExport}
           />

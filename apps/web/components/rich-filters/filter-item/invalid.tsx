@@ -8,6 +8,7 @@ import React from "react";
 import { observer } from "mobx-react";
 import { WarningCircleOutline } from "@makeplane/propel/icons";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { TExternalFilter, TFilterProperty } from "@plane/types";
 // local imports
 import { FilterItemCloseButton } from "./close-button";
@@ -20,13 +21,15 @@ export const InvalidFilterItem = observer(function InvalidFilterItem<
   E extends TExternalFilter,
 >(props: IFilterItemProps<P, E>) {
   const { condition, filter, isDisabled = false, showTransition = true } = props;
+  // plane hooks
+  const { t } = useTranslation();
 
   return (
     <FilterItemContainer
       conditionValue={condition.value}
       showTransition={showTransition}
       variant="error"
-      tooltipContent="This filter condition is no longer valid. The property may have been deleted or your access to it may have changed."
+      tooltipContent={t("common.rich_filters.invalid_condition_tooltip")}
     >
       {/* Property section */}
       <FilterItemProperty
