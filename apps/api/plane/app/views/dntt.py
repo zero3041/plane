@@ -9,14 +9,10 @@ import secrets
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Max, Sum
-from django.http import HttpResponse
+from django.db.models import Max
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from openpyxl import Workbook
-from openpyxl.cell import WriteOnlyCell
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
@@ -25,7 +21,7 @@ from rest_framework.exceptions import ParseError
 
 from plane.app.views.base import BaseAPIView
 from plane.db.models import DnttEntry, DnttImport, DnttMonth, DnttUploaderPermission
-from plane.dntt.permissions import DnttUploaderAccessPermission, is_dntt_uploader, normalized_email
+from plane.dntt.permissions import DnttUploaderAccessPermission, is_dntt_uploader
 from plane.dntt.services import (
     create_dntt_import,
     parse_report_month,
@@ -143,9 +139,7 @@ class DnttMonthImportsEndpoint(BaseAPIView):
         month_date = parse_report_month(report_month)
         month = DnttMonth.objects.filter(report_month=month_date).select_related("current_import").first()
         imports = (
-            DnttImport.objects.filter(month__report_month=month_date)
-            .select_related("month")
-            .order_by("-revision")
+            DnttImport.objects.filter(month__report_month=month_date).select_related("month").order_by("-revision")
         )
         return Response(
             {
@@ -193,8 +187,9 @@ class DnttImportDetailEndpoint(BaseAPIView):
                     "description": entry.description,
                     "amount": _format_amount(entry.amount),
                 }
-                for entry in DnttEntry.objects.filter(import_version=import_version)
-                .order_by("report_date", "category", "request_number", "source_row")[:8]
+                for entry in DnttEntry.objects.filter(import_version=import_version).order_by(
+                    "report_date", "category", "request_number", "source_row"
+                )[:8]
             ]
         return Response(payload, status=status.HTTP_200_OK)
 
@@ -204,11 +199,13 @@ class DnttImportPublishEndpoint(BaseAPIView):
 
     def post(self, request, pk):
         with transaction.atomic():
-            import_version = get_object_or_404(
-                DnttImport.objects.select_for_update().select_related("month"), pk=pk
-            )
+            import_version = get_object_or_404(DnttImport.objects.select_for_update().select_related("month"), pk=pk)
             month = DnttMonth.objects.select_for_update().get(pk=import_version.month_id)
-            if import_version.status not in {DnttImport.Status.READY, DnttImport.Status.PUBLISHED, DnttImport.Status.SUPERSEDED}:
+            if import_version.status not in {
+                DnttImport.Status.READY,
+                DnttImport.Status.PUBLISHED,
+                DnttImport.Status.SUPERSEDED,
+            }:
                 return Response(
                     {"error": "Only a successfully processed snapshot can be published."},
                     status=status.HTTP_409_CONFLICT,

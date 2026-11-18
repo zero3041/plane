@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-import logging
 import hashlib
+import logging
 import tempfile
+from decimal import Decimal
 from pathlib import Path
 
 from celery import shared_task
@@ -36,7 +37,10 @@ def process_dntt_import(self, import_id: str) -> None:
         with tempfile.TemporaryDirectory(prefix="dntt-import-") as temp_dir:
             workbook_path = Path(temp_dir) / "source.xlsx"
             storage = S3Storage()
-            response = storage.s3_client.get_object(Bucket=storage.aws_storage_bucket_name, Key=import_version.source_key)
+            response = storage.s3_client.get_object(
+                Bucket=storage.aws_storage_bucket_name,
+                Key=import_version.source_key,
+            )
             body = response["Body"]
             total_bytes = 0
             digest = hashlib.sha256()
@@ -74,26 +78,63 @@ def process_dntt_import(self, import_id: str) -> None:
                 sheet_rows.append(sheet)
             entries = list(parsed.entries)
 
+        sheet_names = {sheet.source_name for sheet in sheet_rows}
+        deduped_entries = []
+        seen_entries = set()
+        for entry in entries:
+            if entry.source_sheet not in sheet_names:
+                continue
+            fingerprint = (
+                entry.request_date,
+                entry.category,
+                entry.request_number.strip().casefold(),
+                entry.requester.strip().casefold(),
+                entry.department.strip().casefold(),
+                entry.description.strip().casefold(),
+                entry.amount,
+            )
+            if fingerprint in seen_entries:
+                continue
+            seen_entries.add(fingerprint)
+            deduped_entries.append(entry)
+
+        category_counts: dict[str, int] = {}
+        category_totals: dict[str, Decimal] = {}
+        total_amount = Decimal("0")
+        for entry in deduped_entries:
+            category_counts[entry.category] = category_counts.get(entry.category, 0) + 1
+            if entry.amount is not None:
+                category_totals[entry.category] = category_totals.get(entry.category, Decimal("0")) + entry.amount
+                total_amount += entry.amount
+
         excluded_names = {sheet.name for sheet in parsed.sheets if sheet.excluded}
         summary = {
             "sheet_count": len(parsed.sheets),
-            "selected_month_rows": len(parsed.entries),
+            "selected_month_rows": len(deduped_entries),
+            "duplicate_rows_skipped": len(parsed.entries) - len(deduped_entries),
             "selected_month_sheets": parsed.summary["included_sheet_count"],
             "excluded_month_sheets": [
-                {"sheet_name": sheet.name, "report_date": sheet.request_date.isoformat() if sheet.request_date else None}
+                {
+                    "sheet_name": sheet.name,
+                    "report_date": sheet.request_date.isoformat() if sheet.request_date else None,
+                }
                 for sheet in parsed.sheets
                 if sheet.excluded
             ],
             "excluded_month_sheet_count": len(parsed.excluded_sheets),
-            "category_counts": parsed.summary["category_counts"],
-            "category_totals": {key: str(value) for key, value in parsed.summary["category_totals"].items()},
-            "total_amount": str(parsed.summary["total_amount"]),
+            "category_counts": category_counts,
+            "category_totals": {key: str(value) for key, value in category_totals.items()},
+            "total_amount": str(total_amount),
             "autofilter_nodes_removed": parsed.summary["autofilter_nodes_removed"],
-            "warnings": [warning for warning in parsed.warnings if not any(warning.startswith(f"{name}:") for name in excluded_names)],
+            "warnings": [
+                warning
+                for warning in parsed.warnings
+                if not any(warning.startswith(f"{name}:") for name in excluded_names)
+            ],
             "errors": list(parsed.errors),
         }
         errors = list(parsed.errors)
-        if not parsed.entries and not errors:
+        if not deduped_entries and not errors:
             errors.append("No DNTT rows were found for the selected month.")
             summary["errors"] = errors
         status = DnttImport.Status.FAILED if errors else DnttImport.Status.READY
@@ -105,22 +146,6 @@ def process_dntt_import(self, import_id: str) -> None:
             DnttEntry.all_objects.filter(import_version=locked).delete()
             created_sheets = DnttSheet.objects.bulk_create(sheet_rows)
             sheet_by_name = {sheet.source_name: sheet for sheet in created_sheets}
-            deduped_entries = []
-            seen_entries = set()
-            for entry in entries:
-                fingerprint = (
-                    entry.request_date,
-                    entry.category,
-                    entry.request_number.strip().casefold(),
-                    entry.requester.strip().casefold(),
-                    entry.department.strip().casefold(),
-                    entry.description.strip().casefold(),
-                    entry.amount,
-                )
-                if fingerprint in seen_entries:
-                    continue
-                seen_entries.add(fingerprint)
-                deduped_entries.append(entry)
             DnttEntry.objects.bulk_create(
                 [
                     DnttEntry(

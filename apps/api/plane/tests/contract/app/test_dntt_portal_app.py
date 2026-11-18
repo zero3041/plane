@@ -138,7 +138,9 @@ def test_duplicate_full_snapshot_upload_is_idempotent(session_client, create_use
         "plane.dntt.services._queue_dntt_import"
     ):
         first = session_client.post(
-            "/api/dntt/admin/months/2026-10/imports/", {"file": duplicate_upload(), "month": "2026-10"}, format="multipart"
+            "/api/dntt/admin/months/2026-10/imports/",
+            {"file": duplicate_upload(), "month": "2026-10"},
+            format="multipart",
         )
         second = session_client.post(
             "/api/dntt/admin/months/2026-10/imports/",
@@ -362,3 +364,139 @@ def test_failed_newer_upload_does_not_block_publishing_valid_snapshot(session_cl
     assert response.status_code == 200
     month.refresh_from_db()
     assert month.current_import_id == valid.pk
+
+
+def test_public_month_endpoint_isolates_same_request_across_dates_and_categories(api_client, create_user):
+    month = DnttMonth.objects.create(report_month=date(2026, 10, 1))
+    import_version = DnttImport.objects.create(
+        month=month,
+        revision=1,
+        uploaded_by=create_user,
+        uploader_email=create_user.email,
+        original_filename="snapshot.xlsx",
+        source_key="dntt/private/2026-10/source.xlsx",
+        source_file_size=100,
+        checksum="c" * 64,
+        status=DnttImport.Status.PUBLISHED,
+        published_at=timezone.now(),
+    )
+    token = secrets.token_urlsafe(32)
+    month.current_import = import_version
+    month.share_token_hash = hashlib.sha256(token.encode()).hexdigest()
+    month.save(update_fields=["current_import", "share_token_hash", "updated_at"])
+
+    sheet_oct_10_tmdv = DnttSheet.objects.create(
+        import_version=import_version,
+        source_index=1,
+        source_name="10.10 TMDV",
+        report_date=date(2026, 10, 10),
+        category="TMDV",
+        row_count=2,
+    )
+    sheet_oct_10_tnhh = DnttSheet.objects.create(
+        import_version=import_version,
+        source_index=2,
+        source_name="10.10 TNHH",
+        report_date=date(2026, 10, 10),
+        category="TNHH",
+        row_count=1,
+    )
+    sheet_oct_25_tmdv = DnttSheet.objects.create(
+        import_version=import_version,
+        source_index=3,
+        source_name="25.10 TMDV",
+        report_date=date(2026, 10, 25),
+        category="TMDV",
+        row_count=1,
+    )
+
+    shared_fields = {
+        "import_version": import_version,
+        "requester": "Nguyễn Văn A",
+        "department": "Vận hành",
+        "request_number": "DNTT-77",
+    }
+    DnttEntry.objects.create(
+        **shared_fields,
+        sheet=sheet_oct_10_tmdv,
+        source_row=4,
+        report_date=date(2026, 10, 10),
+        category="TMDV",
+        description="Mua chuột máy tính",
+        amount=Decimal("100000"),
+    )
+    DnttEntry.objects.create(
+        **shared_fields,
+        sheet=sheet_oct_10_tmdv,
+        source_row=5,
+        report_date=date(2026, 10, 10),
+        category="TMDV",
+        description="Mua bàn phím cơ",
+        amount=Decimal("200000"),
+    )
+    DnttEntry.objects.create(
+        **shared_fields,
+        sheet=sheet_oct_10_tnhh,
+        source_row=4,
+        report_date=date(2026, 10, 10),
+        category="TNHH",
+        description="Thuê dịch vụ kế toán",
+        amount=Decimal("500000"),
+    )
+    DnttEntry.objects.create(
+        **shared_fields,
+        sheet=sheet_oct_25_tmdv,
+        source_row=4,
+        report_date=date(2026, 10, 25),
+        category="TMDV",
+        description="Vé máy bay công tác",
+        amount=Decimal("900000"),
+    )
+
+    response = api_client.get(f"/api/public/dntt/{token}/")
+    assert response.status_code == 200
+    payload = response.json()
+
+    assert payload["month_total_count"] == 3
+    assert payload["total_count"] == 3
+    assert payload["month_total_amount"] == "1700000"
+    assert payload["total_amount"] == "1700000"
+    assert payload["category_summary"] == [
+        {"category": "TMDV", "count": 2, "total_amount": "1200000"},
+        {"category": "TNHH", "count": 1, "total_amount": "500000"},
+    ]
+
+    results = payload["results"]
+    assert len(results) == 3
+    row_ids = [row["id"] for row in results]
+    assert len(set(row_ids)) == 3
+
+    by_date_and_category = {(row["date"], row["category"]): row for row in results}
+    assert by_date_and_category[("2026-10-25", "TMDV")]["line_items"] == [
+        {"description": "Vé máy bay công tác", "amount": "900000"}
+    ]
+    assert by_date_and_category[("2026-10-25", "TMDV")]["description"] == "Vé máy bay công tác"
+    assert by_date_and_category[("2026-10-25", "TMDV")]["amount"] == "900000"
+
+    assert by_date_and_category[("2026-10-10", "TNHH")]["line_items"] == [
+        {"description": "Thuê dịch vụ kế toán", "amount": "500000"}
+    ]
+    assert by_date_and_category[("2026-10-10", "TNHH")]["description"] == "Thuê dịch vụ kế toán"
+    assert by_date_and_category[("2026-10-10", "TNHH")]["amount"] == "500000"
+
+    assert by_date_and_category[("2026-10-10", "TMDV")]["line_items"] == [
+        {"description": "Mua chuột máy tính", "amount": "100000"},
+        {"description": "Mua bàn phím cơ", "amount": "200000"},
+    ]
+    assert by_date_and_category[("2026-10-10", "TMDV")]["description"] == "Mua chuột máy tính\nMua bàn phím cơ"
+    assert by_date_and_category[("2026-10-10", "TMDV")]["amount"] == "300000"
+    assert by_date_and_category[("2026-10-10", "TMDV")]["line_count"] == 2
+
+    searched = api_client.get(f"/api/public/dntt/{token}/", {"q": "bàn phím"})
+    assert searched.status_code == 200
+    searched_payload = searched.json()
+    assert searched_payload["total_count"] == 1
+    assert searched_payload["total_amount"] == "300000"
+    assert len(searched_payload["results"]) == 1
+    assert searched_payload["results"][0]["id"] == by_date_and_category[("2026-10-10", "TMDV")]["id"]
+    assert searched_payload["results"][0]["line_count"] == 2

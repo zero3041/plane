@@ -10,9 +10,8 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.core.paginator import Paginator
-from django.db.models import Count, Q, Subquery, Sum
+from django.db.models import Count, Exists, OuterRef, Q, Sum
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from rest_framework import status
@@ -27,9 +26,9 @@ from plane.db.models import DnttEntry, DnttMonth
 _TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{40,64}$")
 _GROUP_ORDERINGS = {
     "date": ("-report_date", "category", "request_number", "request_group"),
-    "amount": ("-total_amount", "-report_date", "request_number", "request_group"),
-    "requester": ("requester", "-report_date", "request_number", "request_group"),
-    "request_number": ("request_number", "-report_date", "request_group"),
+    "amount": ("-total_amount", "-report_date", "category", "request_number", "request_group"),
+    "requester": ("requester", "-report_date", "category", "request_number", "request_group"),
+    "request_number": ("request_number", "-report_date", "category", "request_group"),
 }
 
 
@@ -69,13 +68,17 @@ def _filtered_entry_rows(request, month: DnttMonth):
     if len(search) > 200:
         raise ParseError("Search query must be 200 characters or fewer.")
     if search:
-        matching_groups = query.filter(
+        matching_entries = query.filter(
+            request_group=OuterRef("request_group"),
+            report_date=OuterRef("report_date"),
+            category=OuterRef("category"),
+        ).filter(
             Q(request_number__icontains=search)
             | Q(requester__icontains=search)
             | Q(department__icontains=search)
             | Q(description__icontains=search)
-        ).values("request_group")
-        query = query.filter(request_group__in=Subquery(matching_groups))
+        )
+        query = query.filter(Exists(matching_entries))
 
     requested_date = params.get("date")
     if requested_date:
@@ -134,10 +137,15 @@ def _amount_string(value) -> str | None:
     return None if value is None else format(Decimal(value), "f")
 
 
+def _build_group_row_id(group: dict) -> str:
+    identity = f"{group['request_group']}|{group['report_date'].isoformat()}|{group['category']}"
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()
+
+
 def _summarize_request_groups(groups):
     category_totals = {}
     total_amount = Decimal("0")
-    rows = list(groups.values("request_group", "category", "total_amount"))
+    rows = list(groups)
     for row in rows:
         category = row["category"] or "Khác"
         category_summary = category_totals.setdefault(category, {"count": 0, "total_amount": Decimal("0")})
@@ -182,14 +190,24 @@ class DnttPublicMonthEndpoint(BaseAPIView):
         paginator = Paginator(filtered_groups, per_page)
         page = paginator.get_page(requested_page)
         page_groups = list(page.object_list)
-        page_group_ids = [group["request_group"] for group in page_groups]
         line_items_by_group = {}
-        for line in month_query.filter(request_group__in=page_group_ids).order_by("source_row").values(
-            "request_group", "description", "amount", "source_row"
-        ):
-            line_items_by_group.setdefault(line["request_group"], []).append(
-                {"description": line["description"], "amount": _amount_string(line["amount"])}
-            )
+        if page_groups:
+            group_filter = Q()
+            for group in page_groups:
+                group_filter |= Q(
+                    request_group=group["request_group"],
+                    report_date=group["report_date"],
+                    category=group["category"],
+                )
+            for line in (
+                month_query.filter(group_filter)
+                .order_by("source_row", "id")
+                .values("request_group", "report_date", "category", "description", "amount", "source_row")
+            ):
+                group_key = (line["request_group"], line["report_date"], line["category"])
+                line_items_by_group.setdefault(group_key, []).append(
+                    {"description": line["description"], "amount": _amount_string(line["amount"])}
+                )
         monthly_count, monthly_amount, category_summary = _summarize_request_groups(month_groups)
         filtered_count, filtered_amount, filtered_category_summary = _summarize_request_groups(filtered_groups)
         departments = list(
@@ -200,11 +218,12 @@ class DnttPublicMonthEndpoint(BaseAPIView):
         )
         results = []
         for group in page_groups:
-            line_items = line_items_by_group.get(group["request_group"], [])
+            group_key = (group["request_group"], group["report_date"], group["category"])
+            line_items = line_items_by_group.get(group_key, [])
             descriptions = [line["description"] for line in line_items if line["description"]]
             results.append(
                 {
-                    "id": group["request_group"],
+                    "id": _build_group_row_id(group),
                     "date": group["report_date"].isoformat(),
                     "category": group["category"] or "Khác",
                     "request_number": group["request_number"],
@@ -252,9 +271,8 @@ class DnttPublicMonthEndpoint(BaseAPIView):
                 "Số tiền (VND)",
             ]
         )
-        for entry in _public_month_entries(month).order_by("report_date", "category", "request_number", "source_row").iterator(
-            chunk_size=1000
-        ):
+        entries = _public_month_entries(month).order_by("report_date", "category", "request_number", "source_row")
+        for entry in entries.iterator(chunk_size=1000):
             worksheet.append(
                 [
                     entry.report_date,

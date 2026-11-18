@@ -9,7 +9,6 @@ import re
 import tempfile
 import zipfile
 from datetime import date, datetime
-from decimal import Decimal
 from pathlib import PurePosixPath
 
 from django.conf import settings
@@ -151,11 +150,15 @@ def create_dntt_import(uploaded_file, user, report_month: date):
     uploaded_file = _BufferedUpload(uploaded_file)
     filename = PurePosixPath((uploaded_file.name or "dntt.xlsx").replace("\\", "/")).name[:255]
     checksum = sha256_uploaded_file(uploaded_file)
-    duplicate = DnttImport.objects.filter(
-        month__report_month=report_month,
-        checksum=checksum,
-        parser_version=DNTT_PARSER_VERSION,
-    ).exclude(status=DnttImport.Status.FAILED).first()
+    duplicate = (
+        DnttImport.objects.filter(
+            month__report_month=report_month,
+            checksum=checksum,
+            parser_version=DNTT_PARSER_VERSION,
+        )
+        .exclude(status=DnttImport.Status.FAILED)
+        .first()
+    )
     if duplicate:
         return duplicate, False
 

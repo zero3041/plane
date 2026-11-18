@@ -36,6 +36,7 @@ DEFAULT_PER_PAGE = 50
 MAX_PER_PAGE = 100
 # PostgreSQL LIMIT/OFFSET are signed bigint values, including the look-ahead row.
 MAX_OFFSET = (1 << 63) - 1 - MAX_PER_PAGE - 1
+DUE_SOON_DAYS = 7
 OPEN_GROUPS = (StateGroup.BACKLOG.value, StateGroup.UNSTARTED.value, StateGroup.STARTED.value)
 
 
@@ -201,6 +202,7 @@ class UserDashboardIssuesEndpoint(BaseAPIView):
                 deleted_at__isnull=True,
             )
             .select_related("workspace")
+            .only("id", "name", "identifier", "workspace__id", "workspace__slug", "workspace__name")
             .order_by("workspace__name", "name", "id")
         )
 
@@ -326,7 +328,17 @@ class UserDashboardIssuesEndpoint(BaseAPIView):
             "completed": Q(state__group=StateGroup.COMPLETED.value),
             "cancelled": Q(state__group=StateGroup.CANCELLED.value),
         }
-        counts = issues.aggregate(**{key: Count("id", filter=condition) for key, condition in filters.items()})
+        due_soon_filter = Q(
+            state__group__in=OPEN_GROUPS,
+            target_date__gte=today,
+            target_date__lte=today + timedelta(days=DUE_SOON_DAYS),
+        )
+        aggregated_counts = issues.aggregate(
+            **{key: Count("id", filter=condition) for key, condition in filters.items()},
+            _due_soon=Count("id", filter=due_soon_filter),
+        )
+        due_soon_count = aggregated_counts.pop("_due_soon")
+        counts = aggregated_counts
         filtered = issues.filter(filters[bucket])
         total_count = counts[bucket]
         offset = cursor.offset * per_page
@@ -383,25 +395,16 @@ class UserDashboardIssuesEndpoint(BaseAPIView):
             .order_by(primary_order, "id")[offset : offset + per_page + 1]
         )
         has_next = len(rows) > per_page
-        overview_counts = issues.aggregate(
-            total=Count("id"),
-            open=Count("id", filter=Q(state__group__in=OPEN_GROUPS)),
-            completed=Count("id", filter=Q(state__group=StateGroup.COMPLETED.value)),
-            cancelled=Count("id", filter=Q(state__group=StateGroup.CANCELLED.value)),
-            overdue=Count("id", filter=Q(state__group__in=OPEN_GROUPS, target_date__lt=today)),
-            due_soon=Count(
-                "id",
-                filter=Q(
-                    state__group__in=OPEN_GROUPS,
-                    target_date__gte=today,
-                    target_date__lte=today + timedelta(days=14),
-                ),
-            ),
-            blocked_or_paused=Count(
-                "id", filter=Q(state__group__in=OPEN_GROUPS, state__attention_kind__in=["blocked", "paused"])
-            ),
-            high_priority=Count("id", filter=Q(state__group__in=OPEN_GROUPS, priority__in=["high", "urgent"])),
-        )
+        overview_counts = {
+            "total": counts["all_items"],
+            "open": counts["all"],
+            "completed": counts["completed"],
+            "cancelled": counts["cancelled"],
+            "overdue": counts["overdue"],
+            "due_soon": due_soon_count,
+            "blocked_or_paused": counts["blocked_or_paused"],
+            "high_priority": counts["high_priority"],
+        }
         active_assignees = IssueAssignee.objects.filter(issue_id=OuterRef("pk"), deleted_at__isnull=True)
         overview_counts["unassigned_open"] = (
             open_issues.annotate(has_assignee=Exists(active_assignees)).filter(has_assignee=False).count()

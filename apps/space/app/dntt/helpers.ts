@@ -67,9 +67,10 @@ export function groupDnttByDate<T extends { date: string }>(entries: readonly T[
     groups.set(entry.date, group);
   }
 
-  return [...groups.entries()]
-    .toSorted(([left], [right]) => right.localeCompare(left))
-    .map(([date, groupedEntries]) => ({ date, entries: groupedEntries }));
+  const entriesList = [...groups.entries()];
+  entriesList.sort(([left], [right]) => right.localeCompare(left));
+
+  return entriesList.map(([date, groupedEntries]) => ({ date, entries: groupedEntries }));
 }
 
 export function formatDnttAmount(amount: string | number | null, locale = "vi-VN"): string {

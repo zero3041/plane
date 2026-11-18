@@ -22,6 +22,15 @@ import type {
   IPersonalDashboardResponse,
   IPersonalDashboardSavedView,
   TPersonalDashboardSavedViewPayload,
+  IDashboardDefinition,
+  IDashboardWidget,
+  IDashboardDataResponse,
+  IDashboardShare,
+  IDashboardTemplatePayload,
+  TDashboardSharePayload,
+  TDashboardPayload,
+  TDashboardWidgetPayload,
+  TDashboardFilterConfig,
 } from "@plane/types";
 import { APIService } from "@/services/api.service";
 // types
@@ -45,6 +54,77 @@ export class UserService extends APIService {
 
   async getPersonalDashboardViews(): Promise<IPersonalDashboardSavedView[]> {
     const response = await this.get("/api/users/me/dashboard-views/");
+    return response.data;
+  }
+
+  async getDashboards(): Promise<IDashboardDefinition[]> {
+    const response = await this.get("/api/users/me/dashboards/");
+    return response.data;
+  }
+
+  async createDashboard(payload: TDashboardPayload): Promise<IDashboardDefinition> {
+    const response = await this.post("/api/users/me/dashboards/", payload);
+    return response.data;
+  }
+
+  async updateDashboard(dashboardId: string, payload: Partial<TDashboardPayload>): Promise<IDashboardDefinition> {
+    const response = await this.patch(`/api/users/me/dashboards/${dashboardId}/`, payload);
+    return response.data;
+  }
+
+  async duplicateDashboard(dashboardId: string): Promise<IDashboardDefinition> {
+    const response = await this.post(`/api/users/me/dashboards/${dashboardId}/duplicate/`);
+    return response.data;
+  }
+
+  async createDashboardFromTemplate(payload: IDashboardTemplatePayload): Promise<IDashboardDefinition> {
+    const response = await this.post("/api/users/me/dashboards/from-template/", payload);
+    return response.data;
+  }
+
+  async getDashboardShares(dashboardId: string): Promise<IDashboardShare[]> {
+    const response = await this.get(`/api/users/me/dashboards/${dashboardId}/shares/`);
+    return response.data;
+  }
+
+  async createDashboardShare(dashboardId: string, payload: TDashboardSharePayload): Promise<IDashboardShare> {
+    const response = await this.post(`/api/users/me/dashboards/${dashboardId}/shares/`, payload);
+    return response.data;
+  }
+
+  async deleteDashboardShare(dashboardId: string, shareId: string): Promise<void> {
+    await this.delete(`/api/users/me/dashboards/${dashboardId}/shares/${shareId}/`);
+  }
+
+  async deleteDashboard(dashboardId: string): Promise<void> {
+    await this.delete(`/api/users/me/dashboards/${dashboardId}/`);
+  }
+
+  async getDashboardWidgets(dashboardId: string): Promise<IDashboardWidget[]> {
+    const response = await this.get(`/api/users/me/dashboards/${dashboardId}/widgets/`);
+    return response.data;
+  }
+
+  async createDashboardWidget(dashboardId: string, payload: TDashboardWidgetPayload): Promise<IDashboardWidget> {
+    const response = await this.post(`/api/users/me/dashboards/${dashboardId}/widgets/`, payload);
+    return response.data;
+  }
+
+  async updateDashboardWidget(
+    dashboardId: string,
+    widgetId: string,
+    payload: Partial<TDashboardWidgetPayload>
+  ): Promise<IDashboardWidget> {
+    const response = await this.patch(`/api/users/me/dashboards/${dashboardId}/widgets/${widgetId}/`, payload);
+    return response.data;
+  }
+
+  async deleteDashboardWidget(dashboardId: string, widgetId: string): Promise<void> {
+    await this.delete(`/api/users/me/dashboards/${dashboardId}/widgets/${widgetId}/`);
+  }
+
+  async getDashboardData(dashboardId: string, filters: TDashboardFilterConfig): Promise<IDashboardDataResponse> {
+    const response = await this.post(`/api/users/me/dashboards/${dashboardId}/data/`, { filters });
     return response.data;
   }
 

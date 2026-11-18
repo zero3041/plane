@@ -6,22 +6,28 @@ from django.urls import path
 
 from plane.app.views import (
     AccountEndpoint,
+    PersonalDashboardViewDetailEndpoint,
+    PersonalDashboardViewsEndpoint,
     ProfileEndpoint,
     UpdateUserOnBoardedEndpoint,
     UpdateUserTourCompletedEndpoint,
     UserActivityEndpoint,
     UserActivityGraphEndpoint,
-    PersonalDashboardViewDetailEndpoint,
-    PersonalDashboardViewsEndpoint,
+    UserDashboardDataEndpoint,
+    UserDashboardDetailEndpoint,
+    UserDashboardDuplicateEndpoint,
+    UserDashboardFromTemplateEndpoint,
+    UserDashboardShareDetailEndpoint,
+    UserDashboardSharesEndpoint,
     UserDashboardIssuesEndpoint,
-    ## User
+    UserDashboardWidgetDetailEndpoint,
+    UserDashboardWidgetsEndpoint,
+    UserDashboardsEndpoint,
     UserEndpoint,
     UserIssueCompletedGraphEndpoint,
-    UserWorkspaceDashboardEndpoint,
     UserSessionEndpoint,
-    ## End User
-    ## Workspaces
     UserWorkSpacesEndpoint,
+    UserWorkspaceDashboardEndpoint,
 )
 
 urlpatterns = [
@@ -38,44 +44,51 @@ urlpatterns = [
         PersonalDashboardViewDetailEndpoint.as_view(),
         name="user-dashboard-view-detail",
     ),
-    path("users/session/", UserSessionEndpoint.as_view(), name="user-session"),
+    path("users/me/dashboards/", UserDashboardsEndpoint.as_view(), name="user-dashboards"),
     path(
-        "users/me/settings/",
-        UserEndpoint.as_view({"get": "retrieve_user_settings"}),
-        name="users",
+        "users/me/dashboards/from-template/",
+        UserDashboardFromTemplateEndpoint.as_view(),
+        name="user-dashboard-from-template",
     ),
+    path("users/me/dashboards/<uuid:pk>/", UserDashboardDetailEndpoint.as_view(), name="user-dashboard-detail"),
+    path("users/me/dashboards/<uuid:pk>/shares/", UserDashboardSharesEndpoint.as_view(), name="user-dashboard-shares"),
+    path(
+        "users/me/dashboards/<uuid:pk>/shares/<uuid:share_id>/",
+        UserDashboardShareDetailEndpoint.as_view(),
+        name="user-dashboard-share-detail",
+    ),
+    path(
+        "users/me/dashboards/<uuid:pk>/duplicate/",
+        UserDashboardDuplicateEndpoint.as_view(),
+        name="user-dashboard-duplicate",
+    ),
+    path(
+        "users/me/dashboards/<uuid:pk>/widgets/", UserDashboardWidgetsEndpoint.as_view(), name="user-dashboard-widgets"
+    ),
+    path(
+        "users/me/dashboards/<uuid:pk>/widgets/<uuid:widget_id>/",
+        UserDashboardWidgetDetailEndpoint.as_view(),
+        name="user-dashboard-widget-detail",
+    ),
+    path("users/me/dashboards/<uuid:pk>/data/", UserDashboardDataEndpoint.as_view(), name="user-dashboard-data"),
+    path("users/session/", UserSessionEndpoint.as_view(), name="user-session"),
+    path("users/me/settings/", UserEndpoint.as_view({"get": "retrieve_user_settings"}), name="users"),
     path(
         "users/me/email/generate-code/",
         UserEndpoint.as_view({"post": "generate_email_verification_code"}),
         name="user-email-verify-code",
     ),
-    path(
-        "users/me/email/",
-        UserEndpoint.as_view({"patch": "update_email"}),
-        name="user-email-update",
-    ),
-    # Profile
+    path("users/me/email/", UserEndpoint.as_view({"patch": "update_email"}), name="user-email-update"),
+    # Profile and account
     path("users/me/profile/", ProfileEndpoint.as_view(), name="accounts"),
-    # End profile
-    # Accounts
     path("users/me/accounts/", AccountEndpoint.as_view(), name="accounts"),
     path("users/me/accounts/<uuid:pk>/", AccountEndpoint.as_view(), name="accounts"),
-    ## End Accounts
-    path(
-        "users/me/instance-admin/",
-        UserEndpoint.as_view({"get": "retrieve_instance_admin"}),
-        name="users",
-    ),
+    path("users/me/instance-admin/", UserEndpoint.as_view({"get": "retrieve_instance_admin"}), name="users"),
     path("users/me/onboard/", UpdateUserOnBoardedEndpoint.as_view(), name="user-onboard"),
-    path(
-        "users/me/tour-completed/",
-        UpdateUserTourCompletedEndpoint.as_view(),
-        name="user-tour",
-    ),
+    path("users/me/tour-completed/", UpdateUserTourCompletedEndpoint.as_view(), name="user-tour"),
     path("users/me/activities/", UserActivityEndpoint.as_view(), name="user-activities"),
-    # user workspaces
+    # Workspaces and graphs
     path("users/me/workspaces/", UserWorkSpacesEndpoint.as_view(), name="user-workspace"),
-    # User Graphs
     path(
         "users/me/workspaces/<str:slug>/activity-graph/",
         UserActivityGraphEndpoint.as_view(),
@@ -91,5 +104,4 @@ urlpatterns = [
         UserWorkspaceDashboardEndpoint.as_view(),
         name="user-workspace-dashboard",
     ),
-    ## End User Graph
 ]

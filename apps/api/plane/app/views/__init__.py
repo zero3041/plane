@@ -35,6 +35,16 @@ from .user.base import (
 from .base import BaseAPIView, BaseViewSet
 from .user.issues import UserDashboardIssuesEndpoint
 from .user.dashboard_views import PersonalDashboardViewDetailEndpoint, PersonalDashboardViewsEndpoint
+from .user.dashboard_sharing import UserDashboardShareDetailEndpoint, UserDashboardSharesEndpoint
+from .user.dashboard_templates import UserDashboardFromTemplateEndpoint
+from .user.dashboards import (
+    UserDashboardDataEndpoint,
+    UserDashboardDetailEndpoint,
+    UserDashboardDuplicateEndpoint,
+    UserDashboardWidgetDetailEndpoint,
+    UserDashboardWidgetsEndpoint,
+    UserDashboardsEndpoint,
+)
 from .dntt import (
     DnttAccessEndpoint,
     DnttImportDetailEndpoint,

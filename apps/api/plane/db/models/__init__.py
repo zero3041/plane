@@ -8,6 +8,7 @@ from .asset import FileAsset
 from .base import BaseModel
 from .cycle import Cycle, CycleIssue, CycleUserProperties
 from .deploy_board import DeployBoard
+from .dashboard import Dashboard, DashboardShare, DashboardWidget
 from .draft import (
     DraftIssue,
     DraftIssueAssignee,
@@ -92,5 +93,4 @@ from .sticky import Sticky
 from .description import Description, DescriptionVersion
 
 from .dntt import DnttEntry, DnttImport, DnttMonth, DnttSheet, DnttUploaderPermission
-
 from .personal_dashboard_view import PersonalDashboardView

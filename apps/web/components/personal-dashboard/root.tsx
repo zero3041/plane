@@ -40,6 +40,7 @@ import {
   type TDashboardFilterUpdates,
 } from "./helpers";
 import { PersonalDashboardColumnSelector } from "./column-selector";
+import { PersonalDashboardBuilder } from "./dashboard-builder";
 import { PersonalDashboardOverview } from "./overview";
 import { PersonalDashboardSavedViewsControl } from "./saved-views-control";
 import { PersonalTaskList } from "./task-list";
@@ -258,6 +259,12 @@ export const PersonalDashboard = observer(function PersonalDashboard() {
             );
           })}
         </div>
+        <PersonalDashboardBuilder
+          userId={user?.id}
+          filters={dashboardFilters}
+          fallbackData={data}
+          workspaces={availableWorkspaces}
+        />
         <PersonalDashboardOverview
           overview={data?.overview}
           states={data?.state_breakdown ?? []}

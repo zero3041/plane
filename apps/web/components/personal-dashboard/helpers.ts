@@ -97,6 +97,11 @@ export function getDashboardViewFilters(filters: TDashboardFilters): TPersonalDa
   };
 }
 
+export function getDashboardDataFilters(filters: TDashboardFilters): Omit<TPersonalDashboardFilterConfig, "bucket"> {
+  const { bucket: _bucket, ...rest } = getDashboardViewFilters(filters);
+  return rest;
+}
+
 export function getDashboardFilters(searchParams: URLSearchParams): TDashboardFilters {
   const bucket = searchParams.get("bucket");
   const priority = searchParams.get("priority");

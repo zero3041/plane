@@ -29,7 +29,9 @@ MAX_COMPRESSION_RATIO = 250
 
 _SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _DMY_RE = re.compile(r"(?<!\d)(?P<day>\d{1,2})[._/\-](?P<month>\d{1,2})(?:[._/\-](?P<year>\d{2,4}))?(?!\d)")
-_VERBAL_DATE_RE = re.compile(r"\b(?:ngay\s*)?(?P<day>\d{1,2})\s*thang\s*(?P<month>\d{1,2})(?:\s*nam\s*(?P<year>\d{4}))?\b")
+_VERBAL_DATE_RE = re.compile(
+    r"\b(?:ngay\s*)?(?P<day>\d{1,2})\s*thang\s*(?P<month>\d{1,2})(?:\s*nam\s*(?P<year>\d{4}))?\b"
+)
 
 _HEADER_ALIASES: dict[str, set[str]] = {
     "serial": {"stt", "so thu tu"},
@@ -240,10 +242,7 @@ def _parse_sheet(worksheet: Any, report_month: date) -> tuple[DnttSheetResult, l
         worksheet.reset_dimensions()
     first_rows = list(worksheet.iter_rows(min_row=1, max_row=8, values_only=True))
     title_text = " ".join(
-        str(value).strip()
-        for row in first_rows[:3]
-        for value in row
-        if isinstance(value, str) and value.strip()
+        str(value).strip() for row in first_rows[:3] for value in row if isinstance(value, str) and value.strip()
     )
     has_content = any(value is not None for row in first_rows for value in row)
     if not has_content and not _worksheet_has_content(worksheet):
