@@ -327,6 +327,48 @@
     },
     "issues_tabs": {
       "marked_completed": "Marked completed"
+    },
+    "workflows": {
+      "nav_link": "Approvals",
+      "page_title": "Multi-department Approvals & E-Signing",
+      "page_subtitle": "Submit proposals, acceptance reports, and payment requests across departments with cryptographic audit trails.",
+      "new_request": "New approval request",
+      "submit_from_issue": "Submit for approval",
+      "issue_section_title": "Multi-department approvals",
+      "data_locked_banner": "Locked for approval (Round {round} · SHA-256 #{hash}). Core fields cannot be edited until unlocked.",
+      "tabs": {
+        "actionable": "Needs my signature",
+        "waiting": "In progress",
+        "submitted": "Submitted by me",
+        "delegated": "Delegated to me",
+        "completed": "Completed",
+        "templates": "Workflow templates",
+        "signature_settings": "Signature & OOO delegation"
+      },
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING": "Pending approval",
+        "CLARIFICATION_NEEDED": "Clarification needed",
+        "CHANGES_REQUESTED": "Changes requested",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "WITHDRAWN": "Withdrawn"
+      },
+      "actions": {
+        "initial_sign": "Initial & confirm",
+        "advisory_approve": "Co-sign / Advisory note",
+        "final_approve": "Approve & sign",
+        "clerical_seal": "Assign number & seal",
+        "request_changes": "Return to requester",
+        "return_prev_step": "Return to previous stage",
+        "reject": "Reject",
+        "clarify": "Ask / reply clarification",
+        "consult": "Consult specialist",
+        "withdraw": "Withdraw request",
+        "resubmit": "Resubmit next round",
+        "view_voucher": "A4 PDF voucher & QR",
+        "print_pdf": "Print / Save A4 PDF"
+      }
     }
   }
 }

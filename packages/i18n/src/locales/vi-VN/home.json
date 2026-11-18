@@ -327,6 +327,48 @@
     },
     "issues_tabs": {
       "marked_completed": "Đã đánh dấu hoàn thành"
+    },
+    "workflows": {
+      "nav_link": "Trình ký",
+      "page_title": "Trình ký & Phê duyệt Liên Phòng Ban",
+      "page_subtitle": "Lập tờ trình, biên bản nghiệm thu và đề nghị thanh toán xuyên phòng ban kèm chữ ký điện tử & sổ cái kiểm toán bất biến.",
+      "new_request": "Tạo phiếu trình ký",
+      "submit_from_issue": "Trình ký liên phòng ban",
+      "issue_section_title": "Luồng trình ký liên phòng ban",
+      "data_locked_banner": "Hồ sơ đang khóa để trình ký (Lần trình {round} · Mã băm #{hash}). Không thể sửa nội dung gốc khi đang chờ duyệt.",
+      "tabs": {
+        "actionable": "Cần tôi ký duyệt",
+        "waiting": "Đang luân chuyển",
+        "submitted": "Phiếu tôi trình",
+        "delegated": "Duyệt theo ủy quyền",
+        "completed": "Đã hoàn tất",
+        "templates": "Mẫu quy trình",
+        "signature_settings": "Chữ ký & Ủy quyền vắng mặt"
+      },
+      "status": {
+        "DRAFT": "Bản nháp",
+        "PENDING": "Đang trình ký",
+        "CLARIFICATION_NEEDED": "Chờ giải trình",
+        "CHANGES_REQUESTED": "Yêu cầu chỉnh sửa",
+        "APPROVED": "Đã phê duyệt",
+        "REJECTED": "Đã từ chối",
+        "WITHDRAWN": "Đã rút hồ sơ"
+      },
+      "actions": {
+        "initial_sign": "Ký nháy xác nhận",
+        "advisory_approve": "Hội thiêm / Cho ý kiến",
+        "final_approve": "Ký duyệt chính thức",
+        "clerical_seal": "Cấp số & Ban hành",
+        "request_changes": "Trả về người trình sửa",
+        "return_prev_step": "Trả về bước trước",
+        "reject": "Từ chối / Phủ quyết",
+        "clarify": "Hỏi / Phản hồi làm rõ",
+        "consult": "Mời tham vấn thêm",
+        "withdraw": "Rút lại phiếu trình",
+        "resubmit": "Trình lại vòng mới",
+        "view_voucher": "Phiếu trình A4 & QR",
+        "print_pdf": "In / Xuất PDF A4"
+      }
     }
   }
 }

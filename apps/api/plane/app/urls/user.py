@@ -29,6 +29,11 @@ from plane.app.views import (
     UserWorkSpacesEndpoint,
     UserWorkspaceDashboardEndpoint,
 )
+from plane.app.views.workflow import (
+    UserApprovalDelegationDetailEndpoint,
+    UserApprovalDelegationsEndpoint,
+    UserSignatureProfileEndpoint,
+)
 
 urlpatterns = [
     # User Profile
@@ -103,5 +108,20 @@ urlpatterns = [
         "users/me/workspaces/<str:slug>/dashboard/",
         UserWorkspaceDashboardEndpoint.as_view(),
         name="user-workspace-dashboard",
+    ),
+    path(
+        "users/me/signature-profile/",
+        UserSignatureProfileEndpoint.as_view(),
+        name="user-signature-profile",
+    ),
+    path(
+        "users/me/approval-delegations/",
+        UserApprovalDelegationsEndpoint.as_view(),
+        name="user-approval-delegations",
+    ),
+    path(
+        "users/me/approval-delegations/<uuid:pk>/",
+        UserApprovalDelegationDetailEndpoint.as_view(),
+        name="user-approval-delegation-detail",
     ),
 ]

@@ -203,6 +203,12 @@ export const PersonalDashboard = observer(function PersonalDashboard() {
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             <Link
+              href="/workflows/"
+              className="rounded-md px-3 py-2 text-body-xs-medium text-secondary transition-colors hover:bg-layer-1 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {t("home.workflows.nav_link")}
+            </Link>
+            <Link
               href="/dntt/manage/"
               className="rounded-md px-3 py-2 text-body-xs-medium text-secondary transition-colors hover:bg-layer-1 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2"
             >

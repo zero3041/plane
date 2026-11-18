@@ -167,3 +167,31 @@
     0 0 4px --alpha(var(--background-color-accent-primary) / 40%) !important;
   will-change: transform, opacity;
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body:has(#electronic-approval-voucher-a4) * {
+    visibility: hidden !important;
+  }
+
+  body:has(#electronic-approval-voucher-a4) #electronic-approval-voucher-a4,
+  body:has(#electronic-approval-voucher-a4) #electronic-approval-voucher-a4 * {
+    visibility: visible !important;
+  }
+
+  body:has(#electronic-approval-voucher-a4) #electronic-approval-voucher-a4 {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

@@ -49,6 +49,8 @@ export const coreRoutes: RouteConfigEntry[] = [
   layout("./(all)/layout.tsx", [
     // DNTT upload management (instance-wide, outside workspace context)
     route("dntt/manage", "./(all)/dntt/page.tsx"),
+    // Cross-department approval & e-signing center (standalone)
+    route("workflows", "./(all)/workflows/page.tsx"),
 
     // ======================================================================
     // WORKSPACE-SCOPED ROUTES
@@ -67,6 +69,9 @@ export const coreRoutes: RouteConfigEntry[] = [
 
         // Personal dashboards
         route(":workspaceSlug/dashboards", "./(all)/[workspaceSlug]/(projects)/dashboards/page.tsx"),
+
+        // Cross-department approval & e-signing center (workspace-scoped)
+        route(":workspaceSlug/workflows", "./(all)/[workspaceSlug]/(projects)/workflows/page.tsx"),
 
         // Active Cycles
         layout("./(all)/[workspaceSlug]/(projects)/active-cycles/layout.tsx", [

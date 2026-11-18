@@ -45,6 +45,7 @@ from plane.bgtasks.issue_description_version_task import issue_description_versi
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
+    ApprovalInstance,
     CycleIssue,
     FileAsset,
     IntakeIssue,
@@ -75,6 +76,27 @@ from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPagina
 from plane.utils.timezone_converter import user_timezone_converter
 
 from .. import BaseAPIView, BaseViewSet
+
+
+def _issue_locked_by_approval_response(issue_ids) -> Response | None:
+    ids = [issue_ids] if not isinstance(issue_ids, (list, tuple, set)) else list(issue_ids)
+    ids = [pk for pk in ids if pk]
+    if not ids:
+        return None
+    if ApprovalInstance.objects.filter(
+        issue_id__in=ids,
+        is_data_locked=True,
+        status__in=["PENDING", "CLARIFICATION_NEEDED", "APPROVED"],
+        deleted_at__isnull=True,
+    ).exists():
+        return Response(
+            {
+                "error": "issue_locked_by_approval",
+                "detail": "Mục công việc đang được khóa dữ liệu theo hồ sơ trình ký.",
+            },
+            status=status.HTTP_409_CONFLICT,
+        )
+    return None
 
 
 class IssueListEndpoint(BaseAPIView):
@@ -625,7 +647,17 @@ class IssueViewSet(BaseViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], creator=True, model=Issue)
+    def update(self, request, slug, project_id, pk=None, *args, **kwargs):
+        locked_resp = _issue_locked_by_approval_response(pk)
+        if locked_resp is not None:
+            return locked_resp
+        return super().update(request, slug=slug, project_id=project_id, pk=pk, *args, **kwargs)
+
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], creator=True, model=Issue)
     def partial_update(self, request, slug, project_id, pk=None):
+        locked_resp = _issue_locked_by_approval_response(pk)
+        if locked_resp is not None:
+            return locked_resp
         queryset = self.get_queryset()
         queryset = self.apply_annotations(queryset)
 
@@ -715,6 +747,9 @@ class IssueViewSet(BaseViewSet):
 
     @allow_permission([ROLE.ADMIN], creator=True, model=Issue)
     def destroy(self, request, slug, project_id, pk=None):
+        locked_resp = _issue_locked_by_approval_response(pk)
+        if locked_resp is not None:
+            return locked_resp
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
 
         issue.delete()
@@ -777,6 +812,10 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         if not len(issue_ids):
             return Response({"error": "Issue IDs are required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        locked_resp = _issue_locked_by_approval_response(issue_ids)
+        if locked_resp is not None:
+            return locked_resp
 
         issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=issue_ids)
 

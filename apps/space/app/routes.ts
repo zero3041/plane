@@ -12,6 +12,7 @@ export default [
   route(":workspaceSlug/:projectId", "./[workspaceSlug]/[projectId]/page.tsx"),
   layout("./issues/[anchor]/layout.tsx", [route("issues/:anchor", "./issues/[anchor]/page.tsx")]),
   route("dntt/:token", "./dntt/[token]/page.tsx"),
+  route("verify/:token", "./verify/[token]/page.tsx"),
   // Catch-all route for 404 handling
   route("*", "./not-found.tsx"),
 ] satisfies RouteConfig;

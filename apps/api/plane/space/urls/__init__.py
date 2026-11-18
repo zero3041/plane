@@ -7,6 +7,7 @@ from .issue import urlpatterns as issue_urls
 from .project import urlpatterns as project_urls
 from .asset import urlpatterns as asset_urls
 from .dntt import urlpatterns as dntt_urls
+from .workflow import urlpatterns as workflow_urls
 
 
-urlpatterns = [*intake_urls, *issue_urls, *project_urls, *asset_urls, *dntt_urls]
+urlpatterns = [*intake_urls, *issue_urls, *project_urls, *asset_urls, *dntt_urls, *workflow_urls]

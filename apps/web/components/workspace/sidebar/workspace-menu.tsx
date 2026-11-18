@@ -7,6 +7,7 @@
 import React from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
+import { FileCheck2 } from "lucide-react";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
 // plane imports
 import {
@@ -69,6 +70,13 @@ export const SidebarWorkspaceMenu = observer(function SidebarWorkspaceMenu() {
       href: `/${workspaceSlug}/dashboards/`,
       access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
       Icon: DashboardsOutline,
+    },
+    {
+      key: "workflows",
+      labelTranslationKey: "sidebar.workflows",
+      href: `/${workspaceSlug}/workflows/`,
+      access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
+      Icon: FileCheck2,
     },
   ];
 

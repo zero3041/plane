@@ -99,8 +99,12 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
 
   return (
     <div
+      role="presentation"
       onClick={(e) => {
         // TODO: Remove extra div and move event propagation to button
+        e.stopPropagation();
+      }}
+      onKeyDown={(e) => {
         e.stopPropagation();
       }}
     >

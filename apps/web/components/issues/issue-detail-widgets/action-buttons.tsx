@@ -5,11 +5,13 @@
  */
 
 import React from "react";
+import { FileCheck2 } from "lucide-react";
 import { AttachOutline, LinkOutline, RelationsOutline, ViewsOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 // plane imports
 import type { TIssueServiceType, TWorkItemWidgets } from "@plane/types";
 // local imports
+import { IssueApprovalActionButton } from "./approvals";
 import { IssueAttachmentActionButton } from "./attachments";
 import { IssueLinksActionButton } from "./links";
 import { RelationActionButton } from "./relations";
@@ -82,6 +84,22 @@ export function IssueDetailWidgetActionButtons(props: Props) {
             <IssueDetailWidgetButton
               title={t("common.attach")}
               icon={<AttachOutline className="h-3.5 w-3.5 flex-shrink-0" />}
+              disabled={disabled}
+            />
+          }
+          disabled={disabled}
+          issueServiceType={issueServiceType}
+        />
+      )}
+      {!hideWidgets?.includes("approvals") && (
+        <IssueApprovalActionButton
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          issueId={issueId}
+          customButton={
+            <IssueDetailWidgetButton
+              title={t("home.workflows.submit_from_issue")}
+              icon={<FileCheck2 className="h-3.5 w-3.5 flex-shrink-0" />}
               disabled={disabled}
             />
           }
