@@ -56,6 +56,7 @@ export const RESTRICTED_URLS: string[] = [
   "config",
   "workflow",
   "workflows",
+  "hr",
   "epics",
   "epic",
   "story",

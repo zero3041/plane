@@ -40,7 +40,8 @@ export abstract class APIService {
     this.axiosInstance.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response && error.response.status === 401) {
+        const isCurrentUserRequest = error.config?.url?.includes("/api/users/me/") ?? false;
+        if (error.response?.status === 401 && isCurrentUserRequest) {
           const currentPath = window.location.pathname;
           // The entry page ("/") runs its own current-user request on mount;
           // when the session is expired that request 401s too, and redirecting

@@ -331,7 +331,7 @@
     "workflows": {
       "nav_link": "Trình ký",
       "page_title": "Trình ký & Phê duyệt Liên Phòng Ban",
-      "page_subtitle": "Lập tờ trình, biên bản nghiệm thu và đề nghị thanh toán xuyên phòng ban kèm chữ ký điện tử & sổ cái kiểm toán bất biến.",
+  "page_subtitle": "Lập tờ trình, biên bản nghiệm thu và đề nghị thanh toán liên phòng ban, kèm chữ ký điện tử và sổ kiểm toán không thể chỉnh sửa.",
       "new_request": "Tạo phiếu trình ký",
       "submit_from_issue": "Trình ký liên phòng ban",
       "issue_section_title": "Luồng trình ký liên phòng ban",
@@ -356,7 +356,7 @@
       },
       "actions": {
         "initial_sign": "Ký nháy xác nhận",
-        "advisory_approve": "Hội thiêm / Cho ý kiến",
+    "advisory_approve": "Tham gia ý kiến",
         "final_approve": "Ký duyệt chính thức",
         "clerical_seal": "Cấp số & Ban hành",
         "request_changes": "Trả về người trình sửa",
@@ -366,9 +366,14 @@
         "consult": "Mời tham vấn thêm",
         "withdraw": "Rút lại phiếu trình",
         "resubmit": "Trình lại vòng mới",
-        "view_voucher": "Phiếu trình A4 & QR",
+        "view_voucher": "Phiếu trình A4 & xác thực",
         "print_pdf": "In / Xuất PDF A4"
       }
+    },
+    "hr": {
+      "nav_link": "Nhân sự",
+      "page_title": "Danh bạ Nhân sự & Sơ đồ Tổ chức Văn Minh",
+      "page_subtitle": "Đồng bộ toàn bộ 833 nhân sự, 5 khối, 34 phòng ban/bộ phận từ VMHRM kèm email nội bộ chuẩn hóa và liên kết không gian làm việc."
     }
   }
 }

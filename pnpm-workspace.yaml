@@ -99,6 +99,7 @@ catalog:
   "compression": "1.8.2"
   "cors": "^2.8.5"
   "date-fns": "^4.1.0"
+  "docx-preview": "0.4.1"
   "dotenv": "16.4.7"
   "effect": "3.20.0"
   "emoji-picker-react": "^4.5.16"
@@ -186,6 +187,7 @@ catalog:
   "zod": "^3.25.76"
 
 overrides:
+  "cross-spawn@7": "^7.1.0"
   # Force a single React across the whole graph. With node-linker=isolated,
   # auto-install-peers and resolution-mode=highest, a dependency still declaring a
   # React 18 peer can otherwise pull in a second copy, which surfaces as an invalid

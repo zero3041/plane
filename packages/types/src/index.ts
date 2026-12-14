@@ -24,6 +24,7 @@ export * from "./estimate";
 export * from "./favorite";
 export * from "./file";
 export * from "./home";
+export * from "./hr";
 export * from "./importer";
 export * from "./inbox";
 export * from "./instance";

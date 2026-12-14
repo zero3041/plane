@@ -47,6 +47,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
+from plane.workflow.notifications import WorkflowIssueActivityPrivacyMixin
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -330,7 +331,7 @@ class IssueCreateSerializer(BaseSerializer):
         return super().update(instance, validated_data)
 
 
-class IssueActivitySerializer(BaseSerializer):
+class IssueActivitySerializer(WorkflowIssueActivityPrivacyMixin, BaseSerializer):
     actor_detail = UserLiteSerializer(read_only=True, source="actor")
     issue_detail = IssueFlatSerializer(read_only=True, source="issue")
     project_detail = ProjectLiteSerializer(read_only=True, source="project")

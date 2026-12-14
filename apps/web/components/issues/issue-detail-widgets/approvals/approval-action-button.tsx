@@ -4,13 +4,12 @@
  * See the LICENSE file for details.
  */
 
-import type { MouseEvent, ReactNode } from "react";
-import { useState } from "react";
+import React from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { observer } from "mobx-react";
-import { useSWRConfig } from "swr";
+import { useNavigate } from "react-router";
 import { FileCheck2 } from "lucide-react";
 import type { TIssueServiceType } from "@plane/types";
-import { CreateApprovalModal } from "@/components/workflows/create-approval-modal";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 
 interface IssueApprovalActionButtonProps {
@@ -26,38 +25,36 @@ export const IssueApprovalActionButton = observer(function IssueApprovalActionBu
   props: IssueApprovalActionButtonProps
 ) {
   const { workspaceSlug, projectId, issueId, issueServiceType, disabled = false, customButton } = props;
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const { mutate } = useSWRConfig();
+  const navigate = useNavigate();
   const {
     issue: { getIssueById },
   } = useIssueDetail(issueServiceType);
 
   const issue = getIssueById(issueId);
+  const studioHref = `/${workspaceSlug}/workflows/new/?issueId=${encodeURIComponent(issueId)}&projectId=${encodeURIComponent(projectId)}&title=${encodeURIComponent(issue?.name ?? "")}`;
 
-  const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleOpenStudio = (event: MouseEvent<HTMLElement>) => {
     event.preventDefault();
     event.stopPropagation();
     if (disabled) return;
-    setIsModalOpen(true);
+    navigate(studioHref);
   };
 
-  return (
-    <>
-      <button type="button" onClick={handleOpen} disabled={disabled}>
-        {customButton ?? <FileCheck2 className="size-4 text-secondary" />}
-      </button>
+  if (customButton && React.isValidElement(customButton)) {
+    return React.cloneElement(customButton as ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void }>, {
+      onClick: handleOpenStudio,
+    });
+  }
 
-      <CreateApprovalModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        defaultWorkspaceSlug={workspaceSlug}
-        defaultProjectId={projectId}
-        defaultIssueId={issueId}
-        defaultTitle={issue?.name ?? ""}
-        onCreated={async () => {
-          await mutate(["WORKFLOW_ISSUE_APPROVALS", issueId]);
-        }}
-      />
-    </>
+  return (
+    <button
+      type="button"
+      onClick={handleOpenStudio}
+      disabled={disabled}
+      aria-label="Trình ký liên phòng ban"
+      className="inline-flex items-center justify-center rounded p-1 text-secondary transition-colors hover:bg-layer-1 hover:text-primary disabled:opacity-50"
+    >
+      {customButton ?? <FileCheck2 className="size-4" />}
+    </button>
   );
 });

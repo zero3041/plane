@@ -6,6 +6,8 @@
 
 import { API_BASE_URL } from "@plane/constants";
 import type {
+  IApprovalAccessGrant,
+  IApprovalAccessList,
   IApprovalClarifyPayload,
   IApprovalConsultPayload,
   IApprovalDecisionPayload,
@@ -13,18 +15,24 @@ import type {
   IApprovalDelegationPayload,
   IApprovalInboxResponse,
   IApprovalInstanceDetail,
-  IApprovalUserSummary,
+  IApprovalTrashResponse,
   IApprovalVoucherResponse,
-  IApprovalWorkspaceSummary,
   ICreateApprovalInstancePayload,
+  IPublicApprovalVerificationResponse,
   IResubmitApprovalPayload,
   IUserSignatureProfile,
   IUserSignatureProfilePayload,
+  IWorkflowDirectoryResponse,
+  IWorkflowScopeAccess,
   IWorkflowTemplate,
   IWorkflowTemplatePayload,
   TApprovalInboxTab,
+  TApprovalScopeGrantPayload,
 } from "@plane/types";
 import { APIService } from "@/services/api.service";
+import { AuthService } from "@/services/auth.service";
+
+const authService = new AuthService();
 
 export class WorkflowService extends APIService {
   constructor() {
@@ -46,11 +54,20 @@ export class WorkflowService extends APIService {
     return response.data;
   }
 
-  async getDirectory(): Promise<{ workspaces: IApprovalWorkspaceSummary[]; users: IApprovalUserSummary[] }> {
-    const response = await this.get("/api/workflows/directory/");
+  async getDirectory(params?: { workspace_slug?: string; q?: string }): Promise<IWorkflowDirectoryResponse> {
+    const cleanParams: Record<string, string> = {};
+    if (params?.workspace_slug) cleanParams.workspace_slug = params.workspace_slug;
+    if (params?.q) cleanParams.q = params.q;
+    const response = await this.get("/api/workflows/directory/", {
+      params: Object.keys(cleanParams).length > 0 ? cleanParams : undefined,
+    });
     return {
       workspaces: response.data?.workspaces ?? [],
       users: response.data?.users ?? [],
+      my_full_name: response.data?.my_full_name ?? "",
+      my_primary_workspace_slug: response.data?.my_primary_workspace_slug ?? null,
+      my_workspace_slugs: response.data?.my_workspace_slugs ?? [],
+      my_direct_manager: response.data?.my_direct_manager ?? null,
     };
   }
 
@@ -58,20 +75,96 @@ export class WorkflowService extends APIService {
     tab?: TApprovalInboxTab;
     workspace_slug?: string;
     issue_id?: string;
+    instance_id?: string;
     q?: string;
   }): Promise<IApprovalInboxResponse> {
     const cleanParams: Record<string, string> = {};
     if (params?.tab) cleanParams.tab = params.tab;
     if (params?.workspace_slug) cleanParams.workspace_slug = params.workspace_slug;
     if (params?.issue_id) cleanParams.issue_id = params.issue_id;
+    if (params?.instance_id) cleanParams.instance_id = params.instance_id;
     if (params?.q) cleanParams.q = params.q;
     const response = await this.get("/api/workflows/inbox/", { params: cleanParams });
     return response.data;
   }
 
   async getInstance(id: string): Promise<IApprovalInstanceDetail> {
-    const response = await this.get(`/api/workflows/instances/${id}/`);
+    try {
+      const response = await this.get(`/api/workflows/instances/${id}/`);
+      return response.data;
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status !== 401) throw error;
+
+      const inboxResponse = await this.getInbox({ tab: "all", instance_id: id });
+      if (inboxResponse.selected_instance_detail) return inboxResponse.selected_instance_detail;
+      throw error;
+    }
+  }
+
+  async getTrash(workspaceSlug?: string): Promise<IApprovalTrashResponse> {
+    const response = await this.get("/api/workflows/trash/", {
+      params: workspaceSlug ? { workspace_slug: workspaceSlug } : undefined,
+    });
     return response.data;
+  }
+
+  async moveDraftToTrash(id: string): Promise<void> {
+    await this.post(`/api/workflows/instances/${encodeURIComponent(id)}/trash/`, {}, await this.getMutationConfig());
+  }
+
+  async restoreDraft(id: string): Promise<void> {
+    await this.post(`/api/workflows/trash/${encodeURIComponent(id)}/restore/`, {}, await this.getMutationConfig());
+  }
+
+  async deleteDraftPermanently(id: string): Promise<void> {
+    await this.delete(`/api/workflows/trash/${encodeURIComponent(id)}/`, undefined, await this.getMutationConfig());
+  }
+
+  async getWorkflowAccess(): Promise<IWorkflowScopeAccess> {
+    const response = await this.get("/api/workflows/access/");
+    return response.data;
+  }
+
+  async grantWorkflowAccess(payload: TApprovalScopeGrantPayload): Promise<IApprovalAccessGrant> {
+    const response = await this.post("/api/workflows/access/", payload, await this.getMutationConfig());
+    return response.data;
+  }
+
+  async revokeWorkflowAccess(grantId: string): Promise<void> {
+    await this.delete(
+      `/api/workflows/access/${encodeURIComponent(grantId)}/`,
+      undefined,
+      await this.getMutationConfig()
+    );
+  }
+
+  async getInstanceAccess(id: string): Promise<IApprovalAccessList> {
+    const response = await this.get(`/api/workflows/instances/${encodeURIComponent(id)}/access/`);
+    return response.data;
+  }
+
+  async grantInstanceAccess(id: string, userId: string): Promise<IApprovalAccessGrant> {
+    const response = await this.post(
+      `/api/workflows/instances/${encodeURIComponent(id)}/access/`,
+      { user_id: userId },
+      await this.getMutationConfig()
+    );
+    return response.data;
+  }
+
+  async revokeInstanceAccess(id: string, grantId: string): Promise<void> {
+    await this.delete(
+      `/api/workflows/instances/${encodeURIComponent(id)}/access/${encodeURIComponent(grantId)}/`,
+      undefined,
+      await this.getMutationConfig()
+    );
+  }
+
+  private async getMutationConfig() {
+    const { csrf_token } = await authService.requestCSRFToken();
+    if (!csrf_token) throw new Error("CSRF token not found");
+    return { headers: { "X-CSRFToken": csrf_token } };
   }
 
   async createInstance(payload: ICreateApprovalInstancePayload): Promise<IApprovalInstanceDetail> {
@@ -123,7 +216,22 @@ export class WorkflowService extends APIService {
   }
 
   async getVoucher(instanceId: string): Promise<IApprovalVoucherResponse> {
-    const response = await this.get(`/api/workflows/instances/${instanceId}/voucher/`);
+    try {
+      const response = await this.get(`/api/workflows/instances/${instanceId}/voucher/`);
+      return response.data;
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status !== 401) throw error;
+
+      const inboxResponse = await this.getInbox({ tab: "all", instance_id: instanceId });
+      if (inboxResponse.selected_instance_voucher) return inboxResponse.selected_instance_voucher;
+      throw error;
+    }
+  }
+
+  async getPublicVerification(token: string, hashQuery?: string): Promise<IPublicApprovalVerificationResponse> {
+    const params = hashQuery ? { params: { h: hashQuery } } : {};
+    const response = await this.get(`/api/public/workflows/verify/${encodeURIComponent(token)}/`, params);
     return response.data;
   }
 

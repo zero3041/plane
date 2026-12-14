@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from plane.app.views.base import BaseAPIView
+from plane.db.models import ApprovalInstanceStatus
 from plane.workflow.serializers import get_instance_detail_queryset, serialize_public_verification
 
 _VERIFY_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{16,80}$")
@@ -49,7 +50,11 @@ class PublicWorkflowVerifyEndpoint(BaseAPIView):
                 )
             )
 
-        instance = get_instance_detail_queryset().filter(verification_token=token).first()
+        instance = (
+            get_instance_detail_queryset()
+            .filter(verification_token=token, status=ApprovalInstanceStatus.APPROVED)
+            .first()
+        )
         if instance is None:
             return _apply_public_security_headers(
                 Response(

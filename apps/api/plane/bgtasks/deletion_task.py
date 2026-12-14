@@ -113,6 +113,7 @@ def restore_related_objects(app_label, model_name, instance_pk, using=None):
 @shared_task
 def hard_delete():
     from plane.db.models import (
+        ApprovalInstance,
         Workspace,
         Project,
         Cycle,
@@ -185,6 +186,9 @@ def hard_delete():
 
     # Iterate through all models
     for model in all_models:
+        # Workflow drafts require the trash endpoint to preserve their audit ledger.
+        if model is ApprovalInstance:
+            continue
         # Check if the model has a 'deleted_at' field
         if hasattr(model, "deleted_at"):
             # Get all instances where 'deleted_at' is greater than 30 days ago

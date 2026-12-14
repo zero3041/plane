@@ -171,27 +171,202 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm;
+    margin: 10mm;
   }
 
-  body:has(#electronic-approval-voucher-a4) * {
-    visibility: hidden !important;
+  @page ttr-gis {
+    size: A4 portrait;
+    margin: 10mm 10mm 14mm;
+
+    @bottom-left {
+      color: #000;
+      content: "Ngày ban hành: 20/06/2025";
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+    }
+
+    @bottom-right {
+      color: #000;
+      content: "Trang: " counter(page) "/" counter(pages);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+    }
   }
 
-  body:has(#electronic-approval-voucher-a4) #electronic-approval-voucher-a4,
-  body:has(#electronic-approval-voucher-a4) #electronic-approval-voucher-a4 * {
-    visibility: visible !important;
+  body:has(#workflow-voucher-print-root) {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
   }
 
-  body:has(#electronic-approval-voucher-a4) #electronic-approval-voucher-a4 {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+  body:has(#workflow-voucher-print-root) > *:not(#workflow-voucher-print-root) {
+    display: none !important;
+  }
+
+  body:has(#workflow-voucher-print-root) > #workflow-voucher-print-root {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(#workflow-voucher-print-root) #electronic-approval-voucher-print {
+    page: ttr-gis;
+    position: static !important;
+    display: block !important;
+    box-sizing: border-box !important;
     width: 100% !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
     box-shadow: none !important;
     border: none !important;
+    break-inside: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body:has(#workflow-voucher-print-root) #electronic-approval-voucher-print,
+  body:has(#workflow-voucher-print-root) #electronic-approval-voucher-print * {
+    visibility: visible !important;
+  }
+
+  body:has(#workflow-voucher-print-root) #electronic-approval-voucher-print .break-inside-avoid {
+    break-inside: avoid-page !important;
+  }
+
+  body:has(#approval-instance-page) * {
+    visibility: hidden !important;
+  }
+
+  body:has(#approval-instance-page) #approval-instance-page,
+  body:has(#approval-instance-page) #approval-instance-page * {
+    visibility: visible !important;
+  }
+
+  body:has(#approval-instance-page) #approval-instance-page {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+}
+
+@layer components {
+  .workflow-markdown {
+    line-height: 1.2;
+  }
+
+  .workflow-markdown p {
+    white-space: pre-wrap;
+  }
+
+  .workflow-markdown-list {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .workflow-markdown-list-item {
+    display: grid;
+    grid-template-columns: 7mm minmax(0, 1fr);
+    margin-top: 0.5mm;
+  }
+
+  .workflow-markdown ol {
+    list-style: decimal;
+    padding-left: 7mm;
+  }
+
+  .workflow-markdown-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .workflow-markdown table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 2mm;
+  }
+
+  .workflow-markdown th,
+  .workflow-markdown td {
+    border: 1px solid #000;
+    padding: 1.5mm;
+    text-align: inherit;
+    vertical-align: top;
+  }
+
+  .workflow-markdown th {
+    font-weight: 700;
+  }
+
+  .workflow-markdown blockquote {
+    border-left: 1px solid #000;
+    padding-left: 3mm;
+  }
+
+  .workflow-rich-text-content .ProseMirror {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .workflow-ttr-editor .ProseMirror,
+  .workflow-ttr-editor .ProseMirror *,
+  .ttr-gis-sans .workflow-rich-text-content .ProseMirror,
+  .ttr-gis-sans .workflow-rich-text-content .ProseMirror * {
+    font-family: "Calibri Light", Calibri, Arial, sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .workflow-rich-text-content .table-wrapper {
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .workflow-rich-text-content .table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    margin: 1mm 0;
+  }
+
+  .workflow-rich-text-content .table-wrapper th,
+  .workflow-rich-text-content .table-wrapper td {
+    border: 1px solid #000;
+    padding: 1.5mm;
+    vertical-align: top;
+  }
+
+  .workflow-rich-text-content .table-wrapper th {
+    font-weight: 700;
+  }
+
+  .ttr-gis-serif {
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  .ttr-gis-sans {
+    font-family: "Calibri Light", Calibri, Arial, sans-serif;
+  }
+}
+
+@media screen {
+  #workflow-voucher-print-root {
+    display: none;
   }
 }

@@ -109,7 +109,7 @@ function TaskRow({ task }: { task: IApprovalTask }) {
           <div className="flex flex-wrap items-center gap-2">
             {task.decided_at && <span>Lúc {formatDateTimeVi(task.decided_at)}</span>}
             {task.signed_snapshot_sha256 && (
-              <span className="font-mono">SHA #{truncateHash(task.signed_snapshot_sha256, 8)}</span>
+              <span className="font-mono">Mã băm #{truncateHash(task.signed_snapshot_sha256, 8)}</span>
             )}
           </div>
           {task.signature_image_data_url && (
@@ -207,7 +207,7 @@ export function ApprovalStepper({ round, hasAdvisoryNotes = false, compact = fal
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-primary" aria-hidden="true" />
             <div className="min-w-0 flex-1 space-y-2">
               <p className="text-body-sm-semibold text-warning-primary">
-                Lưu ý hội thiêm / Tham mưu chuyên môn trình cấp phê duyệt
+                Lưu ý tham gia ý kiến và đề xuất chuyên môn trình cấp phê duyệt
               </p>
               {advisoryCallouts.length > 0 ? (
                 <ul className="space-y-1.5">
@@ -278,7 +278,7 @@ export function ApprovalStepper({ round, hasAdvisoryNotes = false, compact = fal
                       ) : (
                         stage.sla_hours > 0 && (
                           <span className="text-caption-sm-regular text-tertiary">
-                            SLA định mức: {stage.sla_hours}h
+                            Thời hạn xử lý: {stage.sla_hours} giờ
                           </span>
                         )
                       )}

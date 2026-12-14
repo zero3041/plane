@@ -4,10 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import useSWR from "swr";
-import { ArrowRight, Building2, CheckCircle2, Layers, Users } from "lucide-react";
+import { Building2, CheckCircle2, Sparkles, UserCheck, Users } from "lucide-react";
 import { Button } from "@makeplane/propel/components/button";
 import {
   Dialog,
@@ -23,16 +23,20 @@ import type {
   IApprovalInstanceDetail,
   ICreateApprovalInstancePayload,
   IWorkflowFormFieldSchema,
+  IWorkflowStageDefinition,
   IWorkflowTemplate,
 } from "@plane/types";
 import { workflowService } from "@/services/workflow.service";
+import { RouteComposer } from "./route-composer";
 import {
+  cloneTemplateStages,
+  formatUserPreviewChip,
   formatVndAmount,
-  getActionTypeLabel,
-  getQuorumBadgeInfo,
+  getTemplateCategoryKey,
   getWorkflowErrorMessage,
-  sortByNumber,
+  prioritizeTemplatesForCreator,
 } from "./workflow-helpers";
+import type { TTemplateCategoryKey } from "./workflow-helpers";
 
 export interface CreateApprovalModalProps {
   isOpen: boolean;
@@ -42,6 +46,22 @@ export interface CreateApprovalModalProps {
   defaultProjectId?: string;
   defaultIssueId?: string;
   defaultTitle?: string;
+}
+
+const TEMPLATE_CATEGORY_TABS: Array<{ key: TTemplateCategoryKey; label: string }> = [
+  { key: "all", label: "Tất cả mẫu" },
+  { key: "multi_dept", label: "Đa phòng ban & Chủ trương" },
+  { key: "finance_procurement", label: "Tài chính & Mua sắm" },
+  { key: "hr_admin", label: "Nhân sự & Hành chính" },
+  { key: "operations_it", label: "Nghiệp vụ & CNTT" },
+];
+
+function isHighlightedTemplate(code: string, hasLinkedIssue: boolean): boolean {
+  const upper = code.toUpperCase();
+  if (hasLinkedIssue) {
+    return upper === "TO_TRINH_CHU_TRUONG" || upper === "TO_TRINH_CNTT";
+  }
+  return upper === "TRINH_KY_TU_CHON" || upper === "TO_TRINH_CHU_TRUONG";
 }
 
 function FormSchemaFieldInput({
@@ -97,6 +117,13 @@ function FormSchemaFieldInput({
     );
   }
 
+  let inputType: "text" | "number" | "date" = "text";
+  if (field.type === "number") {
+    inputType = "number";
+  } else if (field.type === "date") {
+    inputType = "date";
+  }
+
   return (
     <label className="block space-y-1.5 text-body-xs-medium text-secondary">
       <span>
@@ -104,10 +131,10 @@ function FormSchemaFieldInput({
         {field.required ? " *" : ""}
       </span>
       <input
-        type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}
+        type={inputType}
         required={field.required}
         value={stringVal}
-        onChange={(e) => onChange(field.type === "number" ? e.target.value : e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         className="h-9 w-full rounded-md border border-subtle bg-surface-1 px-3 text-body-xs-regular text-primary"
       />
     </label>
@@ -123,22 +150,36 @@ export function CreateApprovalModal({
   defaultIssueId,
   defaultTitle,
 }: CreateApprovalModalProps) {
-  const { data: templates = [], isLoading: templatesLoading } = useSWR(isOpen ? "WORKFLOW_TEMPLATES" : null, () =>
-    workflowService.getTemplates()
-  );
+  const {
+    data: templates = [],
+    isLoading: templatesLoading,
+    mutate: mutateTemplates,
+  } = useSWR(isOpen ? "WORKFLOW_TEMPLATES" : null, () => workflowService.getTemplates());
   const { data: directory } = useSWR(isOpen ? "WORKFLOW_DIRECTORY" : null, () => workflowService.getDirectory());
 
-  const activeTemplates = templates.filter((tpl) => tpl.is_active);
+  const hasLinkedIssue = Boolean(defaultIssueId);
+  const prioritizedTemplates = useMemo(
+    () =>
+      prioritizeTemplatesForCreator(
+        templates.filter((tpl) => tpl.is_active),
+        hasLinkedIssue
+      ),
+    [templates, hasLinkedIssue]
+  );
+
+  const [categoryTab, setCategoryTab] = useState<TTemplateCategoryKey>("all");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [customStages, setCustomStages] = useState<IWorkflowStageDefinition[]>([]);
+  const [loadedStagesForTemplateId, setLoadedStagesForTemplateId] = useState("");
+
   const [title, setTitle] = useState(defaultTitle ?? "");
   const [summary, setSummary] = useState("");
   const [originWorkspaceSlug, setOriginWorkspaceSlug] = useState(defaultWorkspaceSlug ?? "");
+  const [hasTouchedOriginWorkspace, setHasTouchedOriginWorkspace] = useState(false);
   const [totalAmount, setTotalAmount] = useState("0");
   const [dnttReferenceNumber, setDnttReferenceNumber] = useState("");
   const [requireExecutive, setRequireExecutive] = useState(false);
   const [formData, setFormData] = useState<Record<string, unknown>>({});
-  const [nodeOverrides, setNodeOverrides] = useState<Record<string, string[]>>({});
-  const [showApproverOverrides, setShowApproverOverrides] = useState(false);
   const [submitImmediately, setSubmitImmediately] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -146,57 +187,128 @@ export function CreateApprovalModal({
   useEffect(() => {
     if (isOpen) {
       setTitle(defaultTitle ?? "");
-      setOriginWorkspaceSlug(defaultWorkspaceSlug ?? "");
+      setOriginWorkspaceSlug(defaultWorkspaceSlug || directory?.my_primary_workspace_slug || "");
+      setHasTouchedOriginWorkspace(false);
+      setCategoryTab("all");
       setErrorMessage("");
     }
-  }, [isOpen, defaultTitle, defaultWorkspaceSlug]);
+  }, [isOpen, defaultTitle, defaultWorkspaceSlug, directory?.my_primary_workspace_slug]);
 
   useEffect(() => {
-    if (isOpen && !selectedTemplateId && activeTemplates.length > 0) {
-      setSelectedTemplateId(activeTemplates[0].id);
+    if (
+      isOpen &&
+      !hasTouchedOriginWorkspace &&
+      !originWorkspaceSlug &&
+      (defaultWorkspaceSlug || directory?.my_primary_workspace_slug)
+    ) {
+      setOriginWorkspaceSlug(defaultWorkspaceSlug || directory?.my_primary_workspace_slug || "");
     }
-  }, [isOpen, selectedTemplateId, activeTemplates]);
+  }, [
+    isOpen,
+    hasTouchedOriginWorkspace,
+    originWorkspaceSlug,
+    defaultWorkspaceSlug,
+    directory?.my_primary_workspace_slug,
+  ]);
+
+  useEffect(() => {
+    if (!isOpen || prioritizedTemplates.length === 0) return;
+    const stillExists = prioritizedTemplates.some((tpl) => tpl.id === selectedTemplateId);
+    if (!selectedTemplateId || !stillExists) {
+      setSelectedTemplateId(prioritizedTemplates[0].id);
+    }
+  }, [isOpen, prioritizedTemplates, selectedTemplateId]);
 
   const selectedTemplate: IWorkflowTemplate | undefined =
-    activeTemplates.find((tpl) => tpl.id === selectedTemplateId) ?? activeTemplates[0];
+    prioritizedTemplates.find((tpl) => tpl.id === selectedTemplateId) ?? prioritizedTemplates[0];
+
+  useEffect(() => {
+    if (!selectedTemplate) return;
+    if (loadedStagesForTemplateId !== selectedTemplate.id) {
+      setCustomStages(cloneTemplateStages(selectedTemplate.stages));
+      setLoadedStagesForTemplateId(selectedTemplate.id);
+    }
+  }, [selectedTemplate, loadedStagesForTemplateId]);
+
+  const visibleTemplates = useMemo(() => {
+    if (categoryTab === "all") return prioritizedTemplates;
+    return prioritizedTemplates.filter((tpl) => getTemplateCategoryKey(tpl) === categoryTab);
+  }, [categoryTab, prioritizedTemplates]);
+
+  const selectedOriginWorkspace = useMemo(
+    () => (directory?.workspaces ?? []).find((ws) => ws.slug === originWorkspaceSlug),
+    [directory?.workspaces, originWorkspaceSlug]
+  );
+
+  const isRouteModified = useMemo(() => {
+    if (!selectedTemplate) return false;
+    const defaultJson = JSON.stringify(cloneTemplateStages(selectedTemplate.stages));
+    const currentJson = JSON.stringify(cloneTemplateStages(customStages));
+    return defaultJson !== currentJson;
+  }, [customStages, selectedTemplate]);
 
   const numericAmount = Number(totalAmount || "0") || 0;
 
-  const toggleNodeUserOverride = (nodeKey: string, userId: string) => {
-    setNodeOverrides((prev) => {
-      const current = prev[nodeKey] ?? [];
-      const next = current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId];
-      return {
-        ...prev,
-        [nodeKey]: next,
-      };
-    });
+  const handleSelectTemplate = (tpl: IWorkflowTemplate) => {
+    setSelectedTemplateId(tpl.id);
+    setCustomStages(cloneTemplateStages(tpl.stages));
+    setLoadedStagesForTemplateId(tpl.id);
+    setFormData({});
+    setErrorMessage("");
+  };
+
+  const handleResetStagesToDefault = () => {
+    if (!selectedTemplate) return;
+    setCustomStages(cloneTemplateStages(selectedTemplate.stages));
+  };
+
+  const validateCustomStages = (): string | null => {
+    if (customStages.length === 0) {
+      return "Luồng phê duyệt cần có ít nhất 1 bước.";
+    }
+    for (const stage of customStages) {
+      if (stage.nodes.length === 0) {
+        return `Bước ${stage.sequence_order} chưa có phòng ban / người ký nào.`;
+      }
+      for (const node of stage.nodes) {
+        if (
+          node.resolver_type === "EXPLICIT_USERS" &&
+          (!node.explicit_user_ids || node.explicit_user_ids.length === 0)
+        ) {
+          const nodeLabel = node.department_label || node.name || "Điểm ký";
+          return `Bước ${stage.sequence_order} (${nodeLabel}): Vui lòng chọn ít nhất 1 cán bộ ký duyệt đích danh hoặc chuyển sang chế độ tự động.`;
+        }
+      }
+    }
+    return null;
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedTemplate || !title.trim() || isSubmitting) return;
 
+    const stageValidationError = validateCustomStages();
+    if (stageValidationError) {
+      setErrorMessage(stageValidationError);
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage("");
     try {
-      const cleanedOverrides: Record<string, string[]> = {};
-      for (const [nodeKey, userIds] of Object.entries(nodeOverrides)) {
-        if (userIds.length > 0) cleanedOverrides[nodeKey] = userIds;
-      }
-
       const payload: ICreateApprovalInstancePayload = {
         template_id: selectedTemplate.id,
         title: title.trim(),
         summary: summary.trim(),
-        origin_workspace_slug: originWorkspaceSlug || defaultWorkspaceSlug || null,
+        origin_workspace_slug:
+          originWorkspaceSlug || defaultWorkspaceSlug || directory?.my_primary_workspace_slug || null,
         origin_project_id: defaultProjectId || null,
         issue_id: defaultIssueId || null,
         dntt_reference_number: dnttReferenceNumber.trim(),
         total_amount: totalAmount.trim() || "0",
         require_executive: requireExecutive,
         form_data: formData,
-        node_approver_overrides: Object.keys(cleanedOverrides).length > 0 ? cleanedOverrides : undefined,
+        custom_stages: cloneTemplateStages(customStages),
         submit_immediately: submitImmediately,
       };
 
@@ -212,6 +324,15 @@ export function CreateApprovalModal({
     }
   };
 
+  let submitButtonLabel = "Lưu bản nháp";
+  if (isSubmitting) {
+    submitButtonLabel = "Đang khởi tạo...";
+  } else if (submitImmediately) {
+    submitButtonLabel = "Tạo & Gửi trình ký ngay";
+  }
+
+  const directManager = directory?.my_direct_manager ?? null;
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
       <DialogContent size="xl">
@@ -219,7 +340,9 @@ export function CreateApprovalModal({
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>
-                {defaultIssueId ? "Trình ký liên phòng ban từ Mục công việc" : "Tạo phiếu trình ký liên phòng ban"}
+                {hasLinkedIssue
+                  ? "Trình ký liên phòng ban từ Mục công việc"
+                  : "Tạo phiếu trình ký & Phối hợp đa phòng ban"}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
@@ -229,49 +352,131 @@ export function CreateApprovalModal({
               <p className="py-10 text-center text-body-sm-regular text-secondary">
                 Đang tải danh mục mẫu quy trình trình ký...
               </p>
-            ) : activeTemplates.length === 0 ? (
+            ) : prioritizedTemplates.length === 0 ? (
               <p className="py-10 text-center text-body-sm-regular text-secondary">
                 Chưa có mẫu quy trình nào đang hoạt động. Vui lòng tạo mẫu trong tab Mẫu quy trình.
               </p>
             ) : (
               <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
-                {/* Template Selector Cards */}
-                <div className="space-y-2">
-                  <span className="block text-body-xs-semibold text-primary">1. Chọn mẫu quy trình trình ký</span>
-                  <div className="grid gap-2.5 sm:grid-cols-3">
-                    {activeTemplates.map((tpl) => {
+                {/* 1. Smart Origin Department Selector + Direct Manager Live Info Chip */}
+                <div className="rounded-xl border border-subtle bg-surface-2 p-3.5">
+                  <div className="grid gap-3 lg:grid-cols-[minmax(0,18rem)_1fr] lg:items-end">
+                    <label className="block space-y-1.5 text-body-xs-semibold text-primary">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 className="size-4 text-accent-primary" aria-hidden="true" />
+                        <span>Đơn vị / Phòng ban trình ký</span>
+                      </span>
+                      <select
+                        value={originWorkspaceSlug}
+                        onChange={(e) => {
+                          setOriginWorkspaceSlug(e.target.value);
+                          setHasTouchedOriginWorkspace(true);
+                        }}
+                        className="h-9 w-full rounded-md border border-subtle bg-surface-1 px-2.5 text-body-xs-regular text-primary"
+                      >
+                        <option value="">— Chọn đơn vị trình ký —</option>
+                        {(directory?.workspaces ?? []).map((ws) => (
+                          <option key={ws.id} value={ws.slug}>
+                            {ws.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {directManager && (
+                        <div className="border-success-primary/30 inline-flex items-center gap-1.5 rounded-lg border bg-success-subtle px-3 py-2 text-caption-md-medium text-success-primary">
+                          <UserCheck className="size-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            Quản lý trực tiếp của bạn: <strong>{directManager.display_name}</strong>
+                            {directManager.job_title ? ` (${directManager.job_title})` : ""}
+                          </span>
+                        </div>
+                      )}
+
+                      {selectedOriginWorkspace?.managers && selectedOriginWorkspace.managers.length > 0 && (
+                        <div className="inline-flex items-center gap-1.5 rounded-lg border border-subtle bg-surface-1 px-3 py-2 text-caption-md-regular text-secondary">
+                          <Users className="size-4 shrink-0 text-accent-primary" aria-hidden="true" />
+                          <span>
+                            Ban quản lý {selectedOriginWorkspace.name}:{" "}
+                            <strong className="font-medium text-primary">
+                              {selectedOriginWorkspace.managers.map((m) => formatUserPreviewChip(m)).join(", ")}
+                            </strong>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Categorized 8-Template Selector */}
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-body-xs-semibold text-primary">
+                      1. Chọn mẫu quy trình nền ({prioritizedTemplates.length} mẫu)
+                    </span>
+
+                    {prioritizedTemplates.length >= 4 && (
+                      <div className="flex flex-wrap items-center gap-1">
+                        {TEMPLATE_CATEGORY_TABS.map((tab) => {
+                          const isTabActive = categoryTab === tab.key;
+                          return (
+                            <button
+                              key={tab.key}
+                              type="button"
+                              onClick={() => setCategoryTab(tab.key)}
+                              className={`rounded-full px-2.5 py-1 text-caption-sm-medium transition-colors ${
+                                isTabActive
+                                  ? "bg-accent-primary text-white"
+                                  : "bg-surface-2 text-secondary hover:bg-layer-1 hover:text-primary"
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                    {visibleTemplates.map((tpl) => {
                       const isSelected = tpl.id === selectedTemplate?.id;
+                      const isHighlighted = isHighlightedTemplate(tpl.code, hasLinkedIssue);
                       return (
                         <button
                           key={tpl.id}
                           type="button"
-                          onClick={() => {
-                            setSelectedTemplateId(tpl.id);
-                            setFormData({});
-                            setNodeOverrides({});
-                          }}
-                          className={`flex flex-col justify-between rounded-xl border p-3 text-left transition-colors ${
+                          onClick={() => handleSelectTemplate(tpl)}
+                          className={`flex flex-col justify-between rounded-xl border p-2.5 text-left transition-colors ${
                             isSelected
                               ? "border-accent-strong bg-accent-subtle/40 ring-1 ring-accent-strong"
                               : "border-subtle bg-surface-1 hover:bg-layer-1"
                           }`}
                         >
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono rounded bg-layer-1 px-1.5 py-0.5 text-caption-sm-medium text-secondary">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="font-mono truncate rounded bg-layer-1 px-1.5 py-0.5 text-caption-sm-medium text-secondary">
                                 {tpl.code}
                               </span>
-                              <span className="text-caption-sm-regular text-tertiary">
-                                v{tpl.latest_version_number}
-                              </span>
+                              {isHighlighted ? (
+                                <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-accent-subtle px-1.5 py-0.5 text-caption-sm-semibold text-accent-primary">
+                                  <Sparkles className="size-2.5" aria-hidden="true" />
+                                  <span>Đề xuất</span>
+                                </span>
+                              ) : (
+                                <span className="shrink-0 text-caption-sm-regular text-tertiary">
+                                  v{tpl.latest_version_number}
+                                </span>
+                              )}
                             </div>
-                            <p className="text-body-xs-semibold text-primary">{tpl.name}</p>
+                            <p className="line-clamp-2 text-body-xs-semibold text-primary">{tpl.name}</p>
                             {tpl.description && (
                               <p className="line-clamp-2 text-caption-sm-regular text-tertiary">{tpl.description}</p>
                             )}
                           </div>
                           <p className="mt-2 text-caption-sm-medium text-accent-primary">
-                            {tpl.stages.length} bước luân chuyển
+                            {tpl.stages.length} bước mặc định · tùy biến tự do
                           </p>
                         </button>
                       );
@@ -279,125 +484,28 @@ export function CreateApprovalModal({
                   </div>
                 </div>
 
-                {/* Live Multi-Department Stage Preview */}
+                {/* 3. Interactive Multi-Department Route Composer */}
                 {selectedTemplate && (
-                  <div className="space-y-2.5 rounded-xl border border-subtle bg-surface-2 p-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-body-xs-semibold text-primary">
-                        <Layers className="size-4 text-accent-primary" aria-hidden="true" />
-                        <span>Sơ đồ luồng phòng ban dự kiến ({selectedTemplate.name})</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowApproverOverrides((v) => !v)}
-                        className="inline-flex items-center gap-1 rounded border border-subtle bg-surface-1 px-2.5 py-1 text-caption-md-medium text-secondary hover:bg-layer-1 hover:text-primary"
-                      >
-                        <Users className="size-3.5" aria-hidden="true" />
-                        <span>
-                          {showApproverOverrides ? "Ẩn chọn người ký cụ thể" : "Chỉ định người ký từng phòng"}
-                        </span>
-                      </button>
-                    </div>
-
-                    <div className="flex flex-col gap-2.5 lg:flex-row lg:items-stretch">
-                      {sortByNumber(selectedTemplate.stages, (s) => s.sequence_order).map((stage, sIdx) => {
-                        const stageSkippedByAmount =
-                          stage.min_amount !== null &&
-                          stage.min_amount !== undefined &&
-                          numericAmount < stage.min_amount &&
-                          !(stage.require_executive && requireExecutive);
-                        const stageSkippedByExec =
-                          Boolean(stage.require_executive) &&
-                          !requireExecutive &&
-                          (stage.min_amount === null ||
-                            stage.min_amount === undefined ||
-                            numericAmount < stage.min_amount);
-                        const willSkip = stageSkippedByAmount || stageSkippedByExec;
-
-                        return (
-                          <div key={`stage-${stage.sequence_order}`} className="flex flex-1 items-center gap-2">
-                            <div
-                              className={`w-full rounded-lg border bg-surface-1 p-3 ${
-                                willSkip ? "border-dashed border-subtle opacity-60" : "border-subtle"
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-caption-sm-semibold text-accent-primary uppercase">
-                                  Bước {stage.sequence_order}: {stage.name}
-                                </span>
-                                {willSkip && (
-                                  <span className="rounded bg-layer-1 px-1.5 py-0.5 text-caption-sm-regular text-tertiary">
-                                    Tự động bỏ qua theo ngưỡng
-                                  </span>
-                                )}
-                              </div>
-                              <div className="mt-2 space-y-2">
-                                {stage.nodes.map((node) => {
-                                  const quorum = getQuorumBadgeInfo(
-                                    node.quorum_mode,
-                                    node.quorum_required,
-                                    node.is_advisory_only,
-                                    node.is_mandatory_veto
-                                  );
-                                  const selectedIds = nodeOverrides[node.key] ?? [];
-
-                                  return (
-                                    <div
-                                      key={node.key}
-                                      className="rounded border border-subtle bg-surface-2 px-2.5 py-2 text-caption-md-regular"
-                                    >
-                                      <div className="flex flex-wrap items-center justify-between gap-1">
-                                        <span className="inline-flex items-center gap-1 font-medium text-primary">
-                                          <Building2 className="size-3.5 text-secondary" aria-hidden="true" />
-                                          {node.department_label || node.department_workspace_slug || node.name}
-                                        </span>
-                                        <span className="text-caption-sm-medium text-accent-primary">
-                                          {getActionTypeLabel(node.action_type)}
-                                        </span>
-                                      </div>
-                                      <p className="mt-0.5 text-caption-sm-regular text-tertiary">{quorum.label}</p>
-
-                                      {showApproverOverrides && (directory?.users?.length ?? 0) > 0 && (
-                                        <div className="mt-2 max-h-28 space-y-1 overflow-y-auto rounded border border-subtle bg-surface-1 p-2">
-                                          <p className="text-caption-sm-medium text-secondary">
-                                            Chọn người duyệt ({selectedIds.length} đã chọn):
-                                          </p>
-                                          {(directory?.users ?? []).map((u) => (
-                                            <label
-                                              key={u.id}
-                                              className="flex cursor-pointer items-center gap-1.5 text-caption-sm-regular text-primary"
-                                            >
-                                              <input
-                                                type="checkbox"
-                                                checked={selectedIds.includes(u.id)}
-                                                onChange={() => toggleNodeUserOverride(node.key, u.id)}
-                                              />
-                                              <span className="truncate">
-                                                {u.display_name} ({u.email})
-                                              </span>
-                                            </label>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                            {sIdx < selectedTemplate.stages.length - 1 && (
-                              <ArrowRight
-                                className="hidden size-4 shrink-0 text-tertiary lg:block"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <RouteComposer
+                    stages={customStages}
+                    onChange={setCustomStages}
+                    directory={directory}
+                    originWorkspaceSlug={originWorkspaceSlug}
+                    numericAmount={numericAmount}
+                    requireExecutive={requireExecutive}
+                    templateName={selectedTemplate.name}
+                    templateEntityScope={selectedTemplate.entity_scope}
+                    isModifiedFromDefault={isRouteModified}
+                    onResetToDefault={handleResetStagesToDefault}
+                    onTemplateSaved={async (createdTpl) => {
+                      await mutateTemplates();
+                      setSelectedTemplateId(createdTpl.id);
+                      setLoadedStagesForTemplateId(createdTpl.id);
+                    }}
+                  />
                 )}
 
-                {/* Core Request Information */}
+                {/* 4. Core Request Information */}
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   <label className="block space-y-1.5 text-body-xs-medium text-secondary sm:col-span-2">
                     <span>Tiêu đề tờ trình / hồ sơ phê duyệt *</span>
@@ -406,28 +514,10 @@ export function CreateApprovalModal({
                       required
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="VD: Tờ trình phê duyệt nghiệm thu & thanh toán giai đoạn 1 Hệ thống Core..."
+                      placeholder="VD: Tờ trình phối hợp Mua hàng - CNTT - Kế toán nâng cấp hạ tầng mạng..."
                       className="h-9 w-full rounded-md border border-subtle bg-surface-1 px-3 text-body-sm-regular text-primary"
                     />
                   </label>
-
-                  {!defaultWorkspaceSlug && (
-                    <label className="block space-y-1.5 text-body-xs-medium text-secondary">
-                      <span>Phòng ban / Workspace khởi tạo</span>
-                      <select
-                        value={originWorkspaceSlug}
-                        onChange={(e) => setOriginWorkspaceSlug(e.target.value)}
-                        className="h-9 w-full rounded-md border border-subtle bg-surface-1 px-2.5 text-body-xs-regular text-primary"
-                      >
-                        <option value="">— Chọn đơn vị khởi tạo —</option>
-                        {(directory?.workspaces ?? []).map((ws) => (
-                          <option key={ws.id} value={ws.slug}>
-                            {ws.name} ({ws.slug})
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
 
                   <label className="block space-y-1.5 text-body-xs-medium text-secondary">
                     <span>Tổng giá trị đề xuất (VNĐ) — {formatVndAmount(totalAmount)}</span>
@@ -468,18 +558,18 @@ export function CreateApprovalModal({
                   </div>
 
                   <label className="block space-y-1.5 text-body-xs-medium text-secondary sm:col-span-2">
-                    <span>Tóm tắt căn cứ & nội dung đề xuất</span>
+                    <span>Tóm tắt căn cứ &amp; nội dung đề xuất</span>
                     <textarea
                       rows={3}
                       value={summary}
                       onChange={(e) => setSummary(e.target.value)}
-                      placeholder="Nêu tóm tắt mục tiêu, phạm vi, căn cứ hợp đồng/dự toán và đề xuất phê duyệt..."
+                      placeholder="Nêu tóm tắt mục tiêu, phạm vi phối hợp các phòng ban, căn cứ hợp đồng/dự toán và đề xuất phê duyệt..."
                       className="w-full rounded-md border border-subtle bg-surface-1 p-3 text-body-sm-regular text-primary"
                     />
                   </label>
                 </div>
 
-                {/* Dynamic Template Form Schema */}
+                {/* 5. Dynamic Template Form Schema */}
                 {selectedTemplate && selectedTemplate.form_schema.length > 0 && (
                   <div className="space-y-3 rounded-xl border border-subtle bg-surface-2 p-4">
                     <p className="text-body-xs-semibold text-primary">
@@ -544,9 +634,7 @@ export function CreateApprovalModal({
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label={
-                      isSubmitting ? "Đang khởi tạo..." : submitImmediately ? "Tạo & Gửi trình ký ngay" : "Lưu bản nháp"
-                    }
+                    label={submitButtonLabel}
                     disabled={!title.trim() || !selectedTemplate || isSubmitting}
                   />
                 </div>

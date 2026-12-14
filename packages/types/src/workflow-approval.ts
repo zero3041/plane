@@ -24,6 +24,7 @@ export type TApprovalQuorumMode = "ALL" | "ANY_ONE" | "COUNT" | "MAJORITY";
 export type TApprovalSigningLevel = "L1_INTERNAL" | "L2_PDF_STAMP" | "L3_CA_DIGITAL";
 
 export type TApprovalResolverType =
+  | "DIRECT_MANAGER"
   | "ORIGIN_WORKSPACE_ADMIN"
   | "TARGET_WORKSPACE_ADMIN"
   | "TARGET_WORKSPACE_MEMBER"
@@ -57,6 +58,7 @@ export interface IWorkflowNodeDefinition {
   quorum_required?: number;
   is_advisory_only?: boolean;
   is_mandatory_veto?: boolean;
+  is_locked_governance?: boolean;
   signing_level: TApprovalSigningLevel;
   resolver_type: TApprovalResolverType;
   explicit_user_ids?: string[];
@@ -112,12 +114,27 @@ export interface IApprovalUserSummary {
   email: string;
   avatar_url?: string | null;
   job_title?: string;
+  employee_code?: string;
+  department_name?: string;
+  workspace_slugs?: string[];
+  is_management?: boolean;
 }
 
 export interface IApprovalWorkspaceSummary {
   id: string;
   name: string;
   slug: string;
+  members_count?: number;
+  managers?: IApprovalUserSummary[];
+}
+
+export interface IWorkflowDirectoryResponse {
+  workspaces: IApprovalWorkspaceSummary[];
+  users: IApprovalUserSummary[];
+  my_full_name?: string;
+  my_primary_workspace_slug?: string | null;
+  my_workspace_slugs?: string[];
+  my_direct_manager?: IApprovalUserSummary | null;
 }
 
 export interface IApprovalAttachmentDigest {
@@ -125,6 +142,20 @@ export interface IApprovalAttachmentDigest {
   filename: string;
   size: number;
   sha256: string;
+  content_type?: string;
+  download_url?: string;
+}
+
+export interface IApprovalRelatedDocument {
+  instance_id: string;
+  reference_code: string;
+  title: string;
+  document_number: string;
+  template_name: string;
+  origin_department: string;
+  approved_at: string;
+  snapshot_sha256: string;
+  verification_token: string;
 }
 
 export interface IApprovalFieldDiffItem {
@@ -237,6 +268,8 @@ export interface IApprovalInstanceSummary {
   my_actionable_task_id: string | null;
   my_action_type: TApprovalStepActionType | null;
   has_advisory_notes: boolean;
+  can_trash?: boolean;
+  can_share?: boolean;
   sla_due_at: string | null;
   is_sla_breached: boolean;
   created_at: string;
@@ -246,6 +279,7 @@ export interface IApprovalInstanceSummary {
 export interface IApprovalInstanceDetail extends IApprovalInstanceSummary {
   document_number: string;
   form_data: Record<string, unknown>;
+  custom_stages: IWorkflowStageDefinition[];
   rounds: IApprovalRound[];
   audit_logs: IApprovalAuditLogEntry[];
   audit_chain_valid: boolean;
@@ -261,7 +295,39 @@ export interface IApprovalInboxResponse {
     all: number;
   };
   results: IApprovalInstanceSummary[];
+  selected_instance_detail?: IApprovalInstanceDetail | null;
+  selected_instance_voucher?: IApprovalVoucherResponse | null;
 }
+
+export interface ITrashedApprovalDraft extends Pick<
+  IApprovalInstanceSummary,
+  "id" | "reference_code" | "title" | "origin_workspace"
+> {
+  trashed_at: string;
+}
+
+export interface IApprovalTrashResponse {
+  results: ITrashedApprovalDraft[];
+}
+
+export interface IApprovalAccessGrant {
+  id: string;
+  scope: "company" | "department" | "instance";
+  user: IApprovalUserSummary;
+  workspace: IApprovalWorkspaceSummary | null;
+}
+
+export interface IApprovalAccessList {
+  grants: IApprovalAccessGrant[];
+}
+
+export interface IWorkflowScopeAccess extends IApprovalAccessList {
+  can_manage_scopes: boolean;
+}
+
+export type TApprovalScopeGrantPayload =
+  | { scope: "company"; user_id: string }
+  | { scope: "department"; user_id: string; workspace_id: string };
 
 export interface ICreateApprovalInstancePayload {
   template_id: string;
@@ -275,6 +341,7 @@ export interface ICreateApprovalInstancePayload {
   total_amount?: string | number;
   require_executive?: boolean;
   form_data?: Record<string, unknown>;
+  custom_stages?: IWorkflowStageDefinition[];
   node_approver_overrides?: Record<string, string[]>;
   submit_immediately?: boolean;
 }
@@ -286,6 +353,7 @@ export interface IResubmitApprovalPayload {
   total_amount?: string | number;
   require_executive?: boolean;
   form_data?: Record<string, unknown>;
+  custom_stages?: IWorkflowStageDefinition[];
   comment?: string;
 }
 
@@ -296,6 +364,7 @@ export interface IApprovalDecisionPayload {
   expected_snapshot_hash: string;
   step_up_method?: TStepUpAuthMethod;
   step_up_code?: string;
+  signature_image_data_url?: string;
 }
 
 export interface IApprovalClarifyPayload {
@@ -371,6 +440,33 @@ export interface IApprovalVoucherSignatureCell {
   signed_snapshot_sha256: string;
 }
 
+export interface IApprovalVoucherRouteNode {
+  node_name: string;
+  department_name: string;
+  status: TApprovalStageStatus | "REJECTED";
+  action_type: TApprovalStepActionType;
+  signing_level: TApprovalSigningLevel;
+  is_mandatory_veto: boolean;
+  tasks: Array<{
+    task_role: "PRIMARY" | "DELEGATE";
+    decision: TApprovalDecision;
+    signer_name: string;
+    signer_job_title: string;
+    delegated_from_name: string | null;
+    comment: string;
+    signature_data_url: string;
+    signed_at: string | null;
+  }>;
+}
+
+export interface IApprovalVoucherRouteStage {
+  stage_order: number;
+  stage_name: string;
+  status: TApprovalStageStatus | "REJECTED";
+  sla_hours: number;
+  nodes: IApprovalVoucherRouteNode[];
+}
+
 export interface IApprovalVoucherResponse {
   reference_code: string;
   document_number: string;
@@ -397,8 +493,10 @@ export interface IApprovalVoucherResponse {
     created_at: string | null;
   }>;
   signatures: IApprovalVoucherSignatureCell[];
+  approval_route: IApprovalVoucherRouteStage[];
   snapshot_sha256: string;
   ledger_head_hash: string;
+  audit_entries_count: number;
   audit_chain_valid: boolean;
   verification_token: string;
   verification_path: string;

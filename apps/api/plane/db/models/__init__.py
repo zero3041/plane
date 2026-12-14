@@ -103,6 +103,7 @@ from .workflow_approval import (
     ApprovalInstanceStatus,
     ApprovalNodeInstance,
     ApprovalQuorumMode,
+    ApprovalResolverType,
     ApprovalRound,
     ApprovalSigningLevel,
     ApprovalStageInstance,
@@ -110,10 +111,18 @@ from .workflow_approval import (
     ApprovalStepActionType,
     ApprovalTask,
     ApprovalTaskRole,
+    ApprovalViewGrant,
+    ApprovalViewScope,
     CaProvider,
     StepUpAuthMethod,
     UserSignatureProfile,
     WorkflowEntityScope,
     WorkflowTemplate,
     WorkflowTemplateVersion,
+)
+from .hr import (
+    HrDivision,
+    HrEmployeeProfile,
+    HrOrgUnit,
+    HrRegion,
 )

@@ -7,7 +7,7 @@ import uuid
 
 # Django imports
 from django.conf import settings
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.utils import timezone
 from django.db import IntegrityError
 from django.db.models import Q
@@ -424,6 +424,8 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
                 {"error": "You don't have access to this asset."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
         # get the storage metadata
         asset.is_uploaded = True
         # get the storage metadata
@@ -451,6 +453,8 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
                 {"error": "You don't have access to this asset."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
         asset.is_deleted = True
         asset.deleted_at = timezone.now()
         # get the entity and save the asset id for the request field
@@ -468,6 +472,8 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
                 {"error": "You don't have access to this asset."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
 
         # Check if the asset is uploaded
         if not asset.is_uploaded:
@@ -539,6 +545,8 @@ class AssetRestoreEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def post(self, request, slug, asset_id):
         asset = FileAsset.all_objects.get(id=asset_id, workspace__slug=slug)
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
         asset.is_deleted = False
         asset.deleted_at = None
         asset.save(update_fields=["is_deleted", "deleted_at"])
@@ -648,6 +656,8 @@ class ProjectAssetEndpoint(BaseAPIView):
     def patch(self, request, slug, project_id, pk):
         # get the asset id
         asset = FileAsset.objects.get(id=pk, workspace__slug=slug, project_id=project_id)
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
         # get the storage metadata
         asset.is_uploaded = True
         # get the storage metadata
@@ -664,6 +674,8 @@ class ProjectAssetEndpoint(BaseAPIView):
     def delete(self, request, slug, project_id, pk):
         # Get the asset
         asset = FileAsset.objects.get(id=pk, workspace__slug=slug, project_id=project_id)
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
         # Check deleted assets
         asset.is_deleted = True
         asset.deleted_at = timezone.now()
@@ -675,6 +687,8 @@ class ProjectAssetEndpoint(BaseAPIView):
     def get(self, request, slug, project_id, pk):
         # get the asset id
         asset = FileAsset.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
 
         # Check if the asset is uploaded
         if not asset.is_uploaded:
@@ -772,8 +786,11 @@ class AssetCheckEndpoint(BaseAPIView):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug, asset_id):
-        asset = FileAsset.all_objects.filter(id=asset_id, workspace__slug=slug, deleted_at__isnull=True).exists()
-        return Response({"exists": asset}, status=status.HTTP_200_OK)
+        asset = FileAsset.objects.filter(id=asset_id, workspace__slug=slug).first()
+        return Response(
+            {"exists": asset is not None and asset.can_access_unbound_issue_attachment(request.user)},
+            status=status.HTTP_200_OK,
+        )
 
 
 class DuplicateAssetEndpoint(BaseAPIView):
@@ -838,7 +855,7 @@ class DuplicateAssetEndpoint(BaseAPIView):
             workspace=workspace,
         ).first()
 
-        if not original_asset:
+        if not original_asset or not original_asset.can_access_unbound_issue_attachment(request.user):
             return Response({"error": "Asset not found"}, status=status.HTTP_404_NOT_FOUND)
 
         sanitized_name = sanitize_filename(original_asset.attributes.get("name")) or "unnamed"
@@ -881,6 +898,8 @@ class WorkspaceAssetDownloadEndpoint(BaseAPIView):
                 {"error": "The requested asset could not be found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
 
         storage = S3Storage(request=request)
         signed_url = storage.generate_presigned_url(
@@ -909,6 +928,8 @@ class ProjectAssetDownloadEndpoint(BaseAPIView):
                 {"error": "The requested asset could not be found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+        if not asset.can_access_unbound_issue_attachment(request.user):
+            raise Http404
 
         storage = S3Storage(request=request)
         signed_url = storage.generate_presigned_url(

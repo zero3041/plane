@@ -79,6 +79,16 @@ class FileAsset(BaseModel):
     def __str__(self):
         return str(self.asset)
 
+    def can_access_unbound_issue_attachment(self, user):
+        """Only the uploader can use generic asset routes before an attachment is linked."""
+        return (
+            self.entity_type != self.EntityTypeContext.ISSUE_ATTACHMENT
+            or self.issue_id is not None
+            or self.page_id is not None
+            or self.draft_issue_id is not None
+            or (self.created_by_id is not None and self.created_by_id == user.pk)
+        )
+
     @property
     def asset_url(self):
         if (

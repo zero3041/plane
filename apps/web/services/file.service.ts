@@ -50,6 +50,22 @@ export enum TFileAssetType {
   WORKSPACE_LOGO = "WORKSPACE_LOGO",
 }
 
+const WORKFLOW_ATTACHMENT_MIME_TYPES: Record<string, string> = {
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  odt: "application/vnd.oasis.opendocument.text",
+  ods: "application/vnd.oasis.opendocument.spreadsheet",
+  odp: "application/vnd.oasis.opendocument.presentation",
+  svg: "image/svg+xml",
+  txt: "text/plain",
+  md: "text/markdown",
+  rtf: "application/rtf",
+};
+
 export class FileService extends APIService {
   private cancelSource: any;
   private fileUploadService: FileUploadService;
@@ -171,6 +187,42 @@ export class FileService extends APIService {
       .catch((error) => {
         throw error?.response?.data;
       });
+  }
+
+  async uploadWorkflowAttachment(
+    workspaceSlug: string,
+    file: File,
+    uploadProgressHandler?: AxiosRequestConfig["onUploadProgress"]
+  ): Promise<{ asset_id: string; filename: string; size: number; content_type: string }> {
+    const fileMetaData = await getFileMetaDataForUpload(file);
+    const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const uploadMetaData = {
+      ...fileMetaData,
+      type: WORKFLOW_ATTACHMENT_MIME_TYPES[extension] || fileMetaData.type || file.type,
+    };
+    const response = await this.post(`/api/workspaces/${workspaceSlug}/assets/`, uploadMetaData).catch((error) => {
+      throw error?.response?.data;
+    });
+    const signedURLResponse: TFileSignedURLResponse = response?.data;
+    const fileUploadPayload = generateFileUploadPayload(signedURLResponse, file);
+
+    await this.fileUploadService.uploadFile(
+      signedURLResponse.upload_data.url,
+      fileUploadPayload,
+      uploadProgressHandler
+    );
+    await this.patch(`/api/workspaces/${workspaceSlug}/assets/${signedURLResponse.asset_id}/`, { is_uploaded: true })
+      .then((patchResponse) => patchResponse?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+
+    return {
+      asset_id: signedURLResponse.asset_id,
+      filename: uploadMetaData.name,
+      size: uploadMetaData.size,
+      content_type: uploadMetaData.type,
+    };
   }
 
   private async updateUserAssetUploadStatus(assetId: string): Promise<void> {

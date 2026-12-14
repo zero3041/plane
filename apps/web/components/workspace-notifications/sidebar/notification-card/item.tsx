@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
+import { useRouter } from "next/navigation";
 import { ClockOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -32,6 +33,7 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const { asJson: notification, markNotificationAsRead } = useNotification(notificationId);
   const { getIsIssuePeeked, setPeekIssue } = useIssueDetail();
   const { getWorkspaceBySlug } = useWorkspace();
+  const router = useRouter();
   // states
   const [isSnoozeStateModalOpen, setIsSnoozeStateModalOpen] = useState(false);
   const [customSnoozeModal, setCustomSnoozeModal] = useState(false);
@@ -41,8 +43,25 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const issueId = notification?.data?.issue?.id || undefined;
   const workspace = getWorkspaceBySlug(workspaceSlug);
 
-  const notificationField = notification?.data?.issue_activity.field || undefined;
+  const notificationField = notification?.data?.issue_activity?.field || undefined;
   const notificationTriggeredBy = notification.triggered_by_details || undefined;
+  const isWorkflowNotification = notification?.entity_name === "approval_instance";
+  const workflowTitle = notification?.title || "Thông báo trình ký";
+  const workflowReference = notification?.data?.reference_code;
+  const workflowInstanceId = notification?.data?.approval_instance_id || notification?.entity_identifier;
+  const workflowEventType = notification?.data?.event_type;
+
+  const handleWorkflowNotificationClick = async () => {
+    if (!workflowInstanceId || !workspaceSlug) return;
+    if (notification.read_at === null) {
+      try {
+        await markNotificationAsRead(workspaceSlug);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    router.push(`/${workspaceSlug}/workflows/${workflowInstanceId}/`);
+  };
 
   const handleNotificationIssuePeekOverview = async () => {
     if (workspaceSlug && projectId && issueId && !isSnoozeStateModalOpen && !customSnoozeModal) {
@@ -66,8 +85,65 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
     }
   };
 
-  if (!workspaceSlug || !notificationId || !notification?.id || !notificationField || !workspace?.id || !projectId)
-    return <></>;
+  if (!workspaceSlug || !notificationId || !notification?.id || !workspace?.id) return <></>;
+
+  if (isWorkflowNotification) {
+    return (
+      <Row
+        className={cn(
+          "group relative flex cursor-pointer items-center gap-2 border-b border-subtle py-4 transition-all",
+          {
+            "bg-accent-primary/5": notification.read_at === null,
+          }
+        )}
+        onClick={handleWorkflowNotificationClick}
+      >
+        {notification.read_at === null && (
+          <div className="absolute top-[50%] left-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-primary" />
+        )}
+        <div className="relative flex w-full gap-2 pl-2">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent-primary">
+            <span className="text-body-xs-semibold">TK</span>
+          </div>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-start justify-between gap-2">
+              <p className="line-clamp-2 text-body-xs-medium text-primary">{workflowTitle}</p>
+              <NotificationOption
+                workspaceSlug={workspaceSlug}
+                notificationId={notification.id}
+                isSnoozeStateModalOpen={isSnoozeStateModalOpen}
+                setIsSnoozeStateModalOpen={setIsSnoozeStateModalOpen}
+                customSnoozeModal={customSnoozeModal}
+                setCustomSnoozeModal={setCustomSnoozeModal}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {workflowReference && (
+                <span className="font-mono rounded bg-layer-1 px-1.5 py-0.5 text-caption-sm-semibold text-primary">
+                  {workflowReference}
+                </span>
+              )}
+              {workflowEventType === "STAGE_ACTIVATED" && (
+                <span className="rounded bg-danger-subtle px-1.5 py-0.5 text-caption-sm-semibold text-danger-primary">
+                  Cần ký duyệt
+                </span>
+              )}
+              <span className="text-caption-sm-regular text-tertiary">
+                {notification.created_at && calculateTimeAgo(notification.created_at)}
+              </span>
+            </div>
+            <p className="line-clamp-2 text-caption-md-regular text-secondary">
+              {notification.message_stripped ||
+                notification.data?.instance_title ||
+                "Mở hồ sơ để xem nội dung và tiến độ trình ký."}
+            </p>
+          </div>
+        </div>
+      </Row>
+    );
+  }
+
+  if (!notificationField || !projectId) return <></>;
 
   return (
     <Row

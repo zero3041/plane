@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent, PointerEvent } from "react";
+import type { ChangeEvent, FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import useSWR from "swr";
 import { Eraser, KeyRound, PenTool, ShieldCheck, Trash2, Upload, UserCheck } from "lucide-react";
 import { Button } from "@makeplane/propel/components/button";
@@ -14,87 +14,193 @@ import type { IUserSignatureProfilePayload, TCaProvider } from "@plane/types";
 import { workflowService } from "@/services/workflow.service";
 import { formatDateTimeVi, getWorkflowErrorMessage } from "./workflow-helpers";
 
-interface SignatureCanvasPadProps {
+export interface SignatureCanvasPadProps {
   label: string;
   description: string;
   value: string;
   onChange: (dataUrl: string) => void;
+  allowUpload?: boolean;
+  sampleLabel?: string;
 }
 
-function initCanvasBackground(canvas: HTMLCanvasElement) {
+interface SignaturePoint {
+  x: number;
+  y: number;
+}
+
+type SignatureStroke = SignaturePoint[];
+type PointerSample = Pick<globalThis.PointerEvent, "clientX" | "clientY">;
+
+const SIGNATURE_CANVAS_FALLBACK_WIDTH = 360;
+const SIGNATURE_CANVAS_FALLBACK_HEIGHT = 112;
+const SIGNATURE_CANVAS_MAX_PIXEL_RATIO = 3;
+const SIGNATURE_STROKE_WIDTH = 2.6;
+
+function getCoords(canvas: HTMLCanvasElement, event: PointerSample): SignaturePoint {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: Math.min(1, Math.max(0, (event.clientX - rect.left) / (rect.width || 1))),
+    y: Math.min(1, Math.max(0, (event.clientY - rect.top) / (rect.height || 1))),
+  };
+}
+
+function drawSignatureStroke(
+  ctx: CanvasRenderingContext2D,
+  stroke: SignatureStroke,
+  width: number,
+  height: number
+) {
+  const [first, ...remaining] = stroke;
+  if (!first) return;
+
+  const firstX = first.x * width;
+  const firstY = first.y * height;
+  ctx.beginPath();
+  ctx.moveTo(firstX, firstY);
+
+  if (remaining.length === 0) {
+    ctx.arc(firstX, firstY, SIGNATURE_STROKE_WIDTH / 2, 0, Math.PI * 2);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+    return;
+  }
+
+  for (let index = 0; index < remaining.length - 1; index += 1) {
+    const point = remaining[index];
+    const nextPoint = remaining[index + 1];
+    if (!point || !nextPoint) continue;
+    ctx.quadraticCurveTo(
+      point.x * width,
+      point.y * height,
+      ((point.x + nextPoint.x) / 2) * width,
+      ((point.y + nextPoint.y) / 2) * height
+    );
+  }
+
+  const last = remaining[remaining.length - 1];
+  if (last) ctx.lineTo(last.x * width, last.y * height);
+  ctx.stroke();
+}
+
+function redrawSignatureCanvas(canvas: HTMLCanvasElement, strokes: SignatureStroke[]) {
+  const rect = canvas.getBoundingClientRect();
+  const cssWidth = rect.width || SIGNATURE_CANVAS_FALLBACK_WIDTH;
+  const cssHeight = rect.height || SIGNATURE_CANVAS_FALLBACK_HEIGHT;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, SIGNATURE_CANVAS_MAX_PIXEL_RATIO);
+  const backingWidth = Math.max(1, Math.round(cssWidth * pixelRatio));
+  const backingHeight = Math.max(1, Math.round(cssHeight * pixelRatio));
+
+  if (canvas.width !== backingWidth) canvas.width = backingWidth;
+  if (canvas.height !== backingHeight) canvas.height = backingHeight;
+
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = SIGNATURE_STROKE_WIDTH;
   ctx.strokeStyle = "#0f172a";
-}
 
-function getCoords(canvas: HTMLCanvasElement, event: PointerEvent<HTMLCanvasElement>) {
-  const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  return {
-    x: (event.clientX - rect.left) * scaleX,
-    y: (event.clientY - rect.top) * scaleY,
-  };
+  strokes.forEach((stroke) => drawSignatureStroke(ctx, stroke, cssWidth, cssHeight));
 }
 
 function padTwoDigits(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-function SignatureCanvasPad({ label, description, value, onChange }: SignatureCanvasPadProps) {
+export function SignatureCanvasPad({
+  label,
+  description,
+  value,
+  onChange,
+  allowUpload = true,
+  sampleLabel = "Mẫu chữ ký đang lưu",
+}: SignatureCanvasPadProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
+  const strokesRef = useRef<SignatureStroke[]>([]);
+  const activeStrokeRef = useRef<SignatureStroke | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    initCanvasBackground(canvas);
+
+    const redraw = () => redrawSignatureCanvas(canvas, strokesRef.current);
+    redraw();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", redraw);
+      return () => window.removeEventListener("resize", redraw);
+    }
+
+    const resizeObserver = new ResizeObserver(redraw);
+    resizeObserver.observe(canvas);
+    return () => resizeObserver.disconnect();
   }, []);
 
-  const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (event.button !== 0 && event.pointerType !== "touch") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
-    initCanvasBackground(canvas);
     const { x, y } = getCoords(canvas, event);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
+    const stroke = [{ x, y }];
+    strokesRef.current = [...strokesRef.current, stroke];
+    activeStrokeRef.current = stroke;
     isDrawingRef.current = true;
+    redrawSignatureCanvas(canvas, strokesRef.current);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
+  const appendPointerSamples = (canvas: HTMLCanvasElement, event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const currentStroke = activeStrokeRef.current;
+    if (!currentStroke) return;
+
+    const samples = event.nativeEvent.getCoalescedEvents?.() ?? [event.nativeEvent];
+    const rect = canvas.getBoundingClientRect();
+    let nextStroke = currentStroke;
+
+    samples.forEach((sample) => {
+      const point = getCoords(canvas, sample);
+      const previous = nextStroke[nextStroke.length - 1];
+      if (!previous) return;
+      const distance = Math.hypot((point.x - previous.x) * rect.width, (point.y - previous.y) * rect.height);
+      if (distance < 0.25) return;
+      nextStroke = [...nextStroke, point];
+      strokesRef.current = strokesRef.current.map((stroke) => (stroke === activeStrokeRef.current ? nextStroke : stroke));
+      activeStrokeRef.current = nextStroke;
+    });
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!isDrawingRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const { x, y } = getCoords(canvas, event);
-    ctx.lineTo(x, y);
-    ctx.stroke();
+    appendPointerSamples(canvas, event);
+    redrawSignatureCanvas(canvas, strokesRef.current);
   };
 
-  const handlePointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerUp = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!isDrawingRef.current) return;
     isDrawingRef.current = false;
     const canvas = canvasRef.current;
     if (!canvas) return;
+    appendPointerSamples(canvas, event);
+    activeStrokeRef.current = null;
     if (canvas.hasPointerCapture(event.pointerId)) {
       canvas.releasePointerCapture(event.pointerId);
     }
+    redrawSignatureCanvas(canvas, strokesRef.current);
     onChange(canvas.toDataURL("image/png"));
   };
 
   const handleClear = () => {
+    strokesRef.current = [];
+    activeStrokeRef.current = null;
+    isDrawingRef.current = false;
     const canvas = canvasRef.current;
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
-    }
+    if (canvas) redrawSignatureCanvas(canvas, strokesRef.current);
     onChange("");
   };
 
@@ -104,6 +210,11 @@ function SignatureCanvasPad({ label, description, value, onChange }: SignatureCa
     const reader = new FileReader();
     reader.addEventListener("load", () => {
       if (typeof reader.result === "string") {
+        strokesRef.current = [];
+        activeStrokeRef.current = null;
+        isDrawingRef.current = false;
+        const canvas = canvasRef.current;
+        if (canvas) redrawSignatureCanvas(canvas, strokesRef.current);
         onChange(reader.result);
       }
     });
@@ -121,16 +232,18 @@ function SignatureCanvasPad({ label, description, value, onChange }: SignatureCa
           <p className="text-caption-sm-regular text-tertiary">{description}</p>
         </div>
         <div className="flex items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-subtle bg-surface-1 px-2.5 py-1 text-caption-sm-medium text-secondary hover:bg-layer-1 hover:text-primary">
-            <Upload className="size-3" aria-hidden="true" />
-            <span>Tải ảnh PNG</span>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleFileUpload}
-              className="sr-only"
-            />
-          </label>
+          {allowUpload && (
+            <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-subtle bg-surface-1 px-2.5 py-1 text-caption-sm-medium text-secondary hover:bg-layer-1 hover:text-primary">
+              <Upload className="size-3" aria-hidden="true" />
+              <span>Tải ảnh PNG</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleFileUpload}
+                className="sr-only"
+              />
+            </label>
+          )}
           <button
             type="button"
             onClick={handleClear}
@@ -144,20 +257,22 @@ function SignatureCanvasPad({ label, description, value, onChange }: SignatureCa
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <span className="text-caption-sm-medium text-secondary">Bảng ký trực tiếp (Chuột / Cảm ứng)</span>
+          <span className="text-caption-sm-medium text-secondary">Vẽ bằng chuột / trackpad / cảm ứng</span>
           <canvas
             ref={canvasRef}
-            width={360}
-            height={130}
+            width={SIGNATURE_CANVAS_FALLBACK_WIDTH}
+            height={SIGNATURE_CANVAS_FALLBACK_HEIGHT}
+            aria-label={`${label}. Vẽ bằng chuột, trackpad hoặc màn hình cảm ứng.`}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             className="border-neutral-300 h-28 w-full cursor-crosshair touch-none rounded-lg border border-dashed bg-white"
           />
         </div>
 
         <div className="space-y-1">
-          <span className="text-caption-sm-medium text-secondary">Mẫu chữ ký đang lưu</span>
+          <span className="text-caption-sm-medium text-secondary">{sampleLabel}</span>
           <div className="flex h-28 items-center justify-center rounded-lg border border-subtle bg-white p-2">
             {value ? (
               <img src={value} alt={label} className="max-h-24 max-w-full object-contain" />
@@ -257,7 +372,7 @@ export function SignatureDelegationSettings() {
         setTotpProvisioningUri(updated.totp_provisioning_uri);
       }
       await mutateProfile(updated, { revalidate: false });
-      setNotice("Đã lưu hồ sơ chữ ký điện tử & cấu hình xác thực Step-Up.");
+      setNotice("Đã lưu hồ sơ chữ ký điện tử và cấu hình xác thực tăng cường.");
     } catch (error) {
       setErrorMessage(getWorkflowErrorMessage(error, "Không lưu được hồ sơ chữ ký điện tử."));
     } finally {
@@ -324,17 +439,16 @@ export function SignatureDelegationSettings() {
         </div>
       )}
 
-      {/* Signature & Step-Up Auth Profile */}
+      {/* Hồ sơ chữ ký và xác thực tăng cường */}
       <form
         onSubmit={(e) => void handleSaveProfile(e)}
         className="space-y-5 rounded-xl border border-subtle bg-surface-1 p-5"
       >
         <div className="space-y-1">
-          <h2 className="text-body-md-semibold text-primary">
-            Hồ sơ Chữ ký Điện tử & Xác thực Tăng cường (Step-Up 2FA / CA)
-          </h2>
+          <h2 className="text-body-md-semibold text-primary">Mẫu chữ ký hiển thị & Xác thực khi duyệt</h2>
           <p className="text-body-xs-regular text-tertiary">
-            Thiết lập mẫu Chữ ký nháy, Chữ ký chính thức đóng trên Phiếu trình A4 và phương thức bảo mật khi ký duyệt.
+            Vẽ bằng chuột, trackpad hoặc màn hình cảm ứng rồi bấm Lưu hồ sơ chữ ký bên dưới. Ảnh mẫu được hiển thị trên
+            phiếu; thao tác phê duyệt vẫn được ghi riêng vào nhật ký hồ sơ.
           </p>
         </div>
 
@@ -367,21 +481,21 @@ export function SignatureDelegationSettings() {
 
             <div className="grid gap-4 lg:grid-cols-2">
               <SignatureCanvasPad
-                label="Mẫu Chữ ký nháy (Initials)"
-                description="Dùng cho bước Ký nháy thẩm định kỹ thuật & Hội thiêm liên phòng ban."
+                label="Mẫu chữ ký nháy"
+                description="Dùng khi ký nháy thẩm định kỹ thuật và tham gia ý kiến liên phòng ban."
                 value={initialsDataUrl}
                 onChange={setInitialsDataUrl}
               />
               <SignatureCanvasPad
-                label="Mẫu Chữ ký chính thức (Full Signature)"
-                description="Dùng cho bước Ký duyệt chính thức của Trưởng đơn vị & Ban Giám Đốc."
+                label="Mẫu chữ ký hiển thị (đầy đủ)"
+                description="Ảnh mẫu được lưu kèm phiếu khi bạn xác nhận quyết định phê duyệt."
                 value={signatureDataUrl}
                 onChange={setSignatureDataUrl}
               />
             </div>
 
             <div className="grid gap-4 rounded-xl border border-subtle bg-surface-2 p-4 lg:grid-cols-3">
-              {/* 6-digit PIN */}
+              {/* Mã PIN gồm 6 chữ số */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-body-xs-semibold text-primary">
@@ -422,12 +536,12 @@ export function SignatureDelegationSettings() {
                 )}
               </div>
 
-              {/* TOTP 2FA */}
+              {/* Mã xác thực dùng một lần theo thời gian */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-body-xs-semibold text-primary">
                     <ShieldCheck className="size-3.5 text-success-primary" aria-hidden="true" />
-                    <span>TOTP 2FA (RFC 6238)</span>
+                    <span>Mã xác thực dùng một lần theo thời gian (RFC 6238)</span>
                   </span>
                   <span
                     className={`rounded px-2 py-0.5 text-caption-sm-medium ${
@@ -438,18 +552,18 @@ export function SignatureDelegationSettings() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-subtle bg-surface-1 px-3 py-2">
-                  <span className="text-caption-md-regular text-secondary">Sinh khóa TOTP mới khi lưu</span>
+                  <span className="text-caption-md-regular text-secondary">Tạo khóa xác thực mới khi lưu</span>
                   <Switch
                     size="sm"
                     checked={enableNewTotp}
                     onCheckedChange={setEnableNewTotp}
-                    aria-label="Sinh khóa TOTP mới"
+                    aria-label="Tạo khóa xác thực mới"
                   />
                 </div>
                 {totpProvisioningUri && (
                   <div className="space-y-1 rounded-lg border border-accent-strong/30 bg-accent-subtle p-2.5">
                     <p className="text-caption-sm-semibold text-accent-primary">
-                      URI cấu hình Google/Microsoft Authenticator:
+                      Địa chỉ cấu hình ứng dụng Google/Microsoft Authenticator:
                     </p>
                     <p className="font-mono text-[11px] break-all text-primary">{totpProvisioningUri}</p>
                     <button
@@ -457,7 +571,7 @@ export function SignatureDelegationSettings() {
                       onClick={() => void navigator.clipboard.writeText(totpProvisioningUri)}
                       className="text-caption-sm-medium text-accent-primary underline"
                     >
-                      Sao chép URI TOTP
+                      Sao chép địa chỉ cấu hình
                     </button>
                   </div>
                 )}
@@ -466,19 +580,19 @@ export function SignatureDelegationSettings() {
               {/* Level 3 CA Provider */}
               <div className="space-y-2">
                 <span className="block text-body-xs-semibold text-primary">
-                  Nhà cung cấp Chữ ký số CA Pháp lý (Mức 3)
+                  Nhà cung cấp chứng thư số (Mức 3)
                 </span>
                 <label className="block space-y-1 text-caption-md-regular text-secondary">
-                  <span>Phương thức kết nối ký số từ xa / USB Token</span>
+                  <span>Phương thức kết nối ký số từ xa hoặc thiết bị ký số USB</span>
                   <select
                     value={caProvider}
                     onChange={(e) => setCaProvider(e.target.value as TCaProvider)}
                     className="h-9 w-full rounded-md border border-subtle bg-surface-1 px-2.5 text-body-xs-regular text-primary"
                   >
                     <option value="NONE">Chưa kết nối CA ngoài (Dùng Mức 1 & Mức 2)</option>
-                    <option value="VNPT_SMARTCA">VNPT SmartCA (Remote Signing)</option>
-                    <option value="VIETTEL_MYSIGN">Viettel MySign (Remote Signing)</option>
-                    <option value="USB_TOKEN">USB Token PKCS#11 Nội bộ</option>
+                    <option value="VNPT_SMARTCA">VNPT SmartCA (ký số từ xa)</option>
+                    <option value="VIETTEL_MYSIGN">Viettel MySign (ký số từ xa)</option>
+                    <option value="USB_TOKEN">Thiết bị ký số USB (chuẩn PKCS#11 nội bộ)</option>
                   </select>
                 </label>
               </div>
@@ -498,7 +612,7 @@ export function SignatureDelegationSettings() {
         )}
       </form>
 
-      {/* Out-of-Office Approval Delegation */}
+      {/* Ủy quyền phê duyệt khi vắng mặt */}
       <section className="space-y-5 rounded-xl border border-subtle bg-surface-1 p-5">
         <div className="space-y-1">
           <h2 className="flex items-center gap-2 text-body-md-semibold text-primary">

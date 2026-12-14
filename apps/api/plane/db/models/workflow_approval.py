@@ -55,6 +55,15 @@ class ApprovalSigningLevel(models.TextChoices):
     L3_CA_DIGITAL = "L3_CA_DIGITAL", "L3 CA Digital"
 
 
+class ApprovalResolverType(models.TextChoices):
+    DIRECT_MANAGER = "DIRECT_MANAGER", "Direct Manager"
+    ORIGIN_WORKSPACE_ADMIN = "ORIGIN_WORKSPACE_ADMIN", "Origin Workspace Admin"
+    TARGET_WORKSPACE_ADMIN = "TARGET_WORKSPACE_ADMIN", "Target Workspace Admin"
+    TARGET_WORKSPACE_MEMBER = "TARGET_WORKSPACE_MEMBER", "Target Workspace Member"
+    PROJECT_LEAD = "PROJECT_LEAD", "Project Lead"
+    EXPLICIT_USERS = "EXPLICIT_USERS", "Explicit Users"
+
+
 class ApprovalTaskRole(models.TextChoices):
     PRIMARY = "PRIMARY", "Primary"
     DELEGATE = "DELEGATE", "Delegate"
@@ -196,6 +205,7 @@ class ApprovalInstance(BaseModel):
     currency = models.CharField(max_length=8, default="VND")
     require_executive = models.BooleanField(default=False)
     form_data = models.JSONField(default=dict, blank=True)
+    custom_stages = models.JSONField(default=list, blank=True)
     node_approver_overrides = models.JSONField(default=dict, blank=True)
     status = models.CharField(
         max_length=32,
@@ -222,8 +232,60 @@ class ApprovalInstance(BaseModel):
             models.Index(fields=("submitted_by", "status"), name="approval_inst_submitter_idx"),
         ]
 
+    def is_unsubmitted_draft(self) -> bool:
+        return (
+            self.status == ApprovalInstanceStatus.DRAFT
+            and self.current_round_number == 0
+            and not self.is_data_locked
+        )
+
     def __str__(self):
         return f"{self.reference_code} ({self.status})"
+
+
+class ApprovalViewScope(models.TextChoices):
+    INSTANCE = "instance", "Hồ sơ"
+    DEPARTMENT = "department", "Phòng ban"
+    COMPANY = "company", "Toàn công ty"
+
+
+class ApprovalViewGrant(BaseModel):
+    scope = models.CharField(max_length=10, choices=ApprovalViewScope.choices)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="approval_view_grants")
+    workspace = models.ForeignKey(
+        "db.Workspace", null=True, blank=True, on_delete=models.CASCADE, related_name="approval_view_grants"
+    )
+    instance = models.ForeignKey(
+        "db.ApprovalInstance", null=True, blank=True, on_delete=models.CASCADE, related_name="view_grants"
+    )
+
+    class Meta:
+        db_table = "approval_view_grants"
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(scope="instance", instance__isnull=False, workspace__isnull=True)
+                    | models.Q(scope="department", instance__isnull=True, workspace__isnull=False)
+                    | models.Q(scope="company", instance__isnull=True, workspace__isnull=True)
+                ),
+                name="approval_view_grant_scope_target",
+            ),
+            models.UniqueConstraint(
+                fields=("user", "instance"),
+                condition=models.Q(scope="instance", deleted_at__isnull=True),
+                name="approval_view_grant_unique_instance",
+            ),
+            models.UniqueConstraint(
+                fields=("user", "workspace"),
+                condition=models.Q(scope="department", deleted_at__isnull=True),
+                name="approval_view_grant_unique_department",
+            ),
+            models.UniqueConstraint(
+                fields=("user",),
+                condition=models.Q(scope="company", deleted_at__isnull=True),
+                name="approval_view_grant_unique_company",
+            ),
+        ]
 
 
 class ApprovalRound(BaseModel):
@@ -478,7 +540,9 @@ class ApprovalAuditLog(models.Model):
         "db.ApprovalInstance",
         on_delete=models.PROTECT,
         related_name="audit_logs",
+        null=True,
     )
+    purged_instance_id = models.UUIDField(null=True, editable=False, db_index=True)
     round_number = models.PositiveIntegerField(default=0)
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -496,6 +560,15 @@ class ApprovalAuditLog(models.Model):
     class Meta:
         db_table = "approval_audit_logs"
         ordering = ("id",)
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(instance__isnull=False, purged_instance_id__isnull=True)
+                    | models.Q(instance__isnull=True, purged_instance_id__isnull=False)
+                ),
+                name="approval_audit_instance_reference",
+            ),
+        ]
         indexes = [
             models.Index(fields=("instance", "id"), name="approval_audit_inst_id_idx"),
         ]

@@ -49,6 +49,7 @@ RESTRICTED_WORKSPACE_SLUGS = [
     "config",
     "workflow",
     "workflows",
+    "hr",
     "epics",
     "epic",
     "story",

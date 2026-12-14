@@ -9,24 +9,31 @@ import secrets
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from uuid import UUID
 
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
 from plane.db.models import (
+    ApprovalAuditLog,
     ApprovalClarification,
     ApprovalDecision,
     ApprovalDelegation,
     ApprovalInstance,
     ApprovalInstanceStatus,
     ApprovalNodeInstance,
+    ApprovalQuorumMode,
+    ApprovalResolverType,
     ApprovalRound,
+    ApprovalSigningLevel,
     ApprovalStageInstance,
     ApprovalStageStatus,
+    ApprovalStepActionType,
     ApprovalTask,
     ApprovalTaskRole,
     FileAsset,
+    HrEmployeeProfile,
     Issue,
     Page,
     Project,
@@ -37,12 +44,15 @@ from plane.db.models import (
     Workspace,
     WorkspaceMember,
 )
+from plane.hr.sync_service import vmhrm_global_admin_emails
 from plane.license.models import Instance, InstanceAdmin
 
+from .access import can_read_workflow_issue, can_read_workflow_page
 from .crypto import (
     append_audit_log,
     compute_round_diff,
     compute_snapshot_sha256,
+    validate_signature_png_data_url,
     verify_step_up_auth,
 )
 from .notifications import record_issue_approval_activity, schedule_workflow_notifications
@@ -62,6 +72,9 @@ VALID_TASK_DECISIONS = {
     ApprovalDecision.REJECTED,
 }
 
+WORKFLOW_ATTACHMENT_IDS_FIELD = "approval_attachment_asset_ids"
+MAX_WORKFLOW_ATTACHMENT_COUNT = 20
+
 
 class WorkflowValidationError(Exception):
     def __init__(self, code: str, detail: str):
@@ -75,6 +88,74 @@ class WorkflowForbiddenError(Exception):
         super().__init__(detail)
         self.code = code
         self.detail = detail
+
+
+def validate_submitter_signature_form_data(
+    form_data: dict[str, Any], *, required: bool
+) -> dict[str, Any]:
+    signature_key = "submitter_signature_data_url"
+    raw_signature = form_data.get(signature_key)
+    if not raw_signature:
+        if required:
+            raise WorkflowValidationError(
+                "submitter_signature_required",
+                "Cần có chữ ký của người đề xuất trước khi gửi tờ trình.",
+            )
+        return form_data
+
+    try:
+        signature = validate_signature_png_data_url(raw_signature)
+    except ValueError as exc:
+        raise WorkflowValidationError("invalid_submitter_signature", str(exc)) from exc
+    return {**form_data, signature_key: signature}
+
+
+def validate_workflow_attachment_ids(
+    form_data: dict[str, Any], *, workspace: Workspace | None, user: User
+) -> dict[str, Any]:
+    raw_asset_ids = form_data.get(WORKFLOW_ATTACHMENT_IDS_FIELD, [])
+    if raw_asset_ids in (None, ""):
+        raw_asset_ids = []
+    if not isinstance(raw_asset_ids, list):
+        raise WorkflowValidationError("invalid_approval_attachments", "Danh sách tệp đính kèm không hợp lệ.")
+    if len(raw_asset_ids) > MAX_WORKFLOW_ATTACHMENT_COUNT:
+        raise WorkflowValidationError(
+            "too_many_approval_attachments",
+            f"Mỗi hồ sơ được đính kèm tối đa {MAX_WORKFLOW_ATTACHMENT_COUNT} tệp.",
+        )
+
+    asset_ids: list[str] = []
+    for raw_asset_id in raw_asset_ids:
+        try:
+            asset_ids.append(str(UUID(str(raw_asset_id).strip())))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise WorkflowValidationError("invalid_approval_attachment_id", "Mã tệp đính kèm không hợp lệ.") from exc
+    asset_ids = list(dict.fromkeys(asset_ids))
+    if not asset_ids:
+        return {**form_data, WORKFLOW_ATTACHMENT_IDS_FIELD: []}
+    if workspace is None:
+        raise WorkflowValidationError("attachment_workspace_required", "Cần chọn phòng ban trước khi tải tệp lên.")
+
+    valid_asset_ids = set(
+        str(asset_id)
+        for asset_id in FileAsset.objects.filter(
+            id__in=asset_ids,
+            workspace=workspace,
+            created_by=user,
+            entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+            issue__isnull=True,
+            page__isnull=True,
+            is_uploaded=True,
+            is_deleted=False,
+            deleted_at__isnull=True,
+        ).values_list("id", flat=True)
+    )
+    if valid_asset_ids != set(asset_ids):
+        raise WorkflowValidationError(
+            "approval_attachment_not_available",
+            "Một hoặc nhiều tệp chưa tải xong hoặc không thuộc hồ sơ của bạn.",
+        )
+    return {**form_data, WORKFLOW_ATTACHMENT_IDS_FIELD: asset_ids}
 
 
 class WorkflowConflictError(Exception):
@@ -103,8 +184,15 @@ def generate_reference_code(now=None) -> str:
     existing_codes = list(
         ApprovalInstance.all_objects.filter(reference_code__startswith=prefix).values_list("reference_code", flat=True)
     )
+    purged_codes = list(
+        ApprovalAuditLog.objects.filter(
+            purged_instance_id__isnull=False,
+            event_type="INSTANCE_CREATED",
+            payload__reference_code__startswith=prefix,
+        ).values_list("payload__reference_code", flat=True)
+    )
     max_seq = 0
-    for code in existing_codes:
+    for code in [*existing_codes, *purged_codes]:
         suffix = code[len(prefix) :]
         if suffix.isdigit():
             max_seq = max(max_seq, int(suffix))
@@ -123,7 +211,16 @@ def generate_verification_token() -> str:
             return token
 
 
+def get_effective_stages(instance: ApprovalInstance) -> list[dict[str, Any]]:
+    if instance.custom_stages and isinstance(instance.custom_stages, list):
+        return instance.custom_stages
+    if instance.template_version_id and instance.template_version is not None:
+        return instance.template_version.stages or []
+    return []
+
+
 def build_data_snapshot(instance: ApprovalInstance) -> dict[str, Any]:
+    effective_stages = get_effective_stages(instance)
     snapshot: dict[str, Any] = {
         "title": instance.title,
         "summary": instance.summary or "",
@@ -134,6 +231,7 @@ def build_data_snapshot(instance: ApprovalInstance) -> dict[str, Any]:
         "document_number": instance.document_number or "",
         "entity_scope": instance.entity_scope,
         "form_data": instance.form_data or {},
+        "effective_stages": effective_stages,
     }
     if instance.issue_id and instance.issue is not None:
         snapshot["issue_id"] = str(instance.issue_id)
@@ -151,22 +249,43 @@ def build_data_snapshot(instance: ApprovalInstance) -> dict[str, Any]:
 
 
 def build_attachments_manifest(instance: ApprovalInstance) -> list[dict[str, Any]]:
-    assets_qs = FileAsset.objects.none()
+    assets_by_id: dict[str, FileAsset] = {}
     if instance.issue_id:
-        assets_qs = FileAsset.objects.filter(
+        linked_assets = FileAsset.objects.filter(
             issue_id=instance.issue_id,
             is_deleted=False,
             deleted_at__isnull=True,
         ).order_by("created_at", "id")
     elif instance.page_id:
-        assets_qs = FileAsset.objects.filter(
+        linked_assets = FileAsset.objects.filter(
             page_id=instance.page_id,
             is_deleted=False,
             deleted_at__isnull=True,
         ).order_by("created_at", "id")
+    else:
+        linked_assets = FileAsset.objects.none()
+
+    for asset in linked_assets:
+        assets_by_id[str(asset.id)] = asset
+
+    selected_asset_ids = (instance.form_data or {}).get(WORKFLOW_ATTACHMENT_IDS_FIELD, [])
+    if isinstance(selected_asset_ids, list) and selected_asset_ids and instance.origin_workspace_id:
+        workflow_assets = FileAsset.objects.filter(
+            id__in=selected_asset_ids,
+            workspace_id=instance.origin_workspace_id,
+            created_by_id=instance.submitted_by_id,
+            entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+            issue__isnull=True,
+            page__isnull=True,
+            is_uploaded=True,
+            is_deleted=False,
+            deleted_at__isnull=True,
+        )
+        for asset in workflow_assets:
+            assets_by_id[str(asset.id)] = asset
 
     manifest: list[dict[str, Any]] = []
-    for asset in assets_qs:
+    for asset in assets_by_id.values():
         attrs = asset.attributes if isinstance(asset.attributes, dict) else {}
         filename = attrs.get("name") or (str(asset.asset).rsplit("/", 1)[-1] if asset.asset else str(asset.id))
         size = int(asset.size or attrs.get("size") or 0)
@@ -181,6 +300,10 @@ def build_attachments_manifest(instance: ApprovalInstance) -> list[dict[str, Any
                 "filename": str(filename),
                 "size": size,
                 "sha256": str(digest),
+                "content_type": str(attrs.get("type") or ""),
+                "download_url": (
+                    f"/api/workflows/instances/{instance.id}/attachments/{asset.id}/download/"
+                ),
             }
         )
     return manifest
@@ -199,14 +322,16 @@ def resolve_department_workspace(slug_hint: str | None) -> Workspace | None:
 
     lower_hint = cleaned.lower()
     alias_filters = Q()
-    if lower_hint in {"cntt", "it", "phong-cntt"}:
+    if lower_hint in {"cntt", "cntt1", "it", "phong-cntt"}:
         alias_filters = (
-            Q(slug__iexact="it")
+            Q(slug__iexact="cntt1")
+            | Q(slug__iexact="cntt")
+            | Q(slug__iexact="it")
             | Q(slug__icontains="cntt")
             | Q(name__icontains="CNTT")
             | Q(name__icontains="Công nghệ thông tin")
         )
-    elif lower_hint in {"ke-toan", "ketoan", "finance", "accounting"}:
+    elif lower_hint in {"ke-toan", "ketoan", "finance", "accounting", "tckt"}:
         alias_filters = (
             Q(slug__icontains="ke-toan")
             | Q(slug__icontains="ketoan")
@@ -214,7 +339,7 @@ def resolve_department_workspace(slug_hint: str | None) -> Workspace | None:
             | Q(name__icontains="Kế toán")
             | Q(name__icontains="Tài chính")
         )
-    elif lower_hint in {"ban-giam-doc", "bgd", "executive", "board"}:
+    elif lower_hint in {"ban-giam-doc", "bgd", "bdh", "executive", "board"}:
         alias_filters = (
             Q(slug__iexact="bgd")
             | Q(slug__icontains="ban-giam-doc")
@@ -224,6 +349,68 @@ def resolve_department_workspace(slug_hint: str | None) -> Workspace | None:
             | Q(name__icontains="Giám Đốc")
             | Q(name__icontains="Giám đốc")
             | Q(name__icontains="BGĐ")
+        )
+    elif lower_hint in {"hanh-chinh", "hcth", "hcns", "phong-hanh-chinh"}:
+        alias_filters = (
+            Q(slug__icontains="hanh-chinh")
+            | Q(slug__iexact="hcth")
+            | Q(name__icontains="Hành chính")
+        )
+    elif lower_hint in {"nhan-su", "hr", "nhansu", "phong-nhan-su"}:
+        alias_filters = (
+            Q(slug__icontains="nhan-su")
+            | Q(slug__icontains="nhansu")
+            | Q(slug__iexact="hr")
+            | Q(name__icontains="Nhân sự")
+        )
+    elif lower_hint in {"mua-hang", "muahang", "purchasing", "procurement"}:
+        alias_filters = (
+            Q(slug__icontains="muahang")
+            | Q(slug__icontains="mua-hang")
+            | Q(name__icontains="Mua hàng")
+            | Q(name__icontains="Mua Hàng")
+        )
+    elif lower_hint in {"marketing", "mkt", "phong-marketing"}:
+        alias_filters = (
+            Q(slug__icontains="marketing")
+            | Q(slug__iexact="mkt")
+            | Q(name__icontains="Marketing")
+        )
+    elif lower_hint in {"du-hoc", "duhoc"}:
+        alias_filters = (
+            Q(slug__icontains="du-hoc")
+            | Q(slug__icontains="duhoc")
+            | Q(name__icontains="Du học")
+        )
+    elif lower_hint in {"van-tai", "vantai", "vthk", "dieu-do"}:
+        alias_filters = (
+            Q(slug__icontains="van-tai")
+            | Q(slug__icontains="vantai")
+            | Q(name__icontains="Vận tải")
+            | Q(name__icontains="Điều độ")
+        )
+    elif lower_hint in {"tong-dai", "tongdai", "cskh"}:
+        alias_filters = (
+            Q(slug__icontains="tong-dai")
+            | Q(slug__icontains="tongdai")
+            | Q(slug__iexact="cskh")
+            | Q(name__icontains="Tổng đài")
+            | Q(name__icontains="CSKH")
+        )
+    elif lower_hint in {"he-thong-phong-ve", "phong-ve", "phongve"}:
+        alias_filters = (
+            Q(slug__icontains="phong-ve")
+            | Q(slug__icontains="phongve")
+            | Q(name__icontains="Phòng Vé")
+            | Q(name__icontains="Phòng vé")
+        )
+    elif lower_hint in {"chuyen-phat-nhanh", "cpn", "cphh", "chuyen-phat"}:
+        alias_filters = (
+            Q(slug__icontains="chuyen-phat")
+            | Q(slug__iexact="cpn")
+            | Q(slug__iexact="cphh")
+            | Q(name__icontains="Chuyển phát")
+            | Q(name__icontains="CPN")
         )
 
     if alias_filters:
@@ -317,10 +504,254 @@ def resolve_effective_assignee(
     return user, None, ApprovalTaskRole.PRIMARY
 
 
+def normalize_and_validate_stages(stages: Any) -> list[dict[str, Any]]:
+    """Validate and normalize template or per-instance custom_stages definitions."""
+    if not isinstance(stages, list) or not stages:
+        raise WorkflowValidationError("invalid_stages", "Quy trình phải có ít nhất 1 bước phê duyệt.")
+
+    valid_actions = set(ApprovalStepActionType.values)
+    valid_quorums = set(ApprovalQuorumMode.values)
+    valid_signing_levels = set(ApprovalSigningLevel.values)
+    valid_resolvers = set(ApprovalResolverType.values)
+    seen_keys: set[str] = set()
+    cleaned_stages: list[dict[str, Any]] = []
+
+    for idx, stg in enumerate(stages, start=1):
+        if not isinstance(stg, dict):
+            raise WorkflowValidationError("invalid_stage_item", "Cấu trúc bước phê duyệt không hợp lệ.")
+        nodes = stg.get("nodes")
+        if not isinstance(nodes, list) or not nodes:
+            raise WorkflowValidationError("empty_stage_nodes", f"Bước {idx} phải có ít nhất 1 nhánh xử lý.")
+
+        try:
+            sla_hours = max(int(stg.get("sla_hours") or 24), 1)
+        except (ValueError, TypeError) as exc:
+            raise WorkflowValidationError("invalid_sla_hours", f"Thời hạn SLA tại Bước {idx} không hợp lệ.") from exc
+
+        raw_stg_min = stg.get("min_amount")
+        stg_min_amount = int(parse_vnd_amount(raw_stg_min)) if raw_stg_min not in (None, "") else None
+
+        cleaned_nodes: list[dict[str, Any]] = []
+        for n_idx, nd in enumerate(nodes, start=1):
+            if not isinstance(nd, dict):
+                raise WorkflowValidationError("invalid_node_item", "Cấu trúc nhánh phê duyệt không hợp lệ.")
+
+            key = str(nd.get("key") or f"stage_{idx}_node_{n_idx}").strip()[:64]
+            if not key:
+                raise WorkflowValidationError("invalid_node_key", "Mã nhánh phê duyệt không được để trống.")
+            if key in seen_keys:
+                raise WorkflowValidationError(
+                    "duplicate_node_key",
+                    f"Mã nhánh phê duyệt '{key}' bị trùng lặp trong quy trình.",
+                )
+            seen_keys.add(key)
+
+            name = str(nd.get("name") or f"Nhánh {n_idx}").strip()[:255]
+            if not name:
+                raise WorkflowValidationError("invalid_node_name", "Tên nhánh phê duyệt không được để trống.")
+
+            action_type = str(nd.get("action_type") or "REVIEW_INITIAL").strip().upper()
+            if action_type not in valid_actions:
+                raise WorkflowValidationError(
+                    "invalid_action_type",
+                    f"Loại hành động '{action_type}' tại nhánh '{name}' không hợp lệ.",
+                )
+
+            quorum_mode = str(nd.get("quorum_mode") or "ANY_ONE").strip().upper()
+            if quorum_mode not in valid_quorums:
+                raise WorkflowValidationError(
+                    "invalid_quorum_mode",
+                    f"Chế độ biểu quyết '{quorum_mode}' tại nhánh '{name}' không hợp lệ.",
+                )
+
+            try:
+                quorum_required = max(int(nd.get("quorum_required") or 1), 1)
+            except (ValueError, TypeError) as exc:
+                raise WorkflowValidationError("invalid_quorum_required", "Số lượng biểu quyết không hợp lệ.") from exc
+
+            signing_level = str(nd.get("signing_level") or "L1_INTERNAL").strip().upper()
+            if signing_level not in valid_signing_levels:
+                raise WorkflowValidationError(
+                    "invalid_signing_level",
+                    f"Cấp độ chữ ký '{signing_level}' tại nhánh '{name}' không hợp lệ.",
+                )
+
+            resolver_type = str(nd.get("resolver_type") or "ORIGIN_WORKSPACE_ADMIN").strip().upper()
+            if resolver_type not in valid_resolvers:
+                raise WorkflowValidationError(
+                    "invalid_resolver_type",
+                    f"Cơ chế định tuyến người duyệt '{resolver_type}' tại nhánh '{name}' không hợp lệ.",
+                )
+
+            raw_explicit = nd.get("explicit_user_ids") or []
+            if not isinstance(raw_explicit, list):
+                raise WorkflowValidationError("invalid_explicit_users", "Danh sách người duyệt chỉ định không hợp lệ.")
+            explicit_user_ids = [str(uid).strip() for uid in raw_explicit if str(uid).strip()]
+
+            raw_nd_min = nd.get("min_amount")
+            nd_min_amount = int(parse_vnd_amount(raw_nd_min)) if raw_nd_min not in (None, "") else None
+
+            raw_ws_slug = nd.get("department_workspace_slug")
+            dept_ws_slug = str(raw_ws_slug).strip() if raw_ws_slug and str(raw_ws_slug).strip() else None
+
+            cleaned_nodes.append(
+                {
+                    "key": key,
+                    "name": name,
+                    "department_workspace_slug": dept_ws_slug,
+                    "department_label": str(nd.get("department_label") or "").strip()[:120],
+                    "action_type": action_type,
+                    "quorum_mode": quorum_mode,
+                    "quorum_required": quorum_required,
+                    "is_advisory_only": bool(nd.get("is_advisory_only", False)),
+                    "is_mandatory_veto": bool(nd.get("is_mandatory_veto", False)),
+                    "is_locked_governance": bool(nd.get("is_locked_governance", False)),
+                    "signing_level": signing_level,
+                    "resolver_type": resolver_type,
+                    "explicit_user_ids": explicit_user_ids,
+                    "min_amount": nd_min_amount,
+                }
+            )
+
+        cleaned_stages.append(
+            {
+                "sequence_order": idx,
+                "name": str(stg.get("name") or f"Bước {idx}").strip()[:255],
+                "sla_hours": sla_hours,
+                "min_amount": stg_min_amount,
+                "require_executive": bool(stg.get("require_executive", False)),
+                "nodes": cleaned_nodes,
+            }
+        )
+
+    return cleaned_stages
+
+
+def enforce_locked_governance_nodes(
+    template_stages: list[dict[str, Any]] | None,
+    custom_stages: list[dict[str, Any]],
+    total_amount: Decimal,
+) -> list[dict[str, Any]]:
+    """
+    Ensure custom_stages retains every applicable `is_locked_governance: True` node
+    from template_version.stages (where min_amount is None/0 or total_amount >= min_amount).
+    """
+    custom_nodes_by_key: dict[str, dict[str, Any]] = {
+        str(nd.get("key") or ""): nd
+        for stg in custom_stages
+        for nd in (stg.get("nodes") or [])
+    }
+
+    for stg in template_stages or []:
+        raw_stg_min = stg.get("min_amount")
+        stg_applies = (
+            raw_stg_min is None
+            or Decimal(str(raw_stg_min)) <= 0
+            or total_amount >= Decimal(str(raw_stg_min))
+        )
+        if not stg_applies:
+            continue
+
+        for tpl_nd in stg.get("nodes") or []:
+            if tpl_nd.get("is_locked_governance") is not True:
+                continue
+            raw_nd_min = tpl_nd.get("min_amount")
+            nd_applies = (
+                raw_nd_min is None
+                or Decimal(str(raw_nd_min)) <= 0
+                or total_amount >= Decimal(str(raw_nd_min))
+            )
+            if not nd_applies:
+                continue
+
+            locked_key = str(tpl_nd.get("key") or "").strip()
+            locked_name = str(tpl_nd.get("name") or locked_key).strip()
+            if locked_key not in custom_nodes_by_key:
+                raise WorkflowValidationError(
+                    "locked_governance_node_removed",
+                    f"Không được xóa bước kiểm soát bắt buộc theo quy chế công ty: {locked_name}",
+                )
+
+            custom_nd = custom_nodes_by_key[locked_key]
+            custom_nd["is_locked_governance"] = True
+            if tpl_nd.get("is_mandatory_veto"):
+                custom_nd["is_mandatory_veto"] = True
+                custom_nd["is_advisory_only"] = False
+
+            tpl_slug = str(tpl_nd.get("department_workspace_slug") or "").strip()
+            if tpl_slug:
+                cust_slug = str(custom_nd.get("department_workspace_slug") or "").strip()
+                if not cust_slug:
+                    custom_nd["department_workspace_slug"] = tpl_slug
+                else:
+                    tpl_ws = resolve_department_workspace(tpl_slug)
+                    cust_ws = resolve_department_workspace(cust_slug)
+                    if tpl_ws is not None and (cust_ws is None or cust_ws.id != tpl_ws.id):
+                        raise WorkflowValidationError(
+                            "locked_governance_department_altered",
+                            f"Không được thay đổi phòng ban kiểm soát bắt buộc theo quy chế công ty: {locked_name}",
+                        )
+                    if tpl_ws is None and cust_slug.lower() != tpl_slug.lower():
+                        raise WorkflowValidationError(
+                            "locked_governance_department_altered",
+                            f"Không được thay đổi phòng ban kiểm soát bắt buộc theo quy chế công ty: {locked_name}",
+                        )
+
+    return custom_stages
+
+
+def is_cross_added_global_admin_membership(
+    wm: WorkspaceMember,
+    ws: Workspace | None,
+    global_admin_user_ids: set,
+) -> bool:
+    """
+    Return True if WorkspaceMember is a cross-added global IT/instance-admin account
+    that does NOT actually belong to `ws`'s HR department.
+    """
+    u = wm.member
+    hp: HrEmployeeProfile | None = None
+    if "hr_profile" in u._state.fields_cache:
+        hp = u._state.fields_cache.get("hr_profile")
+    else:
+        try:
+            hp = u.hr_profile
+        except HrEmployeeProfile.DoesNotExist:
+            hp = None
+    if hp is not None and hp.deleted_at is not None:
+        hp = None
+
+    belongs_to_dept = False
+    if hp is not None and ws is not None:
+        if hp.primary_workspace_id == ws.id:
+            belongs_to_dept = True
+        elif hp.org_unit_id and hp.org_unit and hp.org_unit.mapped_workspace_id == ws.id:
+            belongs_to_dept = True
+        elif (
+            ws.slug in {"cntt", "cntt1"}
+            and hp.org_unit_id
+            and hp.org_unit
+            and hp.org_unit.code == "VP_PHONG_CONG_NGHE_THONG_TIN"
+        ):
+            belongs_to_dept = True
+
+    if belongs_to_dept:
+        return False
+
+    email_lower = (u.email or "").strip().lower()
+    global_emails = set(vmhrm_global_admin_emails())
+    return bool(
+        u.is_superuser
+        or u.id in global_admin_user_ids
+        or email_lower in global_emails
+        or (wm.company_role or "").strip() == "Quản trị hệ thống"
+    )
+
+
 def _users_from_workspace(workspace_id, min_role: int = 20) -> list[User]:
     if not workspace_id:
         return []
-    memberships = (
+    memberships = list(
         WorkspaceMember.objects.filter(
             workspace_id=workspace_id,
             role__gte=min_role,
@@ -329,10 +760,32 @@ def _users_from_workspace(workspace_id, min_role: int = 20) -> list[User]:
             member__is_active=True,
             member__is_bot=False,
         )
-        .select_related("member")
+        .select_related("member", "member__hr_profile", "member__hr_profile__org_unit", "workspace")
         .order_by("-role", "created_at")
     )
-    return [m.member for m in memberships]
+    if not memberships:
+        return []
+
+    ws = memberships[0].workspace
+    global_admin_ids = set(
+        InstanceAdmin.objects.filter(role__gte=15, deleted_at__isnull=True).values_list("user_id", flat=True)
+    )
+    dept_wms = [wm for wm in memberships if not is_cross_added_global_admin_membership(wm, ws, global_admin_ids)]
+    effective_wms = dept_wms if dept_wms else memberships
+
+    def _wm_sort_key(wm: WorkspaceMember):
+        hp: HrEmployeeProfile | None = None
+        if "hr_profile" in wm.member._state.fields_cache:
+            hp = wm.member._state.fields_cache.get("hr_profile")
+        if hp is not None and hp.deleted_at is not None:
+            hp = None
+        lvl = int(hp.level_order) if hp is not None else 999
+        emp_code = (hp.employee_code or "ZZZZ") if hp is not None else "ZZZZ"
+        is_owner_rank = 0 if (ws and ws.owner_id == wm.member_id) else 1
+        return (-int(wm.role or 0), lvl, is_owner_rank, emp_code, wm.created_at)
+
+    effective_wms.sort(key=_wm_sort_key)
+    return [m.member for m in effective_wms]
 
 
 def resolve_node_approvers(
@@ -356,18 +809,35 @@ def resolve_node_approvers(
             return ordered
 
     resolver_type = (node_def.get("resolver_type") or "ORIGIN_WORKSPACE_ADMIN").upper()
+    explicit_ids = node_def.get("explicit_user_ids") or []
     candidates: list[User] = []
 
-    if resolver_type == "EXPLICIT_USERS":
-        explicit_ids = node_def.get("explicit_user_ids") or []
+    if resolver_type == "EXPLICIT_USERS" or (isinstance(explicit_ids, list) and explicit_ids):
         if explicit_ids:
             users_by_id = {
                 str(u.id): u
                 for u in User.objects.filter(id__in=explicit_ids, is_active=True, is_bot=False)
             }
             candidates = [users_by_id[str(uid)] for uid in explicit_ids if str(uid) in users_by_id]
+            if candidates:
+                return candidates
 
-    elif resolver_type == "PROJECT_LEAD":
+    if resolver_type == "DIRECT_MANAGER" and not candidates:
+        hr_prof = (
+            HrEmployeeProfile.objects.select_related("direct_manager")
+            .filter(user_id=instance.submitted_by_id, deleted_at__isnull=True)
+            .first()
+        )
+        if (
+            hr_prof is not None
+            and hr_prof.direct_manager is not None
+            and hr_prof.direct_manager.is_active
+            and not hr_prof.direct_manager.is_bot
+        ):
+            return [hr_prof.direct_manager]
+        candidates = _users_from_workspace(instance.origin_workspace_id, min_role=20)
+
+    elif resolver_type == "PROJECT_LEAD" and not candidates:
         if instance.origin_project_id:
             project = instance.origin_project or Project.objects.filter(pk=instance.origin_project_id).first()
             if project and project.project_lead_id:
@@ -456,7 +926,7 @@ def _should_activate_node(instance: ApprovalInstance, node_def: dict[str, Any]) 
 
 
 def _find_node_def(instance: ApprovalInstance, stage_order: int, node_key: str) -> dict[str, Any]:
-    stages = instance.template_version.stages or []
+    stages = get_effective_stages(instance)
     for s_def in stages:
         if int(s_def.get("sequence_order", 0)) == int(stage_order):
             for n_def in s_def.get("nodes") or []:
@@ -564,7 +1034,7 @@ def _build_round_stages_and_activate(
 ) -> None:
     ts = now or timezone.now()
     stage_defs = sorted(
-        instance.template_version.stages or [],
+        get_effective_stages(instance),
         key=lambda item: int(item.get("sequence_order", 1)),
     )
     if not stage_defs:
@@ -639,6 +1109,13 @@ def _build_round_stages_and_activate(
     _activate_stage(instance, first_actionable, actor=actor, now=ts)
 
 
+def _require_workflow_source_access(*, user, issue, page, project_id):
+    if issue and not can_read_workflow_issue(user, issue):
+        raise WorkflowForbiddenError("issue_not_accessible", "Bạn không có quyền xem công việc được liên kết.")
+    if page and not can_read_workflow_page(user, page, project_id):
+        raise WorkflowForbiddenError("page_not_accessible", "Bạn không có quyền xem tài liệu được liên kết.")
+
+
 def create_approval_instance(*, user: User, payload: dict[str, Any]) -> ApprovalInstance:
     template_id = payload.get("template_id")
     if not template_id:
@@ -694,11 +1171,36 @@ def create_approval_instance(*, user: User, payload: dict[str, Any]) -> Approval
         if origin_project and origin_workspace is None:
             origin_workspace = origin_project.workspace
 
+    if (
+        origin_project
+        and not issue
+        and not page
+        and not ProjectMember.objects.filter(project=origin_project, member=user, is_active=True).exists()
+    ):
+        raise WorkflowForbiddenError("project_not_accessible", "Bạn không có quyền xem dự án được liên kết.")
+
+    _require_workflow_source_access(
+        user=user, issue=issue, page=page, project_id=origin_project.id if origin_project else None
+    )
+
     if payload.get("origin_workspace_slug") and origin_workspace is None:
-        origin_workspace = Workspace.objects.filter(
-            slug=str(payload["origin_workspace_slug"]).strip(),
-            deleted_at__isnull=True,
-        ).first()
+        origin_workspace = resolve_department_workspace(str(payload["origin_workspace_slug"]).strip())
+
+    if origin_workspace is None:
+        hr_prof = (
+            HrEmployeeProfile.objects.select_related("primary_workspace", "org_unit__mapped_workspace")
+            .filter(user=user, deleted_at__isnull=True)
+            .first()
+        )
+        if hr_prof is not None:
+            if hr_prof.primary_workspace and hr_prof.primary_workspace.deleted_at is None:
+                origin_workspace = hr_prof.primary_workspace
+            elif (
+                hr_prof.org_unit
+                and hr_prof.org_unit.mapped_workspace
+                and hr_prof.org_unit.mapped_workspace.deleted_at is None
+            ):
+                origin_workspace = hr_prof.org_unit.mapped_workspace
 
     if origin_workspace is None:
         first_ws_member = (
@@ -717,11 +1219,32 @@ def create_approval_instance(*, user: User, payload: dict[str, Any]) -> Approval
 
     total_amount = parse_vnd_amount(payload.get("total_amount"))
     form_data = payload.get("form_data") if isinstance(payload.get("form_data"), dict) else {}
+    submitter_hr_name = (
+        HrEmployeeProfile.objects.filter(user_id=user.id, deleted_at__isnull=True)
+        .values_list("full_name", flat=True)
+        .first()
+    )
+    submitter_hr_name = submitter_hr_name or f"{user.first_name or ''} {user.last_name or ''}".strip()
+    if submitter_hr_name and str(submitter_hr_name).strip():
+        form_data = {**form_data, "submitter_full_name": str(submitter_hr_name).strip()}
+    form_data = validate_workflow_attachment_ids(form_data, workspace=origin_workspace, user=user)
+    form_data = validate_submitter_signature_form_data(
+        form_data,
+        required=template.code == "TO_TRINH_NOI_BO_VAN_MINH",
+    )
     overrides = (
         payload.get("node_approver_overrides")
         if isinstance(payload.get("node_approver_overrides"), dict)
         else {}
     )
+    custom_stages: list[dict[str, Any]] = []
+    if "custom_stages" in payload and payload["custom_stages"] is not None:
+        normalized_stages = normalize_and_validate_stages(payload["custom_stages"])
+        custom_stages = enforce_locked_governance_nodes(
+            template_version.stages,
+            normalized_stages,
+            total_amount,
+        )
 
     entity_scope = template.entity_scope
     if issue is not None:
@@ -746,6 +1269,7 @@ def create_approval_instance(*, user: User, payload: dict[str, Any]) -> Approval
             currency="VND",
             require_executive=bool(payload.get("require_executive", False)),
             form_data=form_data,
+            custom_stages=custom_stages,
             node_approver_overrides=overrides,
             status=ApprovalInstanceStatus.DRAFT,
             current_round_number=0,
@@ -787,6 +1311,14 @@ def submit_approval_instance(*, instance: ApprovalInstance, actor: User) -> Appr
         if locked_inst.submitted_by_id != actor.id:
             raise WorkflowForbiddenError("not_submitter", "Chỉ người khởi tạo mới được phép gửi hồ sơ trình ký.")
 
+        _require_workflow_source_access(
+            user=actor, issue=locked_inst.issue, page=locked_inst.page, project_id=locked_inst.origin_project_id
+        )
+        locked_inst.form_data = validate_workflow_attachment_ids(
+            locked_inst.form_data or {},
+            workspace=locked_inst.origin_workspace,
+            user=actor,
+        )
         now = timezone.now()
         data_snapshot = build_data_snapshot(locked_inst)
         attachments_manifest = build_attachments_manifest(locked_inst)
@@ -840,6 +1372,16 @@ def submit_approval_instance(*, instance: ApprovalInstance, actor: User) -> Appr
             new_value=locked_inst.status,
             comment=f"Trình ký hồ sơ [{locked_inst.reference_code}] (Vòng 1)",
         )
+        schedule_workflow_notifications(
+            instance=locked_inst,
+            actor=actor,
+            receivers=[locked_inst.submitted_by],
+            title=f"Đã tiếp nhận phiếu trình [{locked_inst.reference_code}]",
+            message_text=f"Phiếu '{locked_inst.title}' đã được nộp và chuyển tới người xử lý bước đầu.",
+            event_type="ROUND_SUBMITTED",
+            preferred_workspace=locked_inst.origin_workspace,
+            include_actor=True,
+        )
         return locked_inst
 
 
@@ -858,14 +1400,18 @@ def resubmit_approval_instance(
         if locked_inst.status not in {
             ApprovalInstanceStatus.CHANGES_REQUESTED,
             ApprovalInstanceStatus.WITHDRAWN,
+            ApprovalInstanceStatus.REJECTED,
         }:
             raise WorkflowValidationError(
                 "invalid_status_for_resubmit",
-                "Hồ sơ chỉ được trình ký lại khi ở trạng thái Yêu cầu chỉnh sửa hoặc Đã rút.",
+                "Hồ sơ chỉ được trình lại khi ở trạng thái Yêu cầu chỉnh sửa, Đã rút hoặc Bị từ chối.",
             )
         if locked_inst.submitted_by_id != actor.id:
             raise WorkflowForbiddenError("not_submitter", "Chỉ người trình hồ sơ mới được phép trình lại.")
 
+        _require_workflow_source_access(
+            user=actor, issue=locked_inst.issue, page=locked_inst.page, project_id=locked_inst.origin_project_id
+        )
         if "title" in payload and payload["title"] is not None:
             new_title = str(payload["title"]).strip()
             if not new_title:
@@ -888,6 +1434,41 @@ def resubmit_approval_instance(
             merged_form = dict(locked_inst.form_data or {})
             merged_form.update(payload["form_data"])
             locked_inst.form_data = merged_form
+
+        submitter_hr_name = (
+            HrEmployeeProfile.objects.filter(user_id=actor.id, deleted_at__isnull=True)
+            .values_list("full_name", flat=True)
+            .first()
+        )
+        submitter_hr_name = submitter_hr_name or f"{actor.first_name or ''} {actor.last_name or ''}".strip()
+        if submitter_hr_name and str(submitter_hr_name).strip():
+            locked_inst.form_data = {
+                **(locked_inst.form_data or {}),
+                "submitter_full_name": str(submitter_hr_name).strip(),
+            }
+        locked_inst.form_data = validate_workflow_attachment_ids(
+            locked_inst.form_data or {},
+            workspace=locked_inst.origin_workspace,
+            user=actor,
+        )
+        locked_inst.form_data = validate_submitter_signature_form_data(
+            locked_inst.form_data or {},
+            required=locked_inst.template.code == "TO_TRINH_NOI_BO_VAN_MINH",
+        )
+
+        if "custom_stages" in payload and payload["custom_stages"] is not None:
+            normalized_stages = normalize_and_validate_stages(payload["custom_stages"])
+            locked_inst.custom_stages = enforce_locked_governance_nodes(
+                locked_inst.template_version.stages,
+                normalized_stages,
+                locked_inst.total_amount,
+            )
+        elif locked_inst.custom_stages:
+            locked_inst.custom_stages = enforce_locked_governance_nodes(
+                locked_inst.template_version.stages,
+                locked_inst.custom_stages,
+                locked_inst.total_amount,
+            )
 
         # Reload issue/page so any edits made while unlocked are captured in new snapshot
         if locked_inst.issue_id:
@@ -947,6 +1528,19 @@ def resubmit_approval_instance(
             old_value=old_status,
             new_value=locked_inst.status,
             comment=comment or f"Trình ký lại [{locked_inst.reference_code}] (Vòng {new_round_number})",
+        )
+        schedule_workflow_notifications(
+            instance=locked_inst,
+            actor=actor,
+            receivers=[locked_inst.submitted_by],
+            title=f"Đã tiếp nhận phiếu trình lại [{locked_inst.reference_code}]",
+            message_text=(
+                f"Phiếu '{locked_inst.title}' đã được nộp lại ở vòng {new_round_number} "
+                "và chuyển tới người xử lý bước đầu."
+            ),
+            event_type="ROUND_RESUBMITTED",
+            preferred_workspace=locked_inst.origin_workspace,
+            include_actor=True,
         )
         return locked_inst
 
@@ -1051,12 +1645,32 @@ def clarify_approval_instance(
         if curr_round is None:
             raise WorkflowValidationError("missing_round", "Không tìm thấy vòng trình ký hiện tại.")
 
-        if "is_response" in payload and payload["is_response"] is not None:
-            is_response = bool(payload["is_response"])
-        else:
-            is_response = bool(
+        is_response = payload.get("is_response")
+        if is_response is None:
+            is_response = (
                 locked_inst.submitted_by_id == actor.id
                 and locked_inst.status == ApprovalInstanceStatus.CLARIFICATION_NEEDED
+            )
+        elif not isinstance(is_response, bool):
+            raise WorkflowValidationError("invalid_clarification_response", "Loại trao đổi giải trình không hợp lệ.")
+
+        if is_response:
+            if (
+                locked_inst.submitted_by_id != actor.id
+                or locked_inst.status != ApprovalInstanceStatus.CLARIFICATION_NEEDED
+            ):
+                raise WorkflowForbiddenError(
+                    "cannot_respond_to_clarification", "Chỉ người trình mới được phản hồi yêu cầu giải trình đang chờ."
+                )
+        elif not ApprovalTask.objects.filter(
+            node__stage__round=curr_round,
+            node__stage__status=ApprovalStageStatus.ACTIVE,
+            node__status=ApprovalStageStatus.ACTIVE,
+            assigned_user=actor,
+            decision=ApprovalDecision.PENDING,
+        ).exists():
+            raise WorkflowForbiddenError(
+                "cannot_request_clarification", "Chỉ người đang được giao xử lý mới được yêu cầu giải trình."
             )
 
         now = timezone.now()
@@ -1163,6 +1777,7 @@ def consult_approval_task(
         )
         if task is None:
             raise WorkflowValidationError("task_not_found", "Không tìm thấy nhiệm vụ phê duyệt.")
+
         if task.assigned_user_id != actor.id:
             raise WorkflowForbiddenError("not_task_assignee", "Bạn không phải người được giao bước phê duyệt này.")
         if task.decision != ApprovalDecision.PENDING or task.node.status != ApprovalStageStatus.ACTIVE:
@@ -1281,6 +1896,19 @@ def decide_approval_task(
         if task is None:
             raise WorkflowValidationError("task_not_found", "Không tìm thấy nhiệm vụ phê duyệt.")
 
+        actor_hr_name = (
+            HrEmployeeProfile.objects.filter(user_id=actor.id, deleted_at__isnull=True)
+            .values_list("full_name", flat=True)
+            .first()
+        )
+        actor_name = (
+            (actor_hr_name or "").strip()
+            or actor.full_name.strip()
+            or (actor.display_name or "").strip()
+            or actor.email
+            or str(actor.id)
+        )
+
         node = task.node
         stage = node.stage
         curr_round = stage.round
@@ -1321,6 +1949,14 @@ def decide_approval_task(
         decision = str(payload.get("decision") or "").strip().upper()
         if decision not in VALID_TASK_DECISIONS:
             raise WorkflowValidationError("invalid_decision", "Quyết định phê duyệt không hợp lệ.")
+
+        raw_signature_image = payload.get("signature_image_data_url")
+        if raw_signature_image and decision not in POSITIVE_DECISIONS:
+            raise WorkflowValidationError("signature_not_allowed", "Chỉ quyết định phê duyệt mới được lưu ảnh chữ ký.")
+        try:
+            drawn_signature_image = validate_signature_png_data_url(raw_signature_image)
+        except ValueError as exc:
+            raise WorkflowValidationError("invalid_signature_image", str(exc)) from exc
 
         if task.task_role == ApprovalTaskRole.CONSULTANT and decision not in POSITIVE_DECISIONS:
             raise WorkflowValidationError(
@@ -1372,6 +2008,8 @@ def decide_approval_task(
                 sig_url = profile.initials_data_url or profile.signature_data_url or ""
             else:
                 sig_url = profile.signature_data_url or profile.initials_data_url or ""
+        if drawn_signature_image:
+            sig_url = drawn_signature_image
 
         comment = str(payload.get("comment") or "").strip()
         if task.task_role == ApprovalTaskRole.CONSULTANT and decision in POSITIVE_DECISIONS:
@@ -1398,6 +2036,10 @@ def decide_approval_task(
                 "node_key": node.node_key,
                 "decision": decision,
                 "step_up_method": step_up_method,
+                "signature_source": (
+                    "DRAWN_FOR_DECISION" if drawn_signature_image else ("SAVED_PROFILE" if sig_url else None)
+                ),
+                "signature_image_sha256": hashlib.sha256(sig_url.encode("utf-8")).hexdigest() if sig_url else None,
                 "signed_snapshot_sha256": curr_round.snapshot_sha256,
                 "comment": comment,
                 "delegated_from_user_id": str(task.delegated_from_user_id) if task.delegated_from_user_id else None,
@@ -1549,10 +2191,29 @@ def decide_approval_task(
                 locked_inst.status = ApprovalInstanceStatus.PENDING
 
             if _is_node_quorum_satisfied(node):
-                node.tasks.filter(decision=ApprovalDecision.PENDING, deleted_at__isnull=True).update(
+                superseded_tasks = list(
+                    node.tasks.filter(
+                        decision=ApprovalDecision.PENDING,
+                        deleted_at__isnull=True,
+                    ).select_related("assigned_user")
+                )
+                ApprovalTask.objects.filter(pk__in=[pending_task.pk for pending_task in superseded_tasks]).update(
                     decision=ApprovalDecision.SUPERSEDED,
                     updated_at=now,
                 )
+                if superseded_tasks:
+                    schedule_workflow_notifications(
+                        instance=locked_inst,
+                        actor=actor,
+                        receivers=[pending_task.assigned_user for pending_task in superseded_tasks],
+                        title=f"Bước ký đã được xử lý [{locked_inst.reference_code}]",
+                        message_text=(
+                            f"Bước '{stage.name}' đã đủ ý kiến cần thiết sau quyết định của {actor_name}. "
+                            "Bạn không cần ký thêm ở lượt này."
+                        ),
+                        event_type="TASK_SUPERSEDED",
+                        preferred_workspace=node.department_workspace,
+                    )
                 node.status = ApprovalStageStatus.COMPLETED
                 node.save(update_fields=["status", "updated_at"])
 
@@ -1608,6 +2269,38 @@ def decide_approval_task(
                             event_type="INSTANCE_APPROVED",
                             preferred_workspace=locked_inst.origin_workspace,
                         )
+
+        if (
+            decision in POSITIVE_DECISIONS
+            and task.task_role != ApprovalTaskRole.CONSULTANT
+            and locked_inst.status == ApprovalInstanceStatus.PENDING
+        ):
+            schedule_workflow_notifications(
+                instance=locked_inst,
+                actor=actor,
+                receivers=[locked_inst.submitted_by],
+                title=f"Một bước trình ký đã hoàn tất [{locked_inst.reference_code}]",
+                message_text=(
+                    f"{actor_name} đã xử lý '{node.node_name}' tại bước '{stage.name}'. "
+                    "Mở hồ sơ để xem tiến độ tiếp theo."
+                ),
+                event_type="TASK_DECIDED",
+                preferred_workspace=locked_inst.origin_workspace,
+            )
+
+        if decision == ApprovalDecision.RETURNED_PREV_STEP:
+            schedule_workflow_notifications(
+                instance=locked_inst,
+                actor=actor,
+                receivers=[locked_inst.submitted_by],
+                title=f"Hồ sơ được trả về bước trước [{locked_inst.reference_code}]",
+                message_text=(
+                    f"{actor_name} đã trả hồ sơ '{locked_inst.title}' về bước '{prev_stage.name}'. "
+                    "Vui lòng theo dõi ý kiến trên hồ sơ."
+                ),
+                event_type="STAGE_RETURNED_PREV_STEP",
+                preferred_workspace=locked_inst.origin_workspace,
+            )
 
         if idem_store_key:
             idem_map = dict(locked_inst.idempotency_keys or {})

@@ -6,6 +6,7 @@
 
 import React from "react";
 import { observer } from "mobx-react";
+import useSWR from "swr";
 import { useParams } from "next/navigation";
 import { FileCheck2 } from "lucide-react";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
@@ -19,6 +20,7 @@ import {
 } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { EUserWorkspaceRoles } from "@plane/types";
+import { workflowService } from "@/services/workflow.service";
 // hooks
 import useLocalStorage from "@/hooks/use-local-storage";
 // local imports
@@ -28,10 +30,17 @@ import { SidebarWorkspaceMenuItem } from "./workspace-menu-item";
 export const SidebarWorkspaceMenu = observer(function SidebarWorkspaceMenu() {
   // router params
   const { workspaceSlug } = useParams();
+  const normalizedWorkspaceSlug = workspaceSlug?.toString() || "";
   // translation
   const { t } = useTranslation();
   // local storage
   const { setValue: toggleWorkspaceMenu, storedValue } = useLocalStorage<boolean>("is_workspace_menu_open", true);
+  const { data: actionableInbox } = useSWR(
+    normalizedWorkspaceSlug ? ["WORKFLOW_ACTIONABLE_COUNT", normalizedWorkspaceSlug] : null,
+    () => workflowService.getInbox({ tab: "actionable", workspace_slug: normalizedWorkspaceSlug }),
+    { revalidateOnFocus: true, shouldRetryOnError: false }
+  );
+  const actionableApprovalCount = actionableInbox?.counts.actionable ?? 0;
   // derived values
   const isWorkspaceMenuOpen = !!storedValue;
 
@@ -92,7 +101,11 @@ export const SidebarWorkspaceMenu = observer(function SidebarWorkspaceMenu() {
     >
       <div className="mt-0.5 flex flex-col gap-0.5">
         {SIDEBAR_WORKSPACE_MENU_ITEMS.map((item) => (
-          <SidebarWorkspaceMenuItem key={item.key} item={item} />
+          <SidebarWorkspaceMenuItem
+            key={item.key}
+            item={item}
+            badgeCount={item.key === "workflows" ? actionableApprovalCount : undefined}
+          />
         ))}
       </div>
     </Collapsible>

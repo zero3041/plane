@@ -369,6 +369,11 @@
         "view_voucher": "A4 PDF voucher & QR",
         "print_pdf": "Print / Save A4 PDF"
       }
+    },
+    "hr": {
+      "nav_link": "HR Directory",
+      "page_title": "Employee Directory & Organization Chart",
+      "page_subtitle": "Synchronized workforce directory, organizational hierarchy, temporary internal emails, and linked department workspaces."
     }
   }
 }

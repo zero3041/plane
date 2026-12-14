@@ -43,6 +43,9 @@ export const coreRoutes: RouteConfigEntry[] = [
     route("workspace-invitations", "./(all)/workspace-invitations/page.tsx"),
   ]),
 
+  // Public, token-based verification for issued approval documents
+  route("spaces/verify/:token", "./routes/workflow-public-verify.tsx"),
+
   // ========================================================================
   // ALL APP ROUTES
   // ========================================================================
@@ -51,6 +54,11 @@ export const coreRoutes: RouteConfigEntry[] = [
     route("dntt/manage", "./(all)/dntt/page.tsx"),
     // Cross-department approval & e-signing center (standalone)
     route("workflows", "./(all)/workflows/page.tsx"),
+    route("workflows/new", "./(all)/workflows/new/page.tsx"),
+    route("workflows/:instanceId", "./(all)/workflows/[instanceId]/page.tsx"),
+    route("workflows/:instanceId/voucher", "./(all)/workflows/[instanceId]/voucher/page.tsx"),
+    // Admin-only User & Department Management (standalone, gated to is_instance_admin)
+    route("hr", "./(all)/hr/page.tsx"),
 
     // ======================================================================
     // WORKSPACE-SCOPED ROUTES
@@ -72,6 +80,15 @@ export const coreRoutes: RouteConfigEntry[] = [
 
         // Cross-department approval & e-signing center (workspace-scoped)
         route(":workspaceSlug/workflows", "./(all)/[workspaceSlug]/(projects)/workflows/page.tsx"),
+        route(":workspaceSlug/workflows/new", "./(all)/[workspaceSlug]/(projects)/workflows/new/page.tsx"),
+        route(
+          ":workspaceSlug/workflows/:instanceId",
+          "./(all)/[workspaceSlug]/(projects)/workflows/[instanceId]/page.tsx"
+        ),
+        route(
+          ":workspaceSlug/workflows/:instanceId/voucher",
+          "./(all)/[workspaceSlug]/(projects)/workflows/[instanceId]/voucher/page.tsx"
+        ),
 
         // Active Cycles
         layout("./(all)/[workspaceSlug]/(projects)/active-cycles/layout.tsx", [

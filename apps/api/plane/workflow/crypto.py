@@ -5,9 +5,11 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import struct
 import time
@@ -17,9 +19,10 @@ from urllib.parse import quote
 from django.conf import settings
 from django.contrib.auth.hashers import check_password
 
-from plane.db.models import ApprovalAuditLog
+from plane.db.models import ApprovalAuditLog, ApprovalTask
 
 GENESIS_HASH = "0" * 64
+_PNG_DATA_URL_RE = re.compile(r"^data:image/png;base64,([A-Za-z0-9+/]+={0,2})$")
 
 
 def canonical_json(data: Any) -> str:
@@ -150,6 +153,18 @@ def verify_audit_chain(instance) -> bool:
         )
         if not hmac.compare_digest(recomputed, entry.entry_hash):
             return False
+        signature_image_hash = (entry.payload or {}).get("signature_image_sha256")
+        task_id = (entry.payload or {}).get("task_id")
+        if signature_image_hash and task_id:
+            task = ApprovalTask.objects.filter(
+                pk=task_id,
+                node__stage__round__instance_id=instance.id,
+            ).only("signature_image_data_url").first()
+            if task is None:
+                return False
+            current_signature_hash = hashlib.sha256((task.signature_image_data_url or "").encode("utf-8")).hexdigest()
+            if not hmac.compare_digest(current_signature_hash, signature_image_hash):
+                return False
         expected_prev = entry.entry_hash
     return True
 
@@ -210,6 +225,27 @@ def verify_totp_code(secret: str, code: str, now_ts: float | int | None = None, 
     except Exception:
         return False
     return False
+
+
+def validate_signature_png_data_url(value: str | None) -> str | None:
+    """Validate a one-off, canvas-drawn PNG signature before storing it on an approval task."""
+    if value is None or not str(value).strip():
+        return None
+
+    raw = str(value).strip()
+    if len(raw) > 1_000_000:
+        raise ValueError("Ảnh chữ ký vượt quá dung lượng cho phép.")
+    match = _PNG_DATA_URL_RE.fullmatch(raw)
+    if not match:
+        raise ValueError("Chữ ký vẽ trực tiếp phải là ảnh PNG hợp lệ.")
+    try:
+        image_bytes = base64.b64decode(match.group(1), validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise ValueError("Dữ liệu ảnh chữ ký không hợp lệ.") from exc
+
+    if len(image_bytes) > 750_000 or not image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Ảnh chữ ký PNG không hợp lệ hoặc vượt quá dung lượng cho phép.")
+    return raw
 
 
 def verify_step_up_auth(

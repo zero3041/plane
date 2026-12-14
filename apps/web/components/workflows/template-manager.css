@@ -1,0 +1,92 @@
+.template-manager {
+  container: approval-templates / inline-size;
+  min-width: 0;
+}
+
+.template-manager :is(h2, input, select, summary) {
+  scroll-margin-block-start: 5rem;
+}
+
+.template-library-grid,
+.template-stage-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.template-inspector {
+  border-block-start: 1px solid var(--border-color-subtle);
+  background: var(--background-color-surface-2);
+}
+
+.template-row[aria-pressed="true"] {
+  background: var(--background-color-accent-subtle);
+  box-shadow: inset 3px 0 var(--text-color-accent-primary);
+}
+
+.template-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template-timeline-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65rem;
+  padding-block-end: 0.85rem;
+}
+
+.template-timeline-step:not(:last-child)::before {
+  position: absolute;
+  inset: 1.75rem auto 0 0.86rem;
+  width: 1px;
+  background: var(--border-color-subtle);
+  content: "";
+}
+
+.template-step-number {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--border-color-subtle);
+  border-radius: 0.45rem;
+  background: var(--background-color-accent-subtle);
+  color: var(--text-color-accent-primary);
+  font-size: 0.75rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.template-edit-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--background-color-surface-1);
+}
+
+@container approval-templates (min-width: 47rem) {
+  .template-library-grid {
+    grid-template-columns: minmax(16rem, 0.72fr) minmax(0, 1.28fr);
+  }
+
+  .template-inspector {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--border-color-subtle);
+  }
+}
+
+@container approval-templates (min-width: 42rem) {
+  .template-stage-layout {
+    grid-template-columns: minmax(11rem, 0.5fr) minmax(0, 1.5fr);
+  }
+}
+
+@container approval-templates (max-width: 46.99rem) {
+  .template-catalogue-list {
+    max-height: 18rem;
+    overflow: auto;
+  }
+}

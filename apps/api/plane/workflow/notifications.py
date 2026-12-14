@@ -12,6 +12,20 @@ from django.utils import timezone
 
 from plane.db.models import IssueActivity, Notification, Workspace, WorkspaceMember
 
+WORKFLOW_ACTIVITY_FIELD = "workflow_approval"
+
+
+class WorkflowIssueActivityPrivacyMixin:
+    """Keep approval-specific activity details in the workflow audit trail."""
+
+    def to_representation(self, instance):
+        activity = super().to_representation(instance)
+        if instance.field != WORKFLOW_ACTIVITY_FIELD:
+            return activity
+
+        redacted = {"verb": "updated", "comment": "", "old_value": None, "new_value": None}
+        return {**activity, **{field: value for field, value in redacted.items() if field in activity}}
+
 
 def _resolve_receiver_workspace(
     receiver_id,
@@ -66,6 +80,7 @@ def schedule_workflow_notifications(
     message_text: str,
     event_type: str,
     preferred_workspace: Workspace | None = None,
+    include_actor: bool = False,
 ) -> None:
     """Schedule cross-workspace in-app Notification rows via transaction.on_commit."""
     instance_id = instance.id
@@ -75,7 +90,13 @@ def schedule_workflow_notifications(
     origin_project_id = instance.origin_project_id
     preferred_workspace_id = preferred_workspace.id if preferred_workspace else None
     actor_id = actor.id if actor else None
-    receiver_ids = list({u.id for u in receivers if u is not None and (actor_id is None or u.id != actor_id)})
+    receiver_ids = list(
+        {
+            u.id
+            for u in receivers
+            if u is not None and (include_actor or actor_id is None or u.id != actor_id)
+        }
+    )
 
     if not receiver_ids:
         return
@@ -137,11 +158,8 @@ def record_issue_approval_activity(
         issue=issue,
         project_id=issue.project_id,
         workspace_id=issue.workspace_id,
-        verb=verb,
-        field="workflow_approval",
-        old_value=old_value,
-        new_value=new_value,
-        comment=comment or f"[{instance.reference_code}] {instance.title}",
+        verb="updated",
+        field=WORKFLOW_ACTIVITY_FIELD,
         actor=actor,
         created_by=actor,
         updated_by=actor,

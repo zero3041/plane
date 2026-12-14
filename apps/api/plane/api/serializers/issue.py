@@ -31,6 +31,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
+from plane.workflow.notifications import WorkflowIssueActivityPrivacyMixin
 
 from .base import BaseSerializer
 from .cycle import CycleLiteSerializer, CycleSerializer
@@ -768,7 +769,7 @@ class IssueCommentSerializer(BaseSerializer):
         return data
 
 
-class IssueActivitySerializer(BaseSerializer):
+class IssueActivitySerializer(WorkflowIssueActivityPrivacyMixin, BaseSerializer):
     """
     Serializer for work item activity and change history.
 

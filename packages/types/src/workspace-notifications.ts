@@ -28,8 +28,8 @@ export type TNotificationIssueLite = {
 };
 
 export type TNotificationData = {
-  issue: TNotificationIssueLite | undefined;
-  issue_activity: {
+  issue?: TNotificationIssueLite;
+  issue_activity?: {
     id: string | undefined;
     actor: string | undefined;
     field: string | undefined;
@@ -38,6 +38,10 @@ export type TNotificationData = {
     new_value: string | undefined;
     old_value: string | undefined;
   };
+  approval_instance_id?: string;
+  reference_code?: string;
+  instance_title?: string;
+  event_type?: string;
 };
 
 export type TNotification = {
@@ -48,7 +52,7 @@ export type TNotification = {
   entity_name: string | undefined;
   message_html: string | undefined;
   message: undefined;
-  message_stripped: undefined;
+  message_stripped: string | undefined;
   sender: string | undefined;
   receiver: string | undefined;
   triggered_by: string | undefined;

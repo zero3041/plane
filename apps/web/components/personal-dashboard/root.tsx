@@ -28,6 +28,7 @@ import { PageHead } from "@/components/core/page-title";
 import { WorkspaceLogo } from "@/components/workspace/logo";
 import { useUser } from "@/hooks/store/user";
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { hrService } from "@/services/hr.service";
 import { UserService } from "@/services/user.service";
 import {
   buildDashboardFilterUrl,
@@ -102,6 +103,10 @@ export const PersonalDashboard = observer(function PersonalDashboard() {
     () => userService.getPersonalDashboardViews(),
     { revalidateOnFocus: true }
   );
+  const { data: hrAccess } = useSWR("HR_ADMIN_ACCESS", () => hrService.getAccess(), {
+    revalidateOnFocus: false,
+    shouldRetryOnError: false,
+  });
   const selectedView = savedViews.find((view) => view.id === filters.saved_view_id);
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
   const cursor = cursors[cursors.length - 1];
@@ -202,6 +207,14 @@ export const PersonalDashboard = observer(function PersonalDashboard() {
             <PlaneLockup className="h-6 w-auto" />
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
+            {hrAccess?.is_instance_admin === true && (
+              <Link
+                href="/hr/"
+                className="rounded-md px-3 py-2 text-body-xs-medium text-secondary transition-colors hover:bg-layer-1 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Quản lý Nhân sự
+              </Link>
+            )}
             <Link
               href="/workflows/"
               className="rounded-md px-3 py-2 text-body-xs-medium text-secondary transition-colors hover:bg-layer-1 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2"

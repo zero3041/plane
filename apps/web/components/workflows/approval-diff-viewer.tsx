@@ -8,8 +8,11 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { FileCheck2, GitCompare, Lock, MessageSquare, Paperclip } from "lucide-react";
 import { Button } from "@makeplane/propel/components/button";
+import { API_BASE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { IApprovalInstanceDetail, IApprovalRound } from "@plane/types";
+import { isWorkflowRichTextField } from "./workflow-markdown";
+import { WorkflowDocumentContent } from "./workflow-document-content";
 import {
   formatDateTimeVi,
   formatDiffValue,
@@ -65,7 +68,12 @@ export function ApprovalDiffViewer({
     }
   };
 
-  const diffRows = formatRoundDiffItems(activeRound?.diff_from_previous);
+  const previousRound = activeRound
+    ? orderedRounds.find((round) => round.round_number === activeRound.round_number - 1)
+    : undefined;
+  const diffRows = formatRoundDiffItems(activeRound?.diff_from_previous).filter(
+    (row) => !row.field.replace(/^form_data\./, "").endsWith("_html")
+  );
   const snapshotFormData: Record<string, unknown> = (() => {
     const snap = activeRound?.data_snapshot;
     if (snap && typeof snap.form_data === "object" && snap.form_data !== null) {
@@ -73,7 +81,11 @@ export function ApprovalDiffViewer({
     }
     return instance.form_data ?? {};
   })();
-  const formEntries = Object.entries(snapshotFormData);
+  const previousSnapshotFormData = ((): Record<string, unknown> => {
+    const formData = previousRound?.data_snapshot.form_data;
+    return formData && typeof formData === "object" ? (formData as Record<string, unknown>) : {};
+  })();
+  const formEntries = Object.entries(snapshotFormData).filter(([key]) => !key.endsWith("_html"));
   const attachments = activeRound?.attachments_manifest ?? [];
   const clarifications = activeRound?.clarifications ?? [];
 
@@ -93,7 +105,7 @@ export function ApprovalDiffViewer({
               })}
             </p>
             <p className="font-mono text-caption-sm-regular break-all text-secondary">
-              SHA-256: {instance.latest_snapshot_sha256 || "—"}
+              Mã băm SHA-256: {instance.latest_snapshot_sha256 || "—"}
             </p>
           </div>
         </div>
@@ -126,7 +138,7 @@ export function ApprovalDiffViewer({
             <div className="text-caption-md-regular text-tertiary">
               Người trình: <span className="font-medium text-secondary">{activeRound.submitted_by.display_name}</span> ·{" "}
               {formatDateTimeVi(activeRound.submitted_at)} ·{" "}
-              <span className="font-mono">#{truncateHash(activeRound.snapshot_sha256, 10)}</span>
+              <span className="font-mono">Mã băm #{truncateHash(activeRound.snapshot_sha256, 10)}</span>
             </div>
           )}
         </div>
@@ -160,10 +172,39 @@ export function ApprovalDiffViewer({
                     <tr key={row.key} className="align-top text-body-xs-regular">
                       <td className="px-3 py-2.5 font-medium text-primary">{row.fieldLabel}</td>
                       <td className="bg-danger-subtle/60 px-3 py-2.5 text-danger-primary line-through">
-                        {row.oldText}
+                        {isWorkflowRichTextField(row.field) ? (
+                          <WorkflowDocumentContent
+                            id={`workflow-diff-old-${row.key}`}
+                            content={row.oldText}
+                            html={
+                              typeof previousSnapshotFormData[`${row.field.replace(/^form_data\./, "")}_html`] ===
+                              "string"
+                                ? (previousSnapshotFormData[`${row.field.replace(/^form_data\./, "")}_html`] as string)
+                                : undefined
+                            }
+                            workspaceSlug={instance.origin_workspace?.slug ?? ""}
+                            workspaceId={instance.origin_workspace?.id ?? ""}
+                          />
+                        ) : (
+                          row.oldText
+                        )}
                       </td>
                       <td className="bg-success-subtle/60 px-3 py-2.5 font-medium text-success-primary">
-                        {row.newText}
+                        {isWorkflowRichTextField(row.field) ? (
+                          <WorkflowDocumentContent
+                            id={`workflow-diff-new-${row.key}`}
+                            content={row.newText}
+                            html={
+                              typeof snapshotFormData[`${row.field.replace(/^form_data\./, "")}_html`] === "string"
+                                ? (snapshotFormData[`${row.field.replace(/^form_data\./, "")}_html`] as string)
+                                : undefined
+                            }
+                            workspaceSlug={instance.origin_workspace?.slug ?? ""}
+                            workspaceId={instance.origin_workspace?.id ?? ""}
+                          />
+                        ) : (
+                          row.newText
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -188,7 +229,21 @@ export function ApprovalDiffViewer({
                 <div key={fieldKey} className="grid grid-cols-1 gap-1 px-3 py-2.5 sm:grid-cols-3 sm:gap-3">
                   <dt className="text-caption-md-medium text-secondary">{getFieldDisplayLabel(fieldKey)}</dt>
                   <dd className="text-body-xs-regular break-words text-primary sm:col-span-2">
-                    {formatDiffValue(fieldValue)}
+                    {isWorkflowRichTextField(fieldKey) && typeof fieldValue === "string" ? (
+                      <WorkflowDocumentContent
+                        id={`workflow-snapshot-${activeRound?.round_number ?? "current"}-${fieldKey}`}
+                        content={fieldValue}
+                        html={
+                          typeof snapshotFormData[`${fieldKey}_html`] === "string"
+                            ? (snapshotFormData[`${fieldKey}_html`] as string)
+                            : undefined
+                        }
+                        workspaceSlug={instance.origin_workspace?.slug ?? ""}
+                        workspaceId={instance.origin_workspace?.id ?? ""}
+                      />
+                    ) : (
+                      formatDiffValue(fieldValue)
+                    )}
                   </dd>
                 </div>
               ))}
@@ -212,10 +267,26 @@ export function ApprovalDiffViewer({
               {attachments.map((att) => (
                 <li key={att.asset_id} className="space-y-1 px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-body-xs-medium text-primary">{att.filename}</span>
+                    {att.download_url ? (
+                      <a
+                        href={`${API_BASE_URL}${att.download_url}${
+                          att.content_type === "application/pdf" ||
+                          (att.content_type?.startsWith("image/") && att.content_type !== "image/svg+xml")
+                            ? "?preview=1"
+                            : ""
+                        }`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="truncate text-body-xs-medium text-accent-primary hover:underline"
+                      >
+                        {att.filename}
+                      </a>
+                    ) : (
+                      <span className="truncate text-body-xs-medium text-primary">{att.filename}</span>
+                    )}
                     <span className="shrink-0 text-caption-sm-regular text-tertiary">{formatFileSize(att.size)}</span>
                   </div>
-                  <p className="font-mono text-caption-sm-regular break-all text-tertiary">SHA-256: {att.sha256}</p>
+                  <p className="font-mono text-caption-sm-regular break-all text-tertiary">Mã băm SHA-256: {att.sha256}</p>
                 </li>
               ))}
             </ul>

@@ -53,6 +53,10 @@ DEBUG = int(os.environ.get("DEBUG", "0"))
 # Self-hosted mode
 IS_SELF_MANAGED = True
 
+# Optional VMHRM synchronization settings supplied by the deployment.
+VMHRM_TEMP_EMAIL_DOMAIN = os.environ.get("VMHRM_TEMP_EMAIL_DOMAIN", "staff.example.invalid")
+VMHRM_SYNC_POLICY = os.environ.get("VMHRM_SYNC_POLICY", "{}")
+
 # Webhook IP allowlist — comma-separated IPs or CIDR ranges that are allowed as
 # webhook targets even if they resolve to private networks.
 # Example: "10.0.0.0/8,192.168.1.0/24,172.16.0.5"
@@ -189,7 +193,7 @@ else:
     CORS_ALLOW_ALL_ORIGINS = True
     secure_origins = False
 
-CORS_ALLOW_HEADERS = [*default_headers, "X-API-Key"]
+CORS_ALLOW_HEADERS = [*default_headers, "X-API-Key", "Idempotency-Key"]
 
 # Application Settings
 WSGI_APPLICATION = "plane.wsgi.application"

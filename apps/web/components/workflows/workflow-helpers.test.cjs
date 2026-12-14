@@ -22,7 +22,7 @@ test("status, quorum, and step-up helpers map Vietnamese labels and literal Tail
   assert.match(pendingMeta.badgeClass, /bg-accent-subtle/);
 
   assert.equal(getActionTypeLabel("REVIEW_INITIAL"), "Ký nháy xác nhận");
-  assert.equal(getActionTypeLabel("CO_SIGN_ADVISORY"), "Hội thiêm / Cho ý kiến lưu ý");
+  assert.equal(getActionTypeLabel("CO_SIGN_ADVISORY"), "Tham gia ý kiến");
   assert.equal(getActionTypeLabel("FINAL_APPROVE"), "Ký duyệt chính thức");
   assert.equal(getActionTypeLabel("CLERICAL_SEAL"), "Cấp số & Ban hành");
 
@@ -30,12 +30,12 @@ test("status, quorum, and step-up helpers map Vietnamese labels and literal Tail
   assert.equal(quorum.label, "1 người đại diện");
   assert.deepEqual(
     quorum.badges.map((b) => b.text),
-    ["1 người đại diện", "Tham mưu", "Quyền phủ quyết Veto"]
+    ["1 người đại diện", "Tham mưu", "Quyền phủ quyết"]
   );
 
-  assert.equal(getStepUpBadgeLabel("PIN"), "PIN");
-  assert.equal(getStepUpBadgeLabel("TOTP"), "TOTP");
-  assert.equal(getStepUpBadgeLabel("SMARTCA"), "CA · VNPT SmartCA");
+  assert.equal(getStepUpBadgeLabel("PIN"), "Mã PIN");
+  assert.equal(getStepUpBadgeLabel("TOTP"), "Mã OTP");
+  assert.equal(getStepUpBadgeLabel("SMARTCA"), "Ký số từ xa · VNPT SmartCA");
   assert.equal(getStepUpBadgeLabel("NONE"), null);
 });
 
@@ -96,7 +96,7 @@ test("formatRoundDiffItems, extractAdvisoryCallouts, idempotency key, and verifi
       {
         id: "s1",
         sequence_order: 1,
-        name: "Hội thiêm liên phòng",
+        name: "Lấy ý kiến liên phòng ban",
         status: "COMPLETED",
         sla_hours: 24,
         sla_due_at: null,
@@ -150,7 +150,7 @@ test("formatRoundDiffItems, extractAdvisoryCallouts, idempotency key, and verifi
 
   const breached = formatSlaStatus("2026-11-18T01:00:00Z", null, "ACTIVE", Date.parse("2026-11-18T05:00:00Z"));
   assert.equal(breached.isBreached, true);
-  assert.equal(breached.label, "Quá hạn 4h");
+  assert.equal(breached.label, "Quá hạn 4 giờ");
 });
 
 test("workflows routes, sidebar navigation, personal dashboard link, and issue detail widgets are wired", () => {
@@ -177,4 +177,157 @@ test("workflows routes, sidebar navigation, personal dashboard link, and issue d
   assert.match(dashboardRoot, /href="\/workflows\/"/);
   assert.match(actionButtons, /!hideWidgets\?\.includes\("approvals"\)/);
   assert.match(collapsibles, /!hideWidgets\?\.includes\("approvals"\)/);
+});
+
+test("RouteComposer helpers support DIRECT_MANAGER label, parallel departments, sequential stages, and governance locks", async () => {
+  const {
+    getResolverTypeLabel,
+    formatUserPreviewChip,
+    addParallelDepartmentToStage,
+    insertSequentialStage,
+    removeNodeRespectingGovernance,
+    removeStageRespectingGovernance,
+    moveStageOrder,
+    prioritizeTemplatesForCreator,
+    filterDirectoryUsers,
+  } = await import("./workflow-helpers.ts");
+
+  assert.equal(getResolverTypeLabel("DIRECT_MANAGER"), "Quản lý trực tiếp của người trình");
+  assert.equal(getResolverTypeLabel("EXPLICIT_USERS"), "Chỉ định đích danh cán bộ");
+
+  assert.equal(
+    formatUserPreviewChip({
+      id: "u_fin",
+      display_name: "Lý Minh Châu",
+      email: "quy@vm.vn",
+      employee_code: "VM11212",
+      job_title: "Giám đốc Tài chính",
+    }),
+    "Lý Minh Châu (VM11212 · Giám đốc Tài chính)"
+  );
+
+  const initialStages = [
+    {
+      sequence_order: 1,
+      name: "Quản lý trực tiếp xác nhận",
+      sla_hours: 12,
+      nodes: [
+        {
+          key: "direct_mgr",
+          name: "Quản lý trực tiếp",
+          action_type: "REVIEW_INITIAL",
+          quorum_mode: "ANY_ONE",
+          signing_level: "L1_INTERNAL",
+          resolver_type: "DIRECT_MANAGER",
+          is_locked_governance: true,
+        },
+      ],
+    },
+    {
+      sequence_order: 2,
+      name: "Phối hợp thẩm định liên phòng",
+      sla_hours: 24,
+      nodes: [
+        {
+          key: "mua_hang_1",
+          name: "Phòng Mua hàng",
+          department_workspace_slug: "mua-hang",
+          department_label: "Phòng Mua hàng",
+          action_type: "REVIEW_INITIAL",
+          quorum_mode: "ANY_ONE",
+          signing_level: "L2_PDF_STAMP",
+          resolver_type: "TARGET_WORKSPACE_ADMIN",
+          is_locked_governance: false,
+        },
+      ],
+    },
+  ];
+
+  // 1. Thêm phòng ban cùng tham gia ý kiến vào bước thứ hai
+  const withParallel = addParallelDepartmentToStage(initialStages, 1, {
+    id: "ws_kt",
+    name: "Phòng Tài chính - Kế toán",
+    slug: "ke-toan",
+  });
+  assert.equal(withParallel[1].nodes.length, 2);
+  assert.equal(withParallel[1].nodes[1].department_workspace_slug, "ke-toan");
+  assert.equal(withParallel[1].nodes[1].action_type, "CO_SIGN_ADVISORY");
+  assert.equal(withParallel[1].nodes[1].resolver_type, "TARGET_WORKSPACE_ADMIN");
+
+  // 2. Insert sequential stage after stage index 1
+  const withSeq = insertSequentialStage(withParallel, 1, {
+    id: "ws_bgd",
+    name: "Ban Giám Đốc",
+    slug: "ban-giam-doc",
+  });
+  assert.equal(withSeq.length, 3);
+  assert.deepEqual(
+    withSeq.map((s) => s.sequence_order),
+    [1, 2, 3]
+  );
+  assert.equal(withSeq[2].nodes[0].department_workspace_slug, "ban-giam-doc");
+  assert.equal(withSeq[2].nodes[0].action_type, "FINAL_APPROVE");
+
+  // 3. Governance lock prevents deleting locked node or stage
+  const blockedNodeRemoval = removeNodeRespectingGovernance(withSeq, 0, "direct_mgr");
+  assert.equal(blockedNodeRemoval.length, 3);
+  assert.equal(blockedNodeRemoval[0].nodes[0].key, "direct_mgr");
+
+  const blockedStageRemoval = removeStageRespectingGovernance(withSeq, 0);
+  assert.equal(blockedStageRemoval.length, 3);
+
+  // 4. Removing unlocked node works cleanly and re-indexes stages if stage becomes empty
+  const removedParallel = removeNodeRespectingGovernance(withSeq, 1, withSeq[1].nodes[1].key);
+  assert.equal(removedParallel[1].nodes.length, 1);
+
+  const removedWholeStage2 = removeNodeRespectingGovernance(removedParallel, 1, "mua_hang_1");
+  assert.equal(removedWholeStage2.length, 2);
+  assert.deepEqual(
+    removedWholeStage2.map((s) => s.sequence_order),
+    [1, 2]
+  );
+
+  // 5. Move stage order re-numbers sequence_order
+  const swapped = moveStageOrder(removedWholeStage2, 1, "up");
+  assert.equal(swapped[0].nodes[0].department_workspace_slug, "ban-giam-doc");
+  assert.deepEqual(
+    swapped.map((s) => s.sequence_order),
+    [1, 2]
+  );
+
+  // 6. Template prioritization & directory user filtering
+  const mockTemplates = [
+    { id: "1", code: "DNTT_THANH_TOAN", name: "ĐNTT", entity_scope: "DNTT", stages: [], form_schema: [] },
+    { id: "2", code: "TO_TRINH_CNTT", name: "CNTT", entity_scope: "ISSUE", stages: [], form_schema: [] },
+    { id: "3", code: "TRINH_KY_TU_CHON", name: "Tự chọn", entity_scope: "STANDALONE", stages: [], form_schema: [] },
+    { id: "4", code: "TO_TRINH_CHU_TRUONG", name: "Chủ trương", entity_scope: "ISSUE", stages: [], form_schema: [] },
+  ];
+  assert.equal(prioritizeTemplatesForCreator(mockTemplates, false)[0].code, "TRINH_KY_TU_CHON");
+  assert.equal(prioritizeTemplatesForCreator(mockTemplates, true)[0].code, "TO_TRINH_CHU_TRUONG");
+  assert.equal(prioritizeTemplatesForCreator(mockTemplates, true)[1].code, "TO_TRINH_CNTT");
+
+  const filteredUsers = filterDirectoryUsers(
+    [
+      {
+        id: "u1",
+        display_name: "Đỗ Hải Sơn",
+        email: "huong@vm.vn",
+        employee_code: "VM10029",
+        job_title: "Phó phòng",
+        workspace_slugs: ["ke-toan"],
+      },
+      {
+        id: "u2",
+        display_name: "Trần Văn Vận",
+        email: "van@vm.vn",
+        employee_code: "VM0105",
+        job_title: "Điều phối",
+        workspace_slugs: ["van-tai"],
+      },
+    ],
+    "ke-toan",
+    "VM10029"
+  );
+  assert.equal(filteredUsers.length, 1);
+  assert.equal(filteredUsers[0].id, "u1");
 });

@@ -27,6 +27,8 @@ import { ColorDropdown } from "./color-dropdown";
 
 type Props = {
   editorRef: EditorRefApi;
+  hideImage?: boolean;
+  hideTypography?: boolean;
 };
 
 // i18n keys for toolbar item names coming from @plane/editor, keyed by renderKey
@@ -98,7 +100,7 @@ ToolbarItem.displayName = "ToolbarItem";
 const toolbarItems = TOOLBAR_ITEMS.document;
 
 export function PageToolbar(props: Props) {
-  const { editorRef } = props;
+  const { editorRef, hideImage = false, hideTypography = false } = props;
   // plane hooks
   const { t } = useTranslation();
   // states
@@ -148,30 +150,34 @@ export function PageToolbar(props: Props) {
     <TooltipProvider>
       <div className="animate-in fade-in flex items-center overflow-x-auto duration-200">
         <Toolbar size="md" elevation="flat" aria-label="Thanh công cụ định dạng">
-          <Menu>
-            <ToolbarMenuTrigger
-              label={activeTypography ? getToolbarItemLabel(activeTypography, t) : t("page_actions.toolbar.text")}
-            />
-            <MenuContent side="bottom" align="start">
-              {TYPOGRAPHY_ITEMS.map((item) => (
-                <MenuItem
-                  key={item.renderKey}
-                  label={getToolbarItemLabel(item, t)}
-                  icon={<Icon icon={item.icon} />}
-                  selected={activeTypography?.itemKey === item.itemKey}
-                  onClick={() => {
-                    if (activeTypography?.itemKey !== item.itemKey) {
-                      editorRef.executeMenuItemCommand({
-                        itemKey: item.itemKey,
-                        ...item.extraProps,
-                      });
-                    }
-                  }}
+          {!hideTypography && (
+            <>
+              <Menu>
+                <ToolbarMenuTrigger
+                  label={activeTypography ? getToolbarItemLabel(activeTypography, t) : t("page_actions.toolbar.text")}
                 />
-              ))}
-            </MenuContent>
-          </Menu>
-          <ToolbarSeparator />
+                <MenuContent side="bottom" align="start">
+                  {TYPOGRAPHY_ITEMS.map((item) => (
+                    <MenuItem
+                      key={item.renderKey}
+                      label={getToolbarItemLabel(item, t)}
+                      icon={<Icon icon={item.icon} />}
+                      selected={activeTypography?.itemKey === item.itemKey}
+                      onClick={() => {
+                        if (activeTypography?.itemKey !== item.itemKey) {
+                          editorRef.executeMenuItemCommand({
+                            itemKey: item.itemKey,
+                            ...item.extraProps,
+                          });
+                        }
+                      }}
+                    />
+                  ))}
+                </MenuContent>
+              </Menu>
+              <ToolbarSeparator />
+            </>
+          )}
           <ColorDropdown
             handleColorSelect={(key, color) =>
               editorRef.executeMenuItemCommand({
@@ -190,15 +196,17 @@ export function PageToolbar(props: Props) {
             <React.Fragment key={key}>
               <ToolbarSeparator />
               <ToolbarGroup>
-                {toolbarItems[key].map((item) => (
-                  <ToolbarItem
-                    key={item.renderKey}
-                    item={item}
-                    isActive={activeStates[item.renderKey]}
-                    isInsertAction={key === "complex"}
-                    executeCommand={editorRef.executeMenuItemCommand}
-                  />
-                ))}
+                {toolbarItems[key]
+                  .filter((item) => !hideImage || item.itemKey !== "image")
+                  .map((item) => (
+                    <ToolbarItem
+                      key={item.renderKey}
+                      item={item}
+                      isActive={activeStates[item.renderKey]}
+                      isInsertAction={key === "complex"}
+                      executeCommand={editorRef.executeMenuItemCommand}
+                    />
+                  ))}
               </ToolbarGroup>
             </React.Fragment>
           ))}

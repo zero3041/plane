@@ -4,13 +4,13 @@
  * See the LICENSE file for details.
  */
 
-import { BrainCog } from "lucide-react";
+import { BrainCog, Users } from "lucide-react";
 // plane imports
 import { ImageOutline, LockOutline, MailOutline, SettingsOutline, WorkspaceOutline } from "@makeplane/propel/icons";
 // types
 import type { TSidebarMenuItem } from "./types";
 
-export type TCoreSidebarMenuKey = "general" | "email" | "workspace" | "authentication" | "ai" | "image";
+export type TCoreSidebarMenuKey = "general" | "email" | "workspace" | "users" | "authentication" | "ai" | "image";
 
 export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem> = {
   general: {
@@ -30,6 +30,12 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
     name: "Không gian làm việc",
     description: "Quản lý mọi không gian làm việc trên máy chủ.",
     href: `/workspace/`,
+  },
+  users: {
+    Icon: Users,
+    name: "Nhân sự & Phòng ban",
+    description: "Quản lý toàn bộ tài khoản nhân viên và phân bổ phòng ban.",
+    href: `/users/`,
   },
   authentication: {
     Icon: LockOutline,

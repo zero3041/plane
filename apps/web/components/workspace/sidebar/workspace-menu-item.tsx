@@ -28,12 +28,13 @@ export type SidebarWorkspaceMenuItemProps = {
     Icon: any;
     access: EUserWorkspaceRoles[];
   };
+  badgeCount?: number;
 };
 
 export const SidebarWorkspaceMenuItem = observer(function SidebarWorkspaceMenuItem(
   props: SidebarWorkspaceMenuItemProps
 ) {
-  const { item } = props;
+  const { item, badgeCount = 0 } = props;
 
   const { t } = useTranslation();
   // nextjs hooks
@@ -67,7 +68,17 @@ export const SidebarWorkspaceMenuItem = observer(function SidebarWorkspaceMenuIt
           <p className="text-13 leading-5 font-medium">{t(item.labelTranslationKey)}</p>
         </div>
         <div className="flex-shrink-0">
-          <UpgradeBadge />
+          <div className="flex items-center gap-1.5">
+            {badgeCount > 0 && (
+              <span
+                aria-label={`${badgeCount} phiếu cần bạn ký duyệt`}
+                className="inline-flex min-w-5 items-center justify-center rounded-full bg-danger-primary px-1.5 py-0.5 text-[10px] leading-none font-semibold text-white"
+              >
+                {badgeCount > 99 ? "99+" : badgeCount}
+              </span>
+            )}
+            <UpgradeBadge />
+          </div>
         </div>
       </SidebarNavItem>
     </Link>

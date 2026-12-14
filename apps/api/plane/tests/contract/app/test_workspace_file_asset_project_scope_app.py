@@ -78,17 +78,18 @@ def outsider_client(db, workspace, outsider_user):
 @pytest.fixture
 def project_asset(db, workspace, project, create_user):
     """An uploaded issue attachment that belongs to ``project``."""
-    return FileAsset.objects.create(
+    asset = FileAsset(
         attributes={"name": "secret.pdf", "type": "application/pdf", "size": 1024},
         asset=f"{workspace.id}/secret.pdf",
         size=1024,
         workspace=workspace,
         project=project,
-        created_by=create_user,
         entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
         is_uploaded=True,
         storage_metadata={"size": 1024},
     )
+    asset.save(created_by_id=create_user.pk)
+    return asset
 
 
 @pytest.fixture
